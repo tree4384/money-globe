@@ -90,7 +90,8 @@ rows:[
 
 /* ④ 今の動き: 取りに行く先(どれもキー不要) */
 var LIVE={
-fx:{src:"Frankfurter(欧州中央銀行の参照レート。平日1日1回更新)",url:"https://api.frankfurter.app/latest?from=JPY&to=USD,EUR,GBP,CNY,KRW,AUD,CHF,SGD,HKD,TWD,INR",
+fx:{src:"Frankfurter(欧州中央銀行の参照レート。平日1日1回更新)。取れないときは ExchangeRate-API(1日1回)",url:"https://api.frankfurter.dev/v1/latest?base=JPY&symbols=USD,EUR,GBP,CNY,KRW,AUD,CHF,SGD,HKD,TWD,INR",
+  url2:"https://open.er-api.com/v6/latest/JPY",
   /* 通貨 → 地球儀の上の場所 */
   at:{USD:["米国",40.71,-74.01,"ニューヨーク"],EUR:["ユーロ",50.11,8.68,"フランクフルト"],GBP:["英国",51.51,-0.13,"ロンドン"],CNY:["中国",31.23,121.47,"上海"],
       KRW:["韓国",37.57,126.98,"ソウル"],AUD:["オーストラリア",-33.87,151.21,"シドニー"],CHF:["スイス",47.37,8.54,"チューリッヒ"],SGD:["シンガポール",1.28,103.85,"シンガポール"],
