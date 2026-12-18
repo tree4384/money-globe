@@ -122,7 +122,7 @@ var el=$("globe");
 G=Globe({animateIn:false})(el).backgroundColor("rgba(0,0,0,0)").showAtmosphere(true).atmosphereColor("#7db8ff").atmosphereAltitude(.2)
 .width(el.clientWidth).height(el.clientHeight)
 .polygonCapColor(function(){return "#1a2638"}).polygonSideColor(function(){return "rgba(0,0,0,0)"}).polygonStrokeColor(function(){return "#9fb6d4"}).polygonAltitude(.004)
-.arcStartLat("a0").arcStartLng("o0").arcEndLat("a1").arcEndLng("o1").arcColor("c").arcStroke("w").arcDashLength(.45).arcDashGap(.25).arcDashInitialGap(function(d){return d.g}).arcDashAnimateTime(function(d){return d.t}).arcAltitudeAutoScale(.42)
+.arcStartLat("a0").arcStartLng("o0").arcEndLat("a1").arcEndLng("o1").arcColor("c").arcStroke("w").arcDashLength("dl").arcDashGap("dg").arcDashInitialGap(function(d){return d.g}).arcDashAnimateTime(function(d){return d.t}).arcAltitudeAutoScale(.42)
 .arcLabel(function(d){return d.tip})
 .pointLat("a").pointLng("o").pointAltitude("h").pointRadius("r").pointColor("c").pointLabel(function(d){return d.tip}).pointsMerge(false)
 .ringLat("a").ringLng("o").ringColor(function(d){return function(t){return "rgba(90,162,255,"+(1-t)+")"}}).ringMaxRadius(3.2).ringPropagationSpeed(1.6).ringRepeatPeriod(1600)
@@ -144,12 +144,18 @@ function zoom(k){var p=G.pointOfView();view(p.lat,p.lng,Math.max(.05,Math.min(5.
 function view(lat,lng,alt,ms){G.pointOfView({lat:lat,lng:lng,altitude:alt},ms==null?900:ms)}
 function arc(from,to,v,max,col,k,tip){
 var a=P(from),b=P(to);if(!a||!b)return null;
-var w=.25+2.6*Math.sqrt(v/max);
+var w=.35+2.2*Math.sqrt(v/max);
 return {a0:a[0],o0:a[1],a1:b[0],o1:b[1],c:[col[0],col[1]],w:w,g:Math.random(),t:2600-1400*Math.sqrt(v/max),k:k,tip:tip}}
 var SHORT={"アラブ首長国連邦":"UAE","サウジアラビア":"サウジ","ニュージーランド":"NZ"};
 function sn(k){return SHORT[k]||k}
 /* 近すぎるラベルは、順位の高いほうだけ残す */
 function dedupe(a,deg){var out=[];a.forEach(function(l){if(!l)return;var c=Math.cos(l.a*Math.PI/180);if(!out.some(function(o){var dl=o.a-l.a,dg=(o.o-l.o)*c;return dl*dl+dg*dg<deg*deg}))out.push(l)});return out}
+/* レーザーのような線: 太くうすい光(にじみ)+細く明るい芯+線の上を走る光の粒 の3枚重ね */
+function setA(c,a){var m=String(c).match(/rgba?\(([^)]+)\)/);if(!m)return c;var v=m[1].split(",").slice(0,3).join(",");return "rgba("+v+","+a+")"}
+function laser(list){var out=[];list.forEach(function(x){if(!x)return;var c0=x.c[0],c1=x.c[1],core=Math.max(.12,x.w*.38);
+out.push(Object.assign({},x,{c:[setA(c0,.10),setA(c1,.10)],w:core*4.2,dl:1,dg:0,g:0,t:0}));
+out.push(Object.assign({},x,{c:[setA(c0,.95),setA(c1,.95)],w:core,dl:1,dg:0,g:0,t:0}));
+out.push(Object.assign({},x,{c:["rgba(255,255,255,0)",setA(c1,1)],w:core*2.2,dl:.07,dg:1.4,t:Math.max(900,x.t*.75)}))});return out}
 function lab(name,html,h){var p=P(name);return p?{a:p[0],o:p[1],h:h||.02,html:html}:null}
 
 
@@ -168,7 +174,7 @@ rows.forEach(function(r){
 if(s!=="im"&&r.ex>0){var x=arc("日本",r.k,r.ex,s==="both"?rows.reduce(function(m,q){return Math.max(m,q.ex,q.im)},0):max,["rgba(255,159,90,.95)","rgba(255,159,90,.25)"],r.k,"日本→"+r.k+" 輸出 "+yen(r.ex));if(x)arcs.push(x)}
 if(s!=="ex"&&r.im>0){var y=arc(r.k,"日本",r.im,s==="both"?rows.reduce(function(m,q){return Math.max(m,q.ex,q.im)},0):max,["rgba(79,209,165,.25)","rgba(79,209,165,.95)"],r.k,r.k+"→日本 輸入 "+yen(r.im));if(y)arcs.push(y)}});
 rows.slice(0,8).forEach(function(r){var l=lab(r.k,'<b>'+esc(sn(r.k))+'</b> <s>'+yen(r[key])+'</s>');if(l)labs.push(l)});
-G.arcsData(arcs).htmlElementsData(dedupe(labs,9).slice(0,6)).pointsData([]).ringsData([]);
+G.arcsData(laser(arcs)).htmlElementsData(dedupe(labs,9).slice(0,6)).pointsData([]).ringsData([]);
 var hv={};rows.forEach(function(r){hv[r.k]=r[key]});setHeat(hv,yen);
 legend(s==="im"?[["相手→日本(輸入)","var(--in)"]]:s==="ex"?[["日本→相手(輸出)","var(--out)"]]:[["日本→相手(輸出)","var(--out)"],["相手→日本(輸入)","var(--in)"]],heatLegend("少","多"));
 var bal=d.total.ex-d.total.im,top=rows[0];
@@ -202,7 +208,7 @@ else{var pmax=PL[0].v;PL.slice(0,45).forEach(function(q){var t=Math.sqrt(q.v/pma
 var x=arc(q.a,q.b,q.v,pmax,[col,col],q.a,q.a+"⇄"+q.b+" 合計 "+oku(q.v)+"("+q.a+"→"+q.b+" "+oku(q.ab)+" / "+q.b+"→"+q.a+" "+oku(q.ba)+")");if(x){x.t=4000;arcs.push(x)}})}
 var hv={};cs.forEach(function(k){hv[k]=sum[k]});setHeat(hv,oku);
 var labs=[];cs.slice(0,10).forEach(function(k){var l=lab(k,'<b>'+esc(sn(k))+'</b> <s>'+oku(sum[k])+'</s>');if(l)labs.push(l)});
-G.arcsData(arcs).htmlElementsData(dedupe(labs,10).slice(0,6)).pointsData([]).ringsData([]);
+G.arcsData(laser(arcs)).htmlElementsData(dedupe(labs,10).slice(0,6)).pointsData([]).ringsData([]);
 legend(SEL?[[SEL+"から出る","var(--out)"],[SEL+"に入る","var(--in)"]]:[["線1本=2国の取引の合計",hcol(.8)]],heatLegend("少","多"));
 var top=PL[0],all=Object.keys(d.tot).reduce(function(m,k){return m+d.tot[k]},0);
 h+='<p class="sum">'+d.period+'、世界でいちばん大きい取引は<em>'+esc(top.a)+'と'+esc(top.b)+'</em>('+oku(top.v)+')。やりとりがいちばん大きい国は<em>'+esc(cs[0])+'</em>。</p>';
@@ -297,7 +303,7 @@ LIVEV.at=hh;if(MODE==="live")render()})}
 /* ---------- 切り替え ---------- */
 var R={jp:rJP,world:rWorld,dom:rDom,live:rLive};
 function render(){var y=window.scrollY;$("panel").innerHTML=R[MODE]();if(window.scrollY!==y)window.scrollTo(0,y)}
-function home(){if(MODE==="dom")view(36.5,137.5,1.15);else if(MODE==="world"&&SUB.world==="trade")view(35,10,3.4);else if(MODE==="world")view(25,40,2.6);else if(MODE==="live")view(30,80,2.6);else view(25,135,2.4)}
+function home(){if(MODE==="dom")view(36.5,137.5,1.15);else if(MODE==="world"&&SUB.world==="trade")view(48,20,2.3);else if(MODE==="world")view(25,40,2.6);else if(MODE==="live")view(30,80,2.6);else view(25,135,2.4)}
 function setMode(m){MODE=m;SEL=null;try{localStorage.setItem("mg-mode2",m)}catch(e){}
 if(m==="live"){liveLoad();clearInterval(LIVET);LIVET=setInterval(liveLoad,60000);tvLoad()}else clearInterval(LIVET);$("tv").hidden=m!=="live";
 render();home()}
