@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0d131c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="お金の流れ">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>お金の流れ</title>
+<style>
+:root{--bg:#0d131c;--card:#151d29;--card2:#1b2533;--line:#263245;--ink:#e7ecf3;--sub:#93a0b4;--acc:#5aa2ff;--out:#ff9f5a;--in:#4fd1a5;--ng:#ff7a6b;
+--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;overflow-x:clip}
+button,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:rgba(13,19,28,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-space:nowrap}
+.sel{position:relative;margin-left:auto;flex:0 1 210px}
+.sel select{appearance:none;-webkit-appearance:none;width:100%;min-height:40px;padding:0 34px 0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.sel::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);pointer-events:none}
+#gwrap{position:relative;height:min(52vh,460px);background:radial-gradient(ellipse at 50% 45%,#16233a 0%,var(--bg) 70%)}
+#globe{position:absolute;inset:0}
+#legend{position:absolute;left:10px;right:130px;bottom:10px;display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub);pointer-events:none}
+#legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+#gbtn{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+#gbtn button{min-height:34px;padding:0 11px;border-radius:9px;background:rgba(21,29,41,.85);border:1px solid var(--line);font-size:13px;color:var(--sub)}
+.gl{transform:translate(-50%,-120%);padding:2px 6px;border-radius:6px;background:rgba(13,19,28,.78);border:1px solid var(--line);font-size:11px;line-height:1.35;white-space:nowrap;color:var(--ink);pointer-events:none}
+.gl b{font-weight:600}.gl s{text-decoration:none;color:var(--sub)}
+main{max-width:760px;margin:auto;padding:12px 14px calc(env(safe-area-inset-bottom) + 28px)}
+.seg{display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+.seg button{flex:1;min-height:38px;border-radius:8px;font-size:14px;font-weight:600;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--card2);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.sum{margin:2px 0 12px;font:600 17px/1.55 var(--serif)}
+.sum em{font-style:normal;color:var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.kc small{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kc b{display:block;font-size:16px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc.o b{color:var(--out)}.kc.i b{color:var(--in)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lh{display:flex;justify-content:space-between;padding:9px 12px;font-size:12px;color:var(--sub);border-bottom:1px solid var(--line)}
+.row{display:block;width:100%;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}.row.on{background:var(--card2)}
+.rt{display:flex;align-items:baseline;gap:8px}.rt .n{font-weight:600}.rt .rk{width:20px;color:var(--sub);font-size:12px}.rt .v{margin-left:auto;font-weight:700;white-space:nowrap}
+.bars{margin:5px 0 0 28px;display:grid;gap:3px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
+.det{margin:6px 0 2px 28px;font-size:13px;color:var(--sub)}
+.det b{color:var(--ink);font-weight:600}
+.src{margin-top:12px;font-size:12px;color:var(--sub);line-height:1.6}
+.src a{color:var(--acc)}
+.note{margin-top:8px;font-size:12px;color:var(--sub)}
+.st{font-size:12px;color:var(--sub);margin:-4px 0 10px}
+.st.err{color:var(--ng)}
+.up{color:var(--in)}.dn{color:var(--ng)}
+@media(max-width:400px){.kc{padding:8px}.kc b{font-size:15px;letter-spacing:-.01em}}
+@media(min-width:900px){#gwrap{height:62vh;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>お金の流れ</h1>
+<div class="sel"><select id="mode" aria-label="見るもの">
+<option value="jp">日本と世界</option>
+<option value="world">世界の国どうし</option>
+<option value="dom">日本の中</option>
+<option value="live">今の動き</option>
+</select></div>
+</header>
+<div id="gwrap"><div id="globe"></div><div id="legend"></div><div id="gbtn"><button type="button" id="spin" aria-pressed="true">回転</button><button type="button" id="home">戻す</button></div></div>
+<main id="panel"></main>
+<script src="vendor/globe.gl.min.js"></script>
+<script src="data.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var MODE="jp",SUB={jp:"both",world:"us",dom:"in"},SEL=null,G=null,COUNTRIES=null,LIVEV={},LIVET=null;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function n0(x){return Math.round(x).toLocaleString("ja-JP")}
+/* 円(百万円) → 読みやすい形 */
+function yen(m){var oku=m/100;if(Math.abs(oku)>=10000)return (oku/10000).toFixed(oku>=100000?1:2).replace(/\.?0+$/,"")+"兆円";return n0(oku)+"億円"}
+/* ドル(10億ドル) → 読みやすい形 */
+function usdB(b){if(b>=1000)return (b/1000).toFixed(2).replace(/\.?0+$/,"")+"兆ドル";return n0(b*10)+"億ドル"}
+function usdM(m){return usdB(m/1000)}
+function P(name){return PLACES[name]}
+
+/* ---------- 地球儀 ---------- */
+function mkGlobe(){
+var el=$("globe");
+G=Globe({animateIn:false})(el).backgroundColor("rgba(0,0,0,0)").showAtmosphere(true).atmosphereColor("#5aa2ff").atmosphereAltitude(.16)
+.width(el.clientWidth).height(el.clientHeight)
+.polygonCapColor(function(){return "#1a2638"}).polygonSideColor(function(){return "rgba(0,0,0,0)"}).polygonStrokeColor(function(){return "#34496a"}).polygonAltitude(.004)
+.arcStartLat("a0").arcStartLng("o0").arcEndLat("a1").arcEndLng("o1").arcColor("c").arcStroke("w").arcDashLength(.45).arcDashGap(.25).arcDashInitialGap(function(d){return d.g}).arcDashAnimateTime(function(d){return d.t}).arcAltitudeAutoScale(.42)
+.arcLabel(function(d){return d.tip})
+.pointLat("a").pointLng("o").pointAltitude("h").pointRadius("r").pointColor("c").pointLabel(function(d){return d.tip}).pointsMerge(false)
+.ringLat("a").ringLng("o").ringColor(function(d){return function(t){return "rgba(90,162,255,"+(1-t)+")"}}).ringMaxRadius(3.2).ringPropagationSpeed(1.6).ringRepeatPeriod(1600)
+.htmlLat("a").htmlLng("o").htmlAltitude("h").htmlElement(function(d){var e=document.createElement("div");e.className="gl";e.innerHTML=d.html;return e})
+.onArcClick(function(d){pick(d.k)}).onPointClick(function(d){pick(d.k)});
+var m=G.globeMaterial();m.color&&m.color.set("#0b1422");if(m.emissive)m.emissive.set("#0a1626");
+G.controls().autoRotate=true;G.controls().autoRotateSpeed=.45;G.controls().enableDamping=true;
+fetch("countries.json").then(function(r){return r.json()}).then(function(g){COUNTRIES=g.features;G.polygonsData(COUNTRIES)}).catch(function(){});
+window.addEventListener("resize",function(){G.width(el.clientWidth).height(el.clientHeight)});
+}
+function view(lat,lng,alt,ms){G.pointOfView({lat:lat,lng:lng,altitude:alt},ms==null?900:ms)}
+function arc(from,to,v,max,col,k,tip){
+var a=P(from),b=P(to);if(!a||!b)return null;
+var w=.25+2.6*Math.sqrt(v/max);
+return {a0:a[0],o0:a[1],a1:b[0],o1:b[1],c:[col[0],col[1]],w:w,g:Math.random(),t:2600-1400*Math.sqrt(v/max),k:k,tip:tip}}
+var SHORT={"アラブ首長国連邦":"UAE","サウジアラビア":"サウジ","ニュージーランド":"NZ"};
+function sn(k){return SHORT[k]||k}
+/* 近すぎるラベルは、順位の高いほうだけ残す */
+function dedupe(a,deg){var out=[];a.forEach(function(l){if(!l)return;var c=Math.cos(l.a*Math.PI/180);if(!out.some(function(o){var dl=o.a-l.a,dg=(o.o-l.o)*c;return dl*dl+dg*dg<deg*deg}))out.push(l)});return out}
+function lab(name,html,h){var p=P(name);return p?{a:p[0],o:p[1],h:h||.02,html:html}:null}
+function clearG(){G.arcsData([]).pointsData([]).ringsData([]).htmlElementsData([])}
+
+/* ---------- 画面の部品 ---------- */
+function seg(items,cur,key){return '<div class="seg" role="group">'+items.map(function(x){return '<button type="button" data-sub="'+key+':'+x[0]+'" aria-pressed="'+(x[0]===cur)+'">'+x[1]+'</button>'}).join("")+'</div>'}
+function cards(a){return '<div class="cards">'+a.map(function(c){return '<div class="kc '+(c[2]||"")+'"><small>'+c[0]+'</small><b>'+c[1]+'</b></div>'}).join("")+'</div>'}
+function srcHTML(d,extra){return '<p class="src">出典: '+esc(d.src)+'(<a href="'+d.url+'" target="_blank" rel="noopener">元の資料</a>)'+(extra?'<br>'+extra:'')+'</p>'}
+function legend(items){$("legend").innerHTML=items.map(function(x){return '<span><i style="background:'+x[1]+'"></i>'+x[0]+'</span>'}).join("")}
+
+/* ---------- ① 日本と世界(貿易) ---------- */
+function rJP(){
+var d=JP_TRADE,s=SUB.jp,rows=d.rows.map(function(r){return {k:r[0],ex:r[1],im:r[2],t:r[1]+r[2]}});
+var key=s==="ex"?"ex":s==="im"?"im":"t";rows.sort(function(a,b){return b[key]-a[key]});
+var max=rows[0][key],arcs=[],labs=[];
+rows.forEach(function(r){
+if(s!=="im"&&r.ex>0){var x=arc("日本",r.k,r.ex,s==="both"?rows.reduce(function(m,q){return Math.max(m,q.ex,q.im)},0):max,["rgba(255,159,90,.95)","rgba(255,159,90,.25)"],r.k,"日本→"+r.k+" 輸出 "+yen(r.ex));if(x)arcs.push(x)}
+if(s!=="ex"&&r.im>0){var y=arc(r.k,"日本",r.im,s==="both"?rows.reduce(function(m,q){return Math.max(m,q.ex,q.im)},0):max,["rgba(79,209,165,.25)","rgba(79,209,165,.95)"],r.k,r.k+"→日本 輸入 "+yen(r.im));if(y)arcs.push(y)}});
+rows.slice(0,8).forEach(function(r){var l=lab(r.k,'<b>'+esc(sn(r.k))+'</b> <s>'+yen(r[key])+'</s>');if(l)labs.push(l)});
+G.arcsData(arcs).htmlElementsData(dedupe(labs,9).slice(0,6)).pointsData([]).ringsData([]);
+legend(s==="im"?[["相手→日本(輸入)","var(--in)"]]:s==="ex"?[["日本→相手(輸出)","var(--out)"]]:[["日本→相手(輸出)","var(--out)"],["相手→日本(輸入)","var(--in)"]]);
+var bal=d.total.ex-d.total.im,top=rows[0];
+var h=seg([["both","両方"],["ex","輸出"],["im","輸入"]],s,"jp");
+h+='<p class="sum">'+d.period+'、日本は<em>'+yen(d.total.ex)+'</em>売って、<em>'+yen(d.total.im)+'</em>買った。'+(s==="im"?'いちばん買った相手は':s==="ex"?'いちばん売った相手は':'いちばん大きい相手は')+'<em>'+esc(top.k)+'</em>。</p>';
+h+=cards([["輸出(売った)",yen(d.total.ex),"o"],["輸入(買った)",yen(d.total.im),"i"],["差し引き",(bal>=0?"+":"−")+yen(Math.abs(bal)),""]]);
+h+='<div class="list"><div class="lh"><span>相手の国・地域</span><span>'+(s==="ex"?"輸出":s==="im"?"輸入":"輸出+輸入")+'</span></div>';
+rows.forEach(function(r,i){var on=SEL===r.k;
+h+='<button type="button" class="row'+(on?' on':'')+'" data-k="'+esc(r.k)+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="n">'+esc(r.k)+'</span><span class="v">'+yen(r[key])+'</span></div><div class="bars">'+
+(s!=="im"?'<div class="bar"><i style="width:'+(100*r.ex/Math.max(max,r.ex)).toFixed(1)+'%;background:var(--out)"></i></div>':'')+
+(s!=="ex"?'<div class="bar"><i style="width:'+(100*r.im/Math.max(max,r.im)).toFixed(1)+'%;background:var(--in)"></i></div>':'')+'</div>'+
+(on?'<p class="det">輸出 <b>'+yen(r.ex)+'</b> ・ 輸入 <b>'+yen(r.im)+'</b><br>差し引き '+(r.ex-r.im>=0?'日本の売り越し ':'日本の買い越し ')+'<b>'+yen(Math.abs(r.ex-r.im))+'</b></p>':'')+'</button>'});
+h+='</div>'+srcHTML(d,'モノの売り買い(貿易)のお金で、投資や送金は入っていません。輸出はFOB、輸入はCIF価格。');
+return h}
+
+/* ---------- ② 世界の国どうし ---------- */
+function rWorld(){
+var s=SUB.world,h=seg([["us","米国の貿易"],["fdi","投資の受け入れ"]],s,"world");
+if(s==="us"){var d=US_TRADE,rows=d.rows.map(function(r){return {k:r[0],ex:r[1],im:r[2],t:r[1]+r[2]}}).sort(function(a,b){return b.t-a.t});
+var mx=rows.reduce(function(m,q){return Math.max(m,q.ex,q.im)},0),arcs=[],labs=[];
+rows.forEach(function(r){var x=arc("米国",r.k,r.ex,mx,["rgba(255,159,90,.95)","rgba(255,159,90,.25)"],r.k,"米国→"+r.k+" 輸出 "+usdB(r.ex));if(x)arcs.push(x);
+var y=arc(r.k,"米国",r.im,mx,["rgba(79,209,165,.25)","rgba(79,209,165,.95)"],r.k,r.k+"→米国 輸入 "+usdB(r.im));if(y)arcs.push(y)});
+rows.slice(0,8).forEach(function(r){var l=lab(r.k,'<b>'+esc(r.k)+'</b> <s>'+usdB(r.t)+'</s>');if(l)labs.push(l)});
+G.arcsData(arcs).htmlElementsData(dedupe(labs,9).slice(0,5)).pointsData([]).ringsData([]);
+legend([["米国→相手(輸出)","var(--out)"],["相手→米国(輸入)","var(--in)"]]);
+h+='<p class="sum">'+d.period+'、世界一の経済の米国は<em>'+usdB(d.total.ex)+'</em>売って、<em>'+usdB(d.total.im)+'</em>買った。いちばん大きい相手は<em>'+esc(rows[0].k)+'</em>。</p>';
+h+=cards([["輸出(売った)",usdB(d.total.ex),"o"],["輸入(買った)",usdB(d.total.im),"i"],["差し引き","−"+usdB(d.total.im-d.total.ex),""]]);
+h+='<div class="list"><div class="lh"><span>米国の相手</span><span>輸出+輸入</span></div>';
+rows.forEach(function(r,i){var on=SEL===r.k;h+='<button type="button" class="row'+(on?' on':'')+'" data-k="'+esc(r.k)+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="n">'+esc(r.k)+'</span><span class="v">'+usdB(r.t)+'</span></div><div class="bars"><div class="bar"><i style="width:'+(100*r.ex/mx).toFixed(1)+'%;background:var(--out)"></i></div><div class="bar"><i style="width:'+(100*r.im/mx).toFixed(1)+'%;background:var(--in)"></i></div></div>'+
+(on?'<p class="det">米国からの輸出 <b>'+usdB(r.ex)+'</b> ・ 米国への輸入 <b>'+usdB(r.im)+'</b></p>':'')+'</button>'});
+return h+'</div>'+srcHTML(d,'モノの貿易だけ(サービスは入っていません)。')}
+var d2=FDI_IN,mx2=d2.rows[0][1],pts=[],labs2=[],rings=[];
+d2.rows.forEach(function(r){var p=P(r[0]);if(!p)return;pts.push({a:p[0],o:p[1],h:.02+.45*r[1]/mx2,r:.9,c:"rgba(90,162,255,.9)",k:r[0],tip:r[0]+" "+usdM(r[1])});rings.push({a:p[0],o:p[1]})});
+d2.rows.slice(0,5).forEach(function(r){var p=P(r[0]);if(p)labs2.push({a:p[0],o:p[1],h:.04+.45*r[1]/mx2,html:'<b>'+esc(r[0])+'</b> <s>'+usdM(r[1])+'</s>'})});
+G.arcsData([]).pointsData(pts).ringsData(rings).htmlElementsData(dedupe(labs2,8));
+legend([["入ってきた投資(柱の高さ)","var(--acc)"]]);
+h+='<p class="sum">'+d2.period+'、世界で国をまたいで動いた投資は<em>'+usdM(d2.world)+'</em>。いちばん集めたのは<em>'+esc(d2.rows[0][0])+'</em>。</p>';
+h+=cards([["世界の合計",usdM(d2.world),""],["1位 "+d2.rows[0][0],usdM(d2.rows[0][1]),"i"],["日本",usdM(d2.rows.filter(function(r){return r[0]==="日本"})[0][1]),""]]);
+h+='<div class="list"><div class="lh"><span>国・地域</span><span>入ってきた投資</span></div>';
+d2.rows.forEach(function(r,i){var on=SEL===r[0];h+='<button type="button" class="row'+(on?' on':'')+'" data-k="'+esc(r[0])+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="n">'+esc(r[0])+'</span><span class="v">'+usdM(r[1])+'</span></div><div class="bars"><div class="bar"><i style="width:'+(100*r[1]/mx2).toFixed(1)+'%;background:var(--acc)"></i></div></div>'+
+(on?'<p class="det">世界全体の <b>'+(100*r[1]/d2.world).toFixed(1)+'%</b></p>':'')+'</button>'});
+return h+'</div>'+srcHTML(d2,'直接投資(工場や会社を買う・作るお金)の受け入れ。どこから来たかの組み合わせは出ていないので柱で出しています。'+d2.note)}
+
+/* ---------- ③ 日本の中(ふるさと納税) ---------- */
+function rDom(){
+var d=FURUSATO,s=SUB.dom,rows=d.rows.map(function(r){return {k:r[0],a:r[1],o:r[2],i:r[3],x:r[4],n:r[3]-r[4]}});
+var key=s==="in"?"i":s==="out"?"x":"n";rows.sort(function(a,b){return s==="net"?Math.abs(b.n)-Math.abs(a.n):b[key]-a[key]});
+var mx=rows.reduce(function(m,q){return Math.max(m,Math.abs(q[key]))},0),pts=[],labs=[];
+rows.forEach(function(r){var v=r[key],col=s==="in"?"rgba(79,209,165,.9)":s==="out"?"rgba(255,159,90,.9)":(v>=0?"rgba(79,209,165,.9)":"rgba(255,122,107,.9)");
+pts.push({a:r.a,o:r.o,h:.003+.18*Math.abs(v)/mx,r:.32,c:col,k:r.k,tip:r.k+" "+(s==="net"?(v>=0?"+":"−"):"")+yen(Math.abs(v))})});
+rows.slice(0,8).forEach(function(r){var v=r[key];labs.push({a:r.a,o:r.o,h:.006+.18*Math.abs(v)/mx,html:'<b>'+esc(r.k)+'</b> <s>'+(s==="net"?(v>=0?"+":"−"):"")+yen(Math.abs(v))+'</s>'})});
+G.arcsData([]).ringsData([]).pointsData(pts).htmlElementsData(dedupe(labs,1.8).slice(0,4));
+legend(s==="in"?[["受け取った寄附","var(--in)"]]:s==="out"?[["住民税が減った額","var(--out)"]]:[["プラス(入った方が多い)","var(--in)"],["マイナス(出た方が多い)","var(--ng)"]]);
+var ti=rows.reduce(function(m,q){return m+q.i},0),to=rows.reduce(function(m,q){return m+q.x},0),tk=rows.filter(function(r){return r.k==="東京"})[0];
+var h=seg([["in","受け入れ"],["out","流出"],["net","差し引き"]],s,"dom");
+h+='<p class="sum">ふるさと納税で、東京に住む人の住民税は<em>'+yen(tk.x)+'</em>減った。受け入れがいちばん多いのは<em>'+esc(d.rows.slice().sort(function(a,b){return b[3]-a[3]})[0][0])+'</em>。</p>';
+h+=cards([["受け入れ(全国)",yen(ti),"i"],["流出(全国)",yen(to),"o"],["東京の差し引き","−"+yen(tk.x-tk.i),""]]);
+h+='<div class="list"><div class="lh"><span>都道府県</span><span>'+(s==="in"?"受け入れ":s==="out"?"流出":"差し引き")+'</span></div>';
+rows.forEach(function(r,i){var on=SEL===r.k,v=r[key],col=s==="in"?"var(--in)":s==="out"?"var(--out)":(v>=0?"var(--in)":"var(--ng)");
+h+='<button type="button" class="row'+(on?' on':'')+'" data-k="'+esc(r.k)+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="n">'+esc(r.k)+'</span><span class="v'+(s==="net"?(v>=0?' up':' dn'):'')+'">'+(s==="net"?(v>=0?"+":"−"):"")+yen(Math.abs(v))+'</span></div><div class="bars"><div class="bar"><i style="width:'+(100*Math.abs(v)/mx).toFixed(1)+'%;background:'+col+'"></i></div></div>'+
+(on?'<p class="det">受け入れ <b>'+yen(r.i)+'</b> ・ 流出 <b>'+yen(r.x)+'</b></p>':'')+'</button>'});
+return h+'</div>'+srcHTML(d,esc(d.period)+'。'+esc(d.note))}
+
+/* ---------- ④ 今の動き ---------- */
+function rLive(){
+var fx=LIVEV.fx,cr=LIVEV.cr,h="",labs=[],rings=[];
+if(fx){["USD","EUR","CNY","GBP","INR","SGD","AUD","KRW","HKD","TWD","CHF"].forEach(function(c){var at=LIVE.fx.at[c],r=fx.rates[c];if(!r)return;
+labs.push({a:at[1],o:at[2],h:.02,html:'<b>'+c+'</b> <s>'+rateTxt(c,r)+'</s>'});rings.push({a:at[1],o:at[2]})})}
+if(cr){labs.unshift({a:35.68,o:139.77,h:.06,html:'<b>BTC</b> <s>'+man(cr.bitcoin.jpy)+'</s>'})}
+G.arcsData([]).pointsData([]).ringsData(rings).htmlElementsData(dedupe(labs,11));
+legend([["為替と暗号資産の今の値段","var(--acc)"]]);
+h+='<p class="st'+(LIVEV.err?' err':'')+'">'+(LIVEV.err?esc(LIVEV.err):LIVEV.at?'最後に取得: '+LIVEV.at+'(暗号資産は約1分ごとに更新)':'取得しています…')+'</p>';
+if(cr){var b=cr.bitcoin,e=cr.ethereum;
+h+=cards([["ビットコイン",man(b.jpy),""],["24時間",(b.jpy_24h_change>=0?"+":"")+b.jpy_24h_change.toFixed(1)+"%",b.jpy_24h_change>=0?"i":"o"],["イーサリアム",n0(e.jpy)+"円",""]])}
+if(fx){h+='<div class="list"><div class="lh"><span>1単位が何円か('+esc(fx.date)+')</span><span>前の日から</span></div>';
+Object.keys(LIVE.fx.at).forEach(function(c){var r=fx.rates[c];if(!r)return;var at=LIVE.fx.at[c],pv=LIVEV.prev&&LIVEV.prev.rates[c],ch=pv?((1/r)/(1/pv)-1)*100:null,on=SEL===c;
+h+='<button type="button" class="row'+(on?' on':'')+'" data-k="'+c+'"><div class="rt"><span class="rk">'+c+'</span><span class="n">'+esc(at[0])+'</span><span class="v">'+rateTxt(c,r)+'</span></div>'+
+'<p class="det" style="margin-top:2px">'+(ch==null?'—':'<span class="'+(ch>=0?'up':'dn')+'">'+(ch>=0?'+':'')+ch.toFixed(2)+'%</span>(円から見て'+(ch>=0?'相手が高くなった=円安':'相手が安くなった=円高')+')')+'</p></button>'});
+h+='</div>'}
+h+='<p class="src">出典: '+esc(LIVE.fx.src)+' / '+esc(LIVE.crypto.src)+'<br>ここに出るのは「値段」だけで、実際に動いたお金の量はわかりません(リアルタイムの量は公開されていないため)。</p>';
+return h}
+function man(y){return n0(y/10000)+"万円"}
+function rateTxt(c,r){var y=1/r;return (y>=100?n0(y):y>=10?y.toFixed(1):y.toFixed(2))+"円"}
+function getJSON(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function liveLoad(){
+var t=new Date(),hh=("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2);
+var fxP=getJSON(LIVE.fx.url).then(function(j){LIVEV.fx=j;
+ /* 前の営業日と比べるため、1日前のレートも取る */
+ var d=new Date(j.date);d.setDate(d.getDate()-1);var ds=d.toISOString().slice(0,10);
+ return getJSON("https://api.frankfurter.app/"+ds+"?from=JPY&to="+Object.keys(LIVE.fx.at).join(",")).then(function(p){if(p.date!==j.date)LIVEV.prev=p}).catch(function(){})});
+var crP=getJSON(LIVE.crypto.url).then(function(j){if(j&&j.bitcoin)LIVEV.cr=j});
+Promise.allSettled([fxP,crP]).then(function(rs){var ok=rs.some(function(r){return r.status==="fulfilled"});
+LIVEV.err=ok?(rs[0].status!=="fulfilled"?"為替を取得できませんでした":rs[1].status!=="fulfilled"?"暗号資産を取得できませんでした":null):"取得できませんでした。電波を確認してください";
+LIVEV.at=hh;if(MODE==="live")render()})}
+
+/* ---------- 切り替え ---------- */
+var R={jp:rJP,world:rWorld,dom:rDom,live:rLive};
+function render(){$("panel").innerHTML=R[MODE]()}
+function home(){if(MODE==="dom")view(36.5,137.5,1.15);else if(MODE==="world"&&SUB.world==="us")view(30,-60,2.5);else if(MODE==="world")view(25,40,2.6);else if(MODE==="live")view(30,80,2.6);else view(25,135,2.4)}
+function setMode(m){MODE=m;SEL=null;try{localStorage.setItem("mg-mode",m)}catch(e){}
+if(m==="live"){liveLoad();clearInterval(LIVET);LIVET=setInterval(liveLoad,60000)}else clearInterval(LIVET);
+render();home()}
+function pick(k){SEL=SEL===k?null:k;render();if(!SEL)return;
+var p=MODE==="dom"?(FURUSATO.rows.filter(function(r){return r[0]===k})[0]||[]).slice(1,3):MODE==="live"?(LIVE.fx.at[k]||[]).slice(1,3):P(k);
+if(p&&p.length)view(p[0],p[1],MODE==="dom"?.8:1.6);G.controls().autoRotate=false;$("spin").setAttribute("aria-pressed","false");
+var e=document.querySelector('.row.on');if(e&&e.getBoundingClientRect().top>innerHeight-60)e.scrollIntoView({block:"nearest",behavior:"smooth"})}
+$("panel").addEventListener("click",function(e){var b=e.target.closest("[data-sub]");if(b){var p=b.getAttribute("data-sub").split(":");SUB[p[0]]=p[1];SEL=null;try{localStorage.setItem("mg-sub",JSON.stringify(SUB))}catch(x){}render();if(p[0]==="world")home();return}
+var r=e.target.closest(".row");if(r)pick(r.getAttribute("data-k"))});
+$("mode").addEventListener("change",function(){setMode(this.value)});
+$("spin").addEventListener("click",function(){var on=!G.controls().autoRotate;G.controls().autoRotate=on;this.setAttribute("aria-pressed",on)});
+$("home").addEventListener("click",function(){SEL=null;render();home()});
+try{var sm=localStorage.getItem("mg-mode");if(R[sm])MODE=sm;var ss=JSON.parse(localStorage.getItem("mg-sub")||"null");var OKS={jp:["both","ex","im"],world:["us","fdi"],dom:["in","out","net"]};if(ss&&typeof ss==="object")Object.keys(OKS).forEach(function(k){if(OKS[k].indexOf(ss[k])>=0)SUB[k]=ss[k]})}catch(e){}
+$("mode").value=MODE;
+mkGlobe();setMode(MODE);
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
+})();
+</script>
+</body>
+</html>
