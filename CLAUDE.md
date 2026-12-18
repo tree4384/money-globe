@@ -4,7 +4,9 @@
 
 ## つくり
 - index.html(画面と処理)、data.js(数字と出典)、countries.json(国境。world-atlas 110m を GeoJSON にして座標を小数2けたに丸めたもの)、vendor/globe.gl.min.js(地球儀。npm の globe.gl)。
-- 4つの画面(上のプルダウン #mode): 世界全体(世界の貿易/投資の受け入れ。最初に開く画面)・日本と世界(貿易)・日本の中(ふるさと納税)・今の動き(為替・暗号資産・相場の一覧)。
+- 画面はプルダウン #mode の2つ: 世界全体(世界の貿易/投資の受け入れ。最初に開く画面)・今の動き(為替・暗号資産・相場の一覧)。タイチの希望で「日本と世界」「日本の中」の日本だけの画面はやめた(rJP・rDom と JP_TRADE・FURUSATO のデータは使っていない)。
+- 年のゲージ(#yrbar、地球儀の上、パネルの外): 世界の貿易だけ。WORLD_TRADE.years に 2015・2020・2025 年。▶で順に再生。年を足すときは UN Comtrade で16か国×その年を1つずつ取る(1回に複数年はURLが長すぎて取れない)。
+- ビットコイン・イーサリアムは bitFlyer の WebSocket(wss://ws.lightstream.bitflyer.com/json-rpc、lightning_ticker_BTC_JPY / ETH_JPY)でリアルタイム。カードの数字だけ書きかえて、上がったら緑・下がったら赤に光る。「今の動き」を離れたら切る。24時間の値動きは CoinGecko。
 - 世界全体の線は、タイチの希望で「2つの国の組み合わせごとに1本」(行きと帰りを合計、太さ=金額、上位45組)。国を選んだときだけ、出る線(オレンジ)と入る線(緑)に分ける。
 - 地球儀は暗すぎると見づらいので明るめ(海 #1d4f80、データのない国 #3c5574、国境 #9fb6d4)。勝手に回転しない(回転ボタンで回る)。
 - 為替は Frankfurter の新しい住所 api.frankfurter.dev/v1(古い api.frankfurter.app は取れなくなった)。取れないときは open.er-api.com。
