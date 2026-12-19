@@ -13,46 +13,64 @@
 <link rel="icon" href="icon-192.png">
 <title>お金の流れ</title>
 <style>
-:root{--bg:#0d131c;--card:#151d29;--card2:#1b2533;--line:#263245;--ink:#e7ecf3;--sub:#93a0b4;--acc:#5aa2ff;--out:#ff9f5a;--in:#4fd1a5;--ng:#ff7a6b;
+:root{--bg:#0d131c;--card:#151d29;--card2:#1b2533;--line:#263245;--ink:#e7ecf3;--sub:#93a0b4;--acc:#5aa2ff;--out:#ff9f5a;--in:#4fd1a5;--ng:#ff7a6b;--pil:rgb(150,220,255);--dock:56px;
 --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;overflow-x:clip}
+/* 下のバー(#dock)の分だけ下を空ける(開発者への要望のボタンは ds-yb の fit が空ける) */
+body{padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom))}
 button,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
-header .hsub{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap}
-header .tw{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 11px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}header .tw::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 6px var(--acc)}
+/* ヘッダーと年のゲージは不透明(すりガラス+sticky だと iPhone で文字がぼやけた) */
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
 header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-space:nowrap}
-.sel{position:relative;margin-left:auto;flex:0 1 210px}
-.sel select{appearance:none;-webkit-appearance:none;width:100%;min-height:40px;padding:0 34px 0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
-.sel::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);pointer-events:none}
-#gwrap{position:relative;max-width:760px;margin:auto}
+#gwrap{position:relative;max-width:760px;margin:auto;isolation:isolate}
 #globe{position:relative;width:100%;aspect-ratio:2/1.02;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-#yrbar{position:sticky;top:var(--hh,52px);z-index:4;max-width:740px;margin:6px auto 4px;box-sizing:border-box;width:calc(100% - 20px);display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:auto auto;align-items:center;gap:0 8px;padding:4px 10px 3px;border-radius:11px;background:#121a26;border:1px solid var(--line);z-index:2}
+#yrbar{position:sticky;top:var(--hh,40px);z-index:4;max-width:740px;margin:6px auto 4px;width:calc(100% - 20px);display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:auto auto;align-items:center;gap:0 8px;padding:4px 10px 3px;border-radius:11px;background:#121a26;border:1px solid var(--line)}
 #yrv{font:700 18px/1 var(--serif);color:#fff;min-width:46px;grid-row:1/3}
-#play{width:28px;height:28px;grid-row:1/3;border-radius:50%;background:var(--acc);color:#04121f;font-size:13px}
-#yr{width:100%;accent-color:var(--acc);height:24px;margin:0}
+/* 小さいボタンは、見た目はそのままで押せる範囲(::after)を広げる */
+#play,#gbtn button,.lx,#cix{position:relative}
+#play::after,#gbtn button::after,.lx::after,#cix::after{content:"";position:absolute;inset:-7px -3px}
+#play{width:30px;height:30px;grid-row:1/3;border-radius:50%;background:var(--acc);color:#04121f;font-size:13px}
+#play::after{inset:-7px}
+#yr{width:100%;accent-color:var(--acc);height:32px;margin:-4px 0;touch-action:pan-y}
 .yrl{grid-column:3;position:relative;height:12px;font-size:10px;line-height:12px;color:var(--sub);margin:-5px 11px 0}.yrl span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
-#legend{flex:1;min-width:0;display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub);pointer-events:none}
-#legend .hg{display:inline-flex;align-items:center;gap:6px}#legend .hg i{width:54px;height:6px;border-radius:3px;margin:0}
-#legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
-#mbar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;gap:8px;padding:0 6px 4px;pointer-events:none}#gbtn{pointer-events:auto}#legend{text-shadow:0 0 4px #0d131c}#gbtn{display:flex;gap:5px;margin-left:auto}#cinfo{position:relative;margin:6px 10px 0;padding:8px 12px;border-radius:12px;background:rgba(13,19,28,.9);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12px;color:var(--sub)}#cinfo .ch{display:flex;align-items:baseline;gap:8px}#cinfo .ch b{font-size:16px;color:var(--ink)}#cinfo .ch button{margin-left:auto;width:28px;height:28px;border-radius:50%;background:var(--card2);color:var(--ink);font-size:16px;line-height:1}#cinfo .cg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}#cinfo .cg div{display:flex;flex-direction:column;min-width:0}#cinfo .cg b{font-size:14px;color:var(--ink);white-space:nowrap}#cinfo .cg b.up{color:var(--in)}#cinfo .cg b.dn{color:var(--ng)}#cinfo i{font-style:normal;font-size:11px}#cinfo .trd{margin-top:6px}#cinfo .trd svg{display:block;width:100%;height:56px}#cinfo .trl{display:flex;justify-content:space-between;font-size:10px;color:var(--sub)}#cinfo .trl i{display:inline-block;width:10px;height:2px;margin:0 3px 3px 6px;vertical-align:middle}#cinfo i.up{color:var(--in)}#cinfo i.dn{color:var(--ng)}#cinfo p{margin:4px 0 0;line-height:1.45}#cinfo p span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.more{display:block;width:100%;margin-top:8px;min-height:40px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--acc);font-size:14px}
+#legend{flex:1;min-width:0;display:flex;gap:4px 10px;flex-wrap:wrap;font-size:12px;color:var(--sub);pointer-events:none;text-shadow:0 0 4px #0d131c}
+#legend span{display:inline-flex;align-items:center;white-space:nowrap}
+#legend .hg{gap:6px}#legend .hg i{width:54px;height:6px;border-radius:3px;margin:0}
+#legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px}
+#legend i.pl{width:4px;height:12px;border-radius:1px;background:var(--pil)}
+#mbar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;gap:8px;padding:0 6px 4px;pointer-events:none}
+#gbtn{pointer-events:auto;display:flex;gap:6px;margin-left:auto}
 #gbtn button.z{width:32px;padding:0;font-size:18px;line-height:1;color:var(--ink)}
 #gbtn button{min-height:30px;padding:0 8px;border-radius:8px;background:rgba(21,29,41,.85);border:1px solid var(--line);font-size:13px;color:var(--sub)}
-.gl{transform:translate(-50%,-120%);padding:2px 6px;border-radius:6px;background:rgba(13,19,28,.78);border:1px solid var(--line);font-size:11px;line-height:1.35;white-space:nowrap;color:var(--ink);pointer-events:none}
-.gl b{font-weight:600}.gl s{text-decoration:none;color:var(--sub)}
-#panel{display:block}.tvh{margin:2px 0 3px;font-size:14px!important;line-height:1.3!important;color:var(--in);font:600 16px/1.4 var(--serif)}#tvw{display:grid;grid-template-columns:1fr 1fr;gap:5px}.tvq{position:relative;height:86px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.tvq .tvs{position:absolute;left:0;top:0;transform-origin:0 0}.jrow{display:contents}.jq{display:flex;flex-direction:column;justify-content:flex-start;gap:3px;padding:13px 12px 0 13px;color:var(--ink);text-decoration:none}.jq small{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jq em{font-style:normal;font-size:11px;color:var(--sub);white-space:nowrap}.jq .r{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.jq b{font:400 13px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}.jq span{font-size:13px;font-variant-numeric:tabular-nums}.jq span.up{color:#4fd1a5}.jq span.dn{color:#ff6b6b}
-main{max-width:760px;margin:auto;padding:4px 14px calc(env(safe-area-inset-bottom) + 28px)}
-.seg{display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
-.seg button{flex:1;min-height:38px;border-radius:8px;font-size:14px;font-weight:600;color:var(--sub)}
-.seg button[aria-pressed=true]{background:var(--card2);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
-.sum{margin:2px 0 12px;font:600 17px/1.55 var(--serif)}
-.sum em{font-style:normal;color:var(--acc)}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+#cinfo{position:relative;margin:6px 10px 0;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.ci{font-size:12px;color:var(--sub)}
+#cinfo .ch{display:flex;align-items:center;gap:8px}#cinfo .ch b{font-size:16px;color:var(--ink)}
+#cix{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--card2);color:var(--ink);font-size:16px;line-height:1}
+.ci .cg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}.ci .cg div{display:flex;flex-direction:column;min-width:0}.ci .cg small{font-size:12px}.ci .cg b{font-size:14px;color:var(--ink);white-space:nowrap}.ci .cg b.up{color:var(--in)}.ci .cg b.dn{color:var(--ng)}
+.ci i{font-style:normal;font-size:11px}.ci i.up{color:var(--in)}.ci i.dn{color:var(--ng)}
+.ci .trd{margin-top:6px}.ci .trd svg{display:block;width:100%;height:56px}.ci .trl{display:flex;justify-content:space-between;font-size:10px;color:var(--sub)}.ci .trl i{display:inline-block;width:10px;height:2px;margin:0 3px 3px 6px;vertical-align:middle}
+.ci p{margin:4px 0 0;line-height:1.45}.ci p span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ci.det{margin:8px 0 2px 28px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.more{display:block;width:100%;margin-top:8px;min-height:44px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--acc);font-size:14px}
+/* 相場の箱: 2列×5段(国債2枚は自前、ほかは TradingView)。高さ82px・すき間4px(下のバーの分を空けて最初の画面に収める) */
+#tvw{display:grid;grid-template-columns:1fr 1fr;gap:4px}.tvq{position:relative;height:82px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.tvq .tvs{position:absolute;left:0;top:0;transform-origin:0 0}
+.tvp{position:absolute;inset:0;display:flex;flex-direction:column;gap:3px;padding:12px 12px 0 13px;pointer-events:none}.tvp b{font-size:13px}.tvp span{font-size:11px;color:var(--sub)}
+.jrow{display:contents}.jq{display:flex;flex-direction:column;justify-content:flex-start;gap:3px;padding:12px 12px 0 13px;color:var(--ink);text-decoration:none}.jq small{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jq em{font-style:normal;font-size:11px;color:var(--sub);white-space:nowrap}.jq .r{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.jq b{font:400 13px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}.jq span{font-size:13px;font-variant-numeric:tabular-nums}.jq span.up{color:#4fd1a5}.jq span.dn{color:#ff6b6b}
+main{max-width:760px;margin:auto;padding:4px 14px 28px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 14px}
 .kc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
 .kc small{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kc b{display:block;font-size:16px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kc.o b{color:var(--out)}.kc.i b{color:var(--in)}
 .list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.lh{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;font-size:12px;color:var(--sub);border-bottom:1px solid var(--line)}.lhr{display:flex;align-items:center;gap:10px}.lx{min-height:28px;padding:0 10px;border-radius:8px;background:var(--card2);border:1px solid var(--line);color:var(--acc);font-size:12px}
+/* 下のバーの「国一覧」で来たとき、ヘッダーと年のゲージに隠れないように */
+#lctry{scroll-margin-top:calc(var(--hh,40px) + 54px)}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 6px 12px;font-size:12px;color:var(--sub);border-bottom:1px solid var(--line)}.lhr{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.lh .lg{display:inline-flex;align-items:center}.lh .lg i{display:inline-block;width:10px;height:4px;border-radius:2px;margin:0 3px 0 6px}
+/* 「閉じる/開く」の右に開閉マーク(くの字。開いている=上向き、閉じている=下向き。ほかのアプリと同じ) */
+.lx{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border-radius:8px;background:var(--card2);border:1px solid var(--line);color:var(--acc);font-size:12px}
+.lx::before{content:"";order:2;width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.lx[aria-expanded="true"]::before{transform:translateY(2px) rotate(-135deg)}
 .row{display:block;width:100%;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}.row.on{background:var(--card2)}
 .rt{display:flex;align-items:baseline;gap:8px}.rt .n{font-weight:600}.rt .rk{width:20px;color:var(--sub);font-size:12px}.rt .dot{width:9px;height:9px;border-radius:50%;flex:none;align-self:center;box-shadow:0 0 6px currentColor}.rt .v{margin-left:auto;font-weight:700;white-space:nowrap}
@@ -62,22 +80,31 @@ main{max-width:760px;margin:auto;padding:4px 14px calc(env(safe-area-inset-botto
 .det b{color:var(--ink);font-weight:600}
 .src{margin-top:12px;font-size:12px;color:var(--sub);line-height:1.6}
 .src a{color:var(--acc)}
-.note{margin-top:8px;font-size:12px;color:var(--sub)}
-.livebox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 12px}.livebox .cards{margin-bottom:8px}.lvh{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:6px}.lvh .st{margin:0}
-.fxg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fxc{display:flex;justify-content:space-between;gap:6px;background:var(--card2);border-radius:8px;padding:6px 9px;font-size:13px;white-space:nowrap}.fxc b{font-weight:600;color:var(--sub);margin-right:2px}
-.gl .up,.gl .dn{font-size:10px}
-.st{font-size:12px;color:var(--sub);margin:-4px 0 10px}
-.st.err{color:var(--ng)}
 .up{color:var(--in)}.dn{color:var(--ng)}
-.rtl{color:var(--in);font-weight:600}.rtl::first-letter{animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.2}}
-.rtv.up{animation:fup 1s}.rtv.dn{animation:fdn 1s}@keyframes fup{0%{color:#4fd1a5;text-shadow:0 0 10px #4fd1a5}}@keyframes fdn{0%{color:#ff7a6b;text-shadow:0 0 10px #ff7a6b}}
+/* 下のバー(よく使う操作を親指の届くところに。不透明: すりガラスは iPhone で文字がぼやけた) */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)}
+#dock>*{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 8px;border-radius:11px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#dock>*:active{background:var(--card2)}
+#dock .pri{flex:1.7 1 0;background:var(--acc);border-color:var(--acc);color:#04121f}
+#dock .pri:active{filter:brightness(.9);background:var(--acc)}
+#dock .pri::after{content:"";width:7px;height:7px;border-top:1.8px solid currentColor;border-right:1.8px solid currentColor;transform:rotate(45deg);margin-left:1px}
 @media(max-width:400px){.kc{padding:8px}.kc b{font-size:15px;letter-spacing:-.01em}}
-@media(min-width:900px){#gwrap{height:62vh;max-height:none}}
+/* 320px(iPhone SE 初代)でも「先端技術ウォッチ ›」が切れないように */
+@media(max-width:359px){#dock{gap:6px;padding-left:8px;padding-right:8px}#dock>*{font-size:13px;padding:0 4px}}
+/* スマホ: 最初の画面(ヘッダー・年のゲージ・地図・相場10枚)が下のバーの上にスクロールなしで収まるように、地図の高さを画面に合わせる。
+   --fx = 地図以外の高さの合計(下のバーを含む)。上の部品の高さを変えたら測り直す(390×763 で最後の相場の箱の下端 ≦ 763 − 下のバー) */
 @media(max-width:700px){#globe{aspect-ratio:auto;height:clamp(170px,calc(100svh - var(--fx,578px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),51vw)}}
+/* パソコン: 下のバーはまん中に小さく */
+@media(min-width:701px){#dock{left:50%;right:auto;transform:translateX(-50%);width:min(520px,100%);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
+/* 横向き(高さが低い): ヘッダーは止めず、地図を画面の高さに合わせ、下のバーを小さく */
+@media(max-height:500px) and (orientation:landscape){:root{--dock:46px}header{position:static}#yrbar{top:0}#globe{aspect-ratio:auto;height:calc(100svh - 104px - var(--dock))}#dock{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}#dock>*{min-height:36px}}
 #globe svg{display:block;width:100%;height:100%}
 #globe .sea{fill:#173f68}#globe .land{stroke:#9fb6d4;stroke-width:.4;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .12s linear}#globe .land.on{stroke:#fff;stroke-width:1.4}
-#globe .ac{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;pointer-events:stroke;cursor:pointer}#globe .ap{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:6 90;animation:apulse 2.4s linear infinite;pointer-events:none}
+#globe .ac{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;pointer-events:none}#globe .ap{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:6 90;animation:apulse 2.4s linear infinite;pointer-events:none}
+/* 線のタップは国のタップを横取りするので受けない。マウスのパソコンだけ、細い芯に重ねると金額が出る */
+@media(hover:hover) and (pointer:fine){#globe .ac.core{pointer-events:stroke}}
 @keyframes apulse{from{stroke-dashoffset:96}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){#globe .ap{animation:none;opacity:0}}
 #globe .pil{fill:rgba(150,220,255,.85)}#globe .lb{fill:#e7ecf3;paint-order:stroke;stroke:rgba(13,19,28,.85);stroke-width:2.5px;font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
 </style>
 <style id="ds-yb-css">
@@ -115,28 +142,25 @@ main{max-width:760px;margin:auto;padding:4px 14px calc(env(safe-area-inset-botto
 <body>
 <header>
 <h1>お金の流れ</h1>
-<a class="tw" id="twl" href="https://claude.ai/artifact/6WD6VKSCzUuc1QKmURWF8v" target="_blank" rel="noopener">先端技術ウォッチ</a>
 </header>
-<div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="home">全体</button></div></div></div><div id="cinfo" hidden></div></div>
-<main><section id="tv" hidden><h2 class="tvh">● リアルタイム相場</h2><div id="tvw"></div></section><div id="panel1"></div><div id="panel"></div></main>
+<div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="home">全体</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
+<main><section id="tv" hidden aria-label="相場"><div id="tvw"></div></section><div id="panel1"></div><div id="panel"></div></main>
+<nav id="dock" aria-label="よく使う操作"><button type="button" id="dTop">地図</button><button type="button" id="dList">国一覧</button><a class="pri" id="twl" href="https://claude.ai/artifact/6WD6VKSCzUuc1QKmURWF8v" target="_blank" rel="noopener">先端技術ウォッチ</a></nav>
 <script src="vendor/d3.min.js"></script>
 <script src="data.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var MODE="all",SUB={jp:"both",world:"trade",dom:"in"},SEL=null,G=null,COUNTRIES=null,LIVEV={},LIVET=null;
+var SEL=null,PSEL=null,COUNTRIES=null,LIVEV={},LDT=0;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function n0(x){return Math.round(x).toLocaleString("ja-JP")}
-/* 円(百万円) → 読みやすい形 */
-function yen(m){var oku=m/100;if(Math.abs(oku)>=10000)return (oku/10000).toFixed(oku>=100000?1:2).replace(/\.?0+$/,"")+"兆円";return n0(oku)+"億円"}
-/* ドル(10億ドル) → 読みやすい形 */
-function usdB(b){if(b>=1000)return (b/1000).toFixed(2).replace(/\.?0+$/,"")+"兆ドル";return n0(b*10)+"億ドル"}
-function usdM(m){return usdB(m/1000)}
-/* 億ドル → 読みやすい形 */
-function oku(x){var a=Math.abs(x);return a>=10000?(x/10000).toFixed(2).replace(/\.?0+$/,"")+"兆ドル":a>=1?n0(x)+"億ドル":a>=0.01?n0(x*100)+"百万ドル":"100万ドル未満"}
+/* 億ドル → 読みやすい形(兆は小数2けたにそろえる。一覧で桁がずれないように) */
+function oku(x){var a=Math.abs(x);return a>=10000?(x/10000).toFixed(2)+"兆ドル":a>=1?n0(x)+"億ドル":a>=0.01?n0(x*100)+"百万ドル":"100万ドル未満"}
+/* 100万ドル → 読みやすい形 */
+function usdM(m){return oku(m/100)}
 function P(name){return PLACES[name]}
 
-/* ---------- ヒートマップ(お金が集まっているほど 暗い青→黄→赤) ---------- */
+/* ---------- 国の色(貿易額が大きいほど 暗い青→黄→赤) ---------- */
 var EN={"中国":"China","台湾":"Taiwan","韓国":"South Korea","タイ":"Thailand","マレーシア":"Malaysia","インドネシア":"Indonesia","フィリピン":"Philippines","ベトナム":"Vietnam","インド":"India","オーストラリア":"Australia","ニュージーランド":"New Zealand","米国":"United States of America","カナダ":"Canada","ブラジル":"Brazil","メキシコ":"Mexico","チリ":"Chile","ドイツ":"Germany","英国":"United Kingdom","フランス":"France","オランダ":"Netherlands","イタリア":"Italy","ベルギー":"Belgium","スイス":"Switzerland","スウェーデン":"Sweden","アイルランド":"Ireland","スペイン":"Spain","ロシア":"Russia","アラブ首長国連邦":"United Arab Emirates","サウジアラビア":"Saudi Arabia","クウェート":"Kuwait","カタール":"Qatar","オマーン":"Oman","イラン":"Iran","南アフリカ":"South Africa","日本":"Japan"};
 var JA={};Object.keys(EN).forEach(function(k){JA[EN[k]]=k});
 /* 全世界の国: 地図の国名(英語) ⇔ 日本語名 */
@@ -145,286 +169,143 @@ var HSTOP=[[0,[38,70,110]],[.35,[64,150,220]],[.6,[240,190,70]],[.8,[255,140,60]
 function hcol(t,a){t=Math.max(0,Math.min(1,t));for(var i=1;i<HSTOP.length;i++)if(t<=HSTOP[i][0]){var A=HSTOP[i-1],B=HSTOP[i],u=(t-A[0])/(B[0]-A[0]);var c=A[1].map(function(x,j){return Math.round(x+(B[1][j]-x)*u)});return "rgba("+c[0]+","+c[1]+","+c[2]+","+(a==null?1:a)+")"}return "rgb(255,70,60)"}
 var HEAT={},HMAX=1;
 /* vals: {日本語の国名: 値}。金額は差が大きいので平方根でならす */
-/* frame=true(再生中のコマ)のときは色だけ変える。高さ(形の作り直し)は年が変わったときだけ(カクつき防止) */
-var ALT={};
-function setHeat(vals,fmt,noHM,frame){HEAT={};HMAX=0;Object.keys(vals).forEach(function(k){HMAX=Math.max(HMAX,Math.abs(vals[k]))});
-Object.keys(vals).forEach(function(k){var t=HMAX?Math.sqrt(Math.abs(vals[k])/HMAX):0;HEAT[EN[k]||k]={t:t,v:vals[k],f:fmt,k:k}});
+function setHeat(vals){HEAT={};HMAX=0;Object.keys(vals).forEach(function(k){HMAX=Math.max(HMAX,Math.abs(vals[k]))});
+Object.keys(vals).forEach(function(k){var t=HMAX?Math.sqrt(Math.abs(vals[k])/HMAX):0;HEAT[EN[k]||k]={t:t,v:vals[k],k:k}});
 mapFill()}
-function hmGlow(vals){return;var mx=0;Object.keys(vals).forEach(function(k){mx=Math.max(mx,Math.abs(vals[k]))});var pts=[];Object.keys(vals).forEach(function(k){var p=P(k);if(p&&mx)pts.push({a:p[0],o:p[1],w:Math.sqrt(Math.abs(vals[k])/mx)})});
-G.heatmapsData(pts.length?[{pts:pts,bw:4.2}]:[])}
-function noHeat(){HEAT={};mapFill()}
 function capCol(f){var h=HEAT[f.properties.n];if(!h)return "#3c5574";return hcol(.12+.88*h.t,.95)}
-function sideCol(f){var h=HEAT[f.properties.n];return h?hcol(h.t,.35):"rgba(0,0,0,0)"}
-function polyAlt(f){var a=ALT[f.properties.n];return a!=null?.008+.07*a:.004}
-function polyLab(f){var n=f.properties.n,h=HEAT[n],ja=JA[n]||n;return '<div class="gl" style="transform:none"><b>'+esc(ja)+'</b>'+(h?' <s>'+h.f(h.v)+'</s>':'')+'</div>'}
-function heatLegend(lo,hi){return '<span class="hg"><s style="text-decoration:none">'+lo+'</s><i style="background:linear-gradient(90deg,'+hcol(0)+','+hcol(.35)+','+hcol(.6)+','+hcol(.8)+','+hcol(1)+')"></i><s style="text-decoration:none">'+hi+'</s></span>'}
-/* 国の真ん中あたり(いちばん大きい島の外枠の平均) */
-function center(f){var g=f.geometry,rings=g.type==="Polygon"?[g.coordinates[0]]:g.coordinates.map(function(p){return p[0]});
-var big=rings.reduce(function(m,r){return r.length>m.length?r:m},[]),sx=0,sy=0;big.forEach(function(p){sx+=p[0];sy+=p[1]});
-var lo=big.map(function(p){return p[0]}),la=big.map(function(p){return p[1]});var span=Math.max(Math.max.apply(0,lo)-Math.min.apply(0,lo),Math.max.apply(0,la)-Math.min.apply(0,la));
-return {lat:sy/big.length,lng:sx/big.length,alt:Math.max(.35,Math.min(1.6,span/40))}}
+function heatLegend(lo,hi){return '<span class="hg">'+lo+'<i style="background:linear-gradient(90deg,'+hcol(0)+','+hcol(.35)+','+hcol(.6)+','+hcol(.8)+','+hcol(1)+')"></i>'+hi+'</span>'}
 
-/* ---------- 平面の世界地図(d3。地球儀より軽い。持ち主の希望で 2026-12-19 に切り替え) ---------- */
+/* ---------- 平面の世界地図(d3、Natural Earth 図法、SVG) ---------- */
 var MAP=null;
-/* 地球儀の頃の呼び出しが残っていても落ちないように、何もしない G */
-var NOOP=new Proxy(function(){},{get:function(t,k){return k==="controls"?function(){return {}}:function(){return NOOP}},apply:function(){return NOOP}});
-function mkGlobe(){var el=$("globe"),W=1000,H=510;G=NOOP;
+function mkGlobe(){var el=$("globe"),W=1000,H=510;
 var svg=d3.select(el).append("svg").attr("viewBox","0 0 "+W+" "+H).attr("preserveAspectRatio","xMidYMid meet");
 var root=svg.append("g"),proj=d3.geoNaturalEarth1(),path=d3.geoPath(proj);
 var gS=root.append("path").attr("class","sea"),gL=root.append("g"),gA=root.append("g"),gP=root.append("g"),gT=root.append("g");
 var zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[W,H]]).on("zoom",function(e){root.attr("transform",e.transform);MAP.k=e.transform.k;labUpd()});
 svg.call(zoom).on("dblclick.zoom",null);
+/* 海(と地図の外)をタップすると、選んだ国を外す */
+svg.on("click",function(e){if((e.target===svg.node()||e.target===gS.node())&&SEL){SEL=null;render()}});
 MAP={svg:svg,root:root,proj:proj,path:path,gL:gL,gA:gA,gP:gP,gT:gT,gS:gS,zoom:zoom,W:W,H:H,k:1,land:null};
 fetch("countries.json").then(function(r){return r.json()}).then(function(g){COUNTRIES=g.features;
  proj.fitExtent([[6,6],[W-6,H-6]],{type:"FeatureCollection",features:COUNTRIES.filter(function(f){return f.properties.n!=="Fr. S. Antarctic Lands"})});
  gS.attr("d",path({type:"Sphere"}));
  MAP.land=gL.selectAll("path").data(COUNTRIES).join("path").attr("class","land").attr("d",path).attr("fill",capCol)
-  .on("click",function(e,f){var ja=JA[f.properties.n];if(ja&&MODE==="all")pick(ja,true)});
+  .on("click",function(e,f){var ja=JA[f.properties.n];if(ja)pick(ja,true)});
  MAP.land.append("title").text(function(f){return JA[f.properties.n]||f.properties.n});
  COUNTRIES.forEach(function(f){f.__c=path.centroid(f);f.__a=path.area(f)});
  MAP.lab=gT.selectAll("text").data(COUNTRIES.filter(function(f){return JA[f.properties.n]&&isFinite(f.__c[0])})).join("text").attr("class","lb")
   .attr("x",function(f){return f.__c[0]}).attr("y",function(f){return f.__c[1]}).text(function(f){return JA[f.properties.n]});
  labUpd();render()}).catch(function(){});
 }
-/* 国名: 近づいたときだけ、画面の上で十分に大きい国に出す(文字の大きさは画面上で一定) */
+/* 国名: 近づいたときだけ、画面の上で十分に大きい国に出す(文字は画面の上で11px。r=画面の大きさ÷地図の大きさ) */
 function labUpd(){if(!MAP||!MAP.lab)return;var k=MAP.k,r=Math.min(($("globe").clientWidth||390)/MAP.W,($("globe").clientHeight||199)/MAP.H),fs=11/(k*r);
-/* r=画面の大きさ÷地図の大きさ。文字は画面の上で11pxに */
 MAP.lab.attr("font-size",fs).attr("display",function(f){return k>=1.8&&Math.sqrt(f.__a)*k*r>(JA[f.properties.n]||"").length*9?null:"none"})}
 function mapFill(){if(MAP&&MAP.land)MAP.land.attr("fill",capCol).classed("on",function(f){return SEL&&JA[f.properties.n]===SEL})}
 /* 線: 2つの点を上にふくらんだ曲線で結ぶ。にじみ+芯+走る光の3本 */
 function curve(a,b){var p=MAP.proj([a[1],a[0]]),q=MAP.proj([b[1],b[0]]);if(!p||!q)return null;var dx=q[0]-p[0],dy=q[1]-p[1],d=Math.sqrt(dx*dx+dy*dy),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,h=Math.min(160,d*.28);
 var nx=-dy/d,ny=dx/d;if(ny>0){nx=-nx;ny=-ny}return "M"+p[0]+","+p[1]+"Q"+(mx+nx*h)+","+(my+ny*h)+" "+q[0]+","+q[1]}
+/* 線はタップを受けない(太いにじみが国のタップを横取りして、別の国が選ばれていた)。パソコンでは芯に重ねると金額が出る */
 function mapArcs(list){if(!MAP||!MAP.land)return;
 var g=MAP.gA.selectAll("g.arc").data(list,function(d){return d.key}).join(function(en){var x=en.append("g").attr("class","arc");x.append("path").attr("class","ac glow");x.append("path").attr("class","ac core");x.append("path").attr("class","ap");
- x.on("click",function(e,d){pick(d.k)});x.append("title");return x});
+ x.select(".core").append("title");return x});
 g.each(function(d){if(!d.dd)d.dd=curve(d.a,d.b)});
 g.select(".glow").attr("d",function(d){return d.dd}).attr("stroke",function(d){return setA(d.c1,.16)}).attr("stroke-width",function(d){return d.w*3.2});
 g.select(".core").attr("d",function(d){return d.dd}).attr("stroke",function(d){return setA(d.c1,.9)}).attr("stroke-width",function(d){return Math.max(.8,d.w)});
 g.select(".ap").attr("d",function(d){return d.dd}).attr("stroke","rgba(255,255,255,.9)").attr("stroke-width",function(d){return Math.max(1.2,d.w*1.3)}).style("animation-duration",function(d){return d.t+"ms"});
-g.select("title").text(function(d){return d.tip})}
-function stopSpin(){}
+g.select(".core title").text(function(d){return d.tip})}
 function zoom(k){if(MAP)MAP.svg.transition().duration(350).call(MAP.zoom.scaleBy,1/k)}
-/* alt は地球儀の頃の「高さ」。小さいほど近づく */
+/* alt: 小さいほど近づく(2以上で全体) */
 function view(lat,lng,alt,ms){if(!MAP)return;var k=alt>=2?1:Math.max(1.5,Math.min(8,2.4/alt)),p=MAP.proj([lng,lat]);if(!p)return;
 var t=k===1?d3.zoomIdentity:d3.zoomIdentity.translate(MAP.W/2,MAP.H/2).scale(k).translate(-p[0],-p[1]);MAP.svg.transition().duration(ms==null?700:ms).call(MAP.zoom.transform,t)}
+function home(){view(20,10,3)}
 function mapPts(pts){if(!MAP||!MAP.land)return;MAP.gP.selectAll("rect").data(pts,function(d){return d.k}).join("rect").attr("class","pil")
  .each(function(d){var p=MAP.proj([d.o,d.a]);d.px=p})
- .attr("x",function(d){return d.px[0]-2.5}).attr("width",5).attr("y",function(d){return d.px[1]-d.h*170}).attr("height",function(d){return d.h*170}).on("click",function(e,d){pick(d.k)})
+ .attr("x",function(d){return d.px[0]-2.5}).attr("width",5).attr("y",function(d){return d.px[1]-d.h*170}).attr("height",function(d){return d.h*170}).on("click",function(e,d){pick(d.k,true)})
  .selectAll("title").data(function(d){return [d]}).join("title").text(function(d){return d.tip})}
-function arc(from,to,v,max,col,k,tip){
-var a=P(from),b=P(to);if(!a||!b)return null;
-var w=.35+2.2*Math.sqrt(v/max);
-return {a0:a[0],o0:a[1],a1:b[0],o1:b[1],c:[col[0],col[1]],w:w,g:Math.random(),t:2600-1400*Math.sqrt(v/max),k:k,tip:tip}}
 var SHORT={"アラブ首長国連邦":"UAE","サウジアラビア":"サウジ","ニュージーランド":"NZ"};
 function sn(k){return SHORT[k]||k}
-/* 近すぎるラベルは、順位の高いほうだけ残す */
-function dedupe(a,deg){var out=[];a.forEach(function(l){if(!l)return;var c=Math.cos(l.a*Math.PI/180);if(!out.some(function(o){var dl=o.a-l.a,dg=(o.o-l.o)*c;return dl*dl+dg*dg<deg*deg}))out.push(l)});return out}
-/* レーザーのような線: 太くうすい光(にじみ)+細く明るい芯+線の上を走る光の粒 の3枚重ね */
 function setA(c,a){var m=String(c).match(/rgba?\(([^)]+)\)/);if(!m)return c;var v=m[1].split(",").slice(0,3).join(",");return "rgba("+v+","+a+")"}
-function laser(list){var out=[];list.forEach(function(x){if(!x)return;var c0=x.c[0],c1=x.c[1],core=Math.max(.12,x.w*.38);
-out.push(Object.assign({},x,{c:[setA(c0,.10),setA(c1,.10)],w:core*4.2,dl:1,dg:0,g:0,t:0}));
-out.push(Object.assign({},x,{c:[setA(c0,.95),setA(c1,.95)],w:core,dl:1,dg:0,g:0,t:0}));
-out.push(Object.assign({},x,{c:["rgba(255,255,255,0)",setA(c1,1)],w:core*2.2,dl:.07,dg:1.4,t:Math.max(900,x.t*.75)}))});return out}
-function lab(name,html,h){var p=P(name);return p?{a:p[0],o:p[1],h:h||.02,html:html}:null}
 
-
-/* ---------- 画面の部品 ---------- */
-function seg(items,cur,key){return '<div class="seg" role="group">'+items.map(function(x){return '<button type="button" data-sub="'+key+':'+x[0]+'" aria-pressed="'+(x[0]===cur)+'">'+x[1]+'</button>'}).join("")+'</div>'}
-function cards(a){return '<div class="cards">'+a.map(function(c){return '<div class="kc '+(c[2]||"")+'"><small>'+c[0]+'</small><b>'+c[1]+'</b></div>'}).join("")+'</div>'}
+/* ---------- 年のゲージ ---------- */
+function cards(a){return '<div class="cards">'+a.map(function(c){return '<div class="kc '+(c[2]||"")+'"><small>'+c[0]+'</small><b>'+c[1]+'</b>'+(c[3]?'<small>'+c[3]+'</small>':'')+'</div>'}).join("")+'</div>'}
 var YEARS=Object.keys(WORLD_TRADE.years).sort(),YR=YEARS[YEARS.length-1],TF=YEARS.length-1,PLAYT=null,LASTF=0;
-/* なめらか再生: 線の太さ・色・国の色と高さは、となりの年へ少しずつ変える(TF=小数の年の位置)。数字の札と一覧は、その年の実際の数字 */
-function setTF(tf,force){TF=tf;var y=YEARS[Math.floor(tf+1e-6)];if(y!==YR||force){YR=y;$("yrv").textContent=YR;render()}else{var n=performance.now();if(n-LASTF>66){LASTF=n;drawAt(TF,true)}}}
+/* なめらか再生: 線の太さ・色・国の色は、となりの年へ少しずつ変える(TF=小数の年の位置)。数字・一覧は、その年の実際の数字 */
+function setTF(tf,force){TF=tf;var y=YEARS[Math.floor(tf+1e-6)];if(y!==YR||force){YR=y;$("yrv").textContent=YR;render()}else{var n=performance.now();if(n-LASTF>66){LASTF=n;drawAt(TF)}}}
 function yrInit(){var r=$("yr");r.max=YEARS.length-1;r.step="0.01";r.value=TF;$("yrl").innerHTML=YEARS.map(function(y,i){return (y%5&&i&&i<YEARS.length-1)?"":"<span style=\"left:"+(YEARS.length>1?i/(YEARS.length-1)*100:0)+"%\">"+y+"</span>"}).join("");$("yrv").textContent=YR;
 r.addEventListener("input",function(){if(PLAYT)stopPlay();setTF(+r.value)});
 r.addEventListener("change",function(){var i=Math.round(+r.value);r.value=i;TF=i;if(YEARS[i]!==YR){YR=YEARS[i];$("yrv").textContent=YR;render()}else drawAt(TF)});
-$("play").addEventListener("click",function(){if(PLAYT){stopPlay();return}this.textContent="❚❚";var t0=performance.now();YR=null;
+$("play").addEventListener("click",function(){if(PLAYT){stopPlay();return}this.textContent="❚❚";this.setAttribute("aria-label","停止");var t0=performance.now();YR=null;
 (function step(now){var tf=Math.min(YEARS.length-1,Math.max(0,(now-t0)/1000));r.value=tf;setTF(tf);if(tf>=YEARS.length-1){setTF(YEARS.length-1,true);stopPlay();return}PLAYT=requestAnimationFrame(step)})(t0)})}
-function stopPlay(){cancelAnimationFrame(PLAYT);PLAYT=null;$("play").textContent="▶"}
+function stopPlay(){cancelAnimationFrame(PLAYT);PLAYT=null;$("play").textContent="▶";$("play").setAttribute("aria-label","年を順に再生")}
 /* 年ごとの集計(キャッシュ) */
 var YDC={};
-function yrData(y){if(YDC[y])return YDC[y];var F=WORLD_TRADE.years[y].flows,sum={},pr={},fl={};
-F.forEach(function(f){sum[f[0]]=(sum[f[0]]||0)+f[2];sum[f[1]]=(sum[f[1]]||0)+f[2];var a=f[0]<f[1]?f[0]:f[1],b=a===f[0]?f[1]:f[0];pr[a+"|"+b]=(pr[a+"|"+b]||0)+f[2];fl[f[0]+">"+f[1]]=f[2]});
+function yrData(y){if(YDC[y])return YDC[y];var F=WORLD_TRADE.years[y].flows,pr={},fl={};
+F.forEach(function(f){var a=f[0]<f[1]?f[0]:f[1],b=a===f[0]?f[1]:f[0];pr[a+"|"+b]=(pr[a+"|"+b]||0)+f[2];fl[f[0]+">"+f[1]]=f[2]});
 var T=WORLD_TOT,ti=T.years.indexOf(+y),tot={};Object.keys(T.c).forEach(function(k){var c=T.c[k],x=c.x[ti],m=c.m[ti];if(x!=null||m!=null)tot[k]=(x||0)+(m||0)});
-return YDC[y]={sum:sum,pr:pr,fl:fl,tot:tot}}
+return YDC[y]={pr:pr,fl:fl,tot:tot}}
 /* 線は同じ組み合わせなら同じ部品を使いまわし、太さと色だけ書きかえる(作り直さないのでなめらか) */
 var AOBJ={};
-function drawAt(tf,frame){var i0=Math.max(0,Math.min(YEARS.length-1,Math.floor(tf+1e-6))),i1=Math.min(YEARS.length-1,i0+1),u=Math.max(0,Math.min(1,tf-i0)),A=yrData(YEARS[i0]),B=yrData(YEARS[i1]),C=yrData(YR);
+function drawAt(tf){var i0=Math.max(0,Math.min(YEARS.length-1,Math.floor(tf+1e-6))),i1=Math.min(YEARS.length-1,i0+1),u=Math.max(0,Math.min(1,tf-i0)),A=yrData(YEARS[i0]),B=yrData(YEARS[i1]),C=yrData(YR||YEARS[i0]),Y=YR||YEARS[i0];
 function mix(m,n,k){return (m[k]||0)*(1-u)+(n[k]||0)*u}
 function keys(m,n){var o={};Object.keys(m).concat(Object.keys(n)).forEach(function(k){o[k]=1});return Object.keys(o)}
-var sum={};keys(A.tot,B.tot).forEach(function(k){sum[k]=mix(A.tot,B.tot,k)});setHeat(sum,oku,true,frame);
+var sum={};keys(A.tot,B.tot).forEach(function(k){sum[k]=mix(A.tot,B.tot,k)});setHeat(sum);
 var selF=SEL&&keys(A.fl,B.fl).some(function(k){var ab=k.split(">");return ab[0]===SEL||ab[1]===SEL});
 var it=[];
-if(selF){keys(A.fl,B.fl).forEach(function(k){var ab=k.split(">");if(ab[0]!==SEL&&ab[1]!==SEL)return;it.push({k:"d:"+k,a:ab[0],b:ab[1],v:mix(A.fl,B.fl,k),out:ab[0]===SEL,tip:ab[0]+"→"+ab[1]+" "+oku(C.fl[k]||0)+"("+YR+"年)"})})}
-else keys(A.pr,B.pr).forEach(function(k){var ab=k.split("|");it.push({k:"p:"+k,a:ab[0],b:ab[1],v:mix(A.pr,B.pr,k),tip:ab[0]+"⇄"+ab[1]+" 合計 "+oku(C.pr[k]||0)+"("+YR+"年)"})});
+if(selF){keys(A.fl,B.fl).forEach(function(k){var ab=k.split(">");if(ab[0]!==SEL&&ab[1]!==SEL)return;it.push({k:"d:"+k,a:ab[0],b:ab[1],v:mix(A.fl,B.fl,k),out:ab[0]===SEL,tip:ab[0]+"→"+ab[1]+" "+oku(C.fl[k]||0)+"("+Y+"年)"})})}
+else keys(A.pr,B.pr).forEach(function(k){var ab=k.split("|");it.push({k:"p:"+k,a:ab[0],b:ab[1],v:mix(A.pr,B.pr,k),tip:ab[0]+"⇄"+ab[1]+" 二国間貿易額 "+oku(C.pr[k]||0)+"("+Y+"年)"})});
 it.sort(function(x,y){return y.v-x.v});if(!selF)it=it.slice(0,45);
 var mx=it.length?it[0].v:1,list=[];
 it.forEach(function(q){if(!(q.v>0))return;var a=P(q.a),b=P(q.b);if(!a||!b)return;var o=AOBJ[q.k]||(AOBJ[q.k]={key:q.k,a:a,b:b,t:2200+Math.random()*1600});
  var t=Math.sqrt(q.v/mx),c1;if(selF)c1=q.out?"rgba(255,159,90,.95)":"rgba(79,209,165,.95)";else c1=hcol(.25+.75*t,.95);
- o.w=.5+3.2*t;o.c1=c1;o.tip=q.tip;o.k=SEL||q.a;list.push(o)});
+ o.w=.5+3.2*t;o.c1=c1;o.tip=q.tip;list.push(o)});
 mapArcs(list)}
 function srcHTML(d,extra){return '<p class="src">出典: '+esc(d.src)+'(<a href="'+d.url+'" target="_blank" rel="noopener">元の資料</a>)'+(extra?'<br>'+extra:'')+'</p>'}
 function legend(items,extra){$("legend").innerHTML=items.map(function(x){return '<span><i style="background:'+x[1]+'"></i>'+x[0]+'</span>'}).join("")+(extra||"")}
 
-/* ---------- ① 日本と世界(貿易) ---------- */
-function rJP(){
-var d=JP_TRADE,s=SUB.jp,rows=d.rows.map(function(r){return {k:r[0],ex:r[1],im:r[2],t:r[1]+r[2]}});
-var key=s==="ex"?"ex":s==="im"?"im":"t";rows.sort(function(a,b){return b[key]-a[key]});
-var max=rows[0][key],arcs=[],labs=[];
-rows.forEach(function(r){
-if(s!=="im"&&r.ex>0){var x=arc("日本",r.k,r.ex,s==="both"?rows.reduce(function(m,q){return Math.max(m,q.ex,q.im)},0):max,["rgba(255,159,90,.95)","rgba(255,159,90,.25)"],r.k,"日本→"+r.k+" 輸出 "+yen(r.ex));if(x)arcs.push(x)}
-if(s!=="ex"&&r.im>0){var y=arc(r.k,"日本",r.im,s==="both"?rows.reduce(function(m,q){return Math.max(m,q.ex,q.im)},0):max,["rgba(79,209,165,.25)","rgba(79,209,165,.95)"],r.k,r.k+"→日本 輸入 "+yen(r.im));if(y)arcs.push(y)}});
-rows.slice(0,8).forEach(function(r){var l=lab(r.k,'<b>'+esc(sn(r.k))+'</b> <s>'+yen(r[key])+'</s>');if(l)labs.push(l)});
-G.arcsData(laser(arcs)).htmlElementsData(dedupe(labs,9).slice(0,6)).pointsData([]).ringsData([]);
-var hv={};rows.forEach(function(r){hv[r.k]=r[key]});setHeat(hv,yen);
-legend(s==="im"?[["相手→日本(輸入)","var(--in)"]]:s==="ex"?[["日本→相手(輸出)","var(--out)"]]:[["日本→相手(輸出)","var(--out)"],["相手→日本(輸入)","var(--in)"]],heatLegend("少","多"));
-var bal=d.total.ex-d.total.im,top=rows[0];
-var h=seg([["both","両方"],["ex","輸出"],["im","輸入"]],s,"jp");
-h+='<p class="sum">'+d.period+'、日本は<em>'+yen(d.total.ex)+'</em>売って、<em>'+yen(d.total.im)+'</em>買った。'+(s==="im"?'いちばん買った相手は':s==="ex"?'いちばん売った相手は':'いちばん大きい相手は')+'<em>'+esc(top.k)+'</em>。</p>';
-h+=cards([["輸出(売った)",yen(d.total.ex),"o"],["輸入(買った)",yen(d.total.im),"i"],["差し引き",(bal>=0?"+":"−")+yen(Math.abs(bal)),""]]);
-h+='<div class="list"><div class="lh"><span>相手の国・地域</span><span>'+(s==="ex"?"輸出":s==="im"?"輸入":"輸出+輸入")+'</span></div>';
-rows.forEach(function(r,i){var on=SEL===r.k;
-h+='<button type="button" class="row'+(on?' on':'')+'" data-k="'+esc(r.k)+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="dot" style="background:'+hcol(Math.sqrt(r[key]/max))+';color:'+hcol(Math.sqrt(r[key]/max))+'"></span><span class="n">'+esc(r.k)+'</span><span class="v">'+yen(r[key])+'</span></div><div class="bars">'+
-(s!=="im"?'<div class="bar"><i style="width:'+(100*r.ex/Math.max(max,r.ex)).toFixed(1)+'%;background:var(--out)"></i></div>':'')+
-(s!=="ex"?'<div class="bar"><i style="width:'+(100*r.im/Math.max(max,r.im)).toFixed(1)+'%;background:var(--in)"></i></div>':'')+'</div>'+
-(on?'<p class="det">輸出 <b>'+yen(r.ex)+'</b> ・ 輸入 <b>'+yen(r.im)+'</b><br>差し引き '+(r.ex-r.im>=0?'日本の売り越し ':'日本の買い越し ')+'<b>'+yen(Math.abs(r.ex-r.im))+'</b></p>':'')+'</button>'});
-h+='</div>'+srcHTML(d,'モノの売り買い(貿易)のお金で、投資や送金は入っていません。輸出はFOB、輸入はCIF価格。');
-return h}
-
-/* ---------- ② 世界の国どうし ---------- */
-function rWorld(){
-var s=SUB.world,h=seg([["trade","世界の貿易"],["fdi","投資の受け入れ"]],s,"world");
-if(s==="trade"){var d=WORLD_TRADE,YD=d.years[YR],F=YD.flows,sum={},out={},inn={};
-F.forEach(function(f){out[f[0]]=(out[f[0]]||0)+f[2];inn[f[1]]=(inn[f[1]]||0)+f[2]});
-Object.keys(out).concat(Object.keys(inn)).forEach(function(k){sum[k]=(out[k]||0)+(inn[k]||0)});
-var cs=Object.keys(sum).sort(function(a,b){return sum[b]-sum[a]}),smax=sum[cs[0]];
-/* 2つの国の組み合わせごとに、行き(A→B)と帰り(B→A)を合計して1本にする */
-var PR={};F.forEach(function(f){var a=f[0]<f[1]?f[0]:f[1],b=a===f[0]?f[1]:f[0],k=a+"|"+b;if(!PR[k])PR[k]={a:a,b:b,v:0,ab:0,ba:0};PR[k].v+=f[2];if(f[0]===a)PR[k].ab+=f[2];else PR[k].ba+=f[2]});
-var PL=Object.keys(PR).map(function(k){return PR[k]}).sort(function(x,y){return y.v-x.v});
-var arcs=[];
-if(SEL&&sum[SEL]!=null){var shown=F.filter(function(f){return f[0]===SEL||f[1]===SEL}),fmax=shown.reduce(function(m,f){return Math.max(m,f[2])},0);
-shown.forEach(function(f){var c=f[0]===SEL?["rgba(255,159,90,.95)","rgba(255,159,90,.25)"]:["rgba(79,209,165,.25)","rgba(79,209,165,.95)"];
-var x=arc(f[0],f[1],f[2],fmax,c,SEL,f[0]+"→"+f[1]+" "+oku(f[2]));if(x)arcs.push(x)})}
-else{var pmax=PL[0].v;PL.slice(0,45).forEach(function(q){var t=Math.sqrt(q.v/pmax),col=hcol(.25+.75*t,.95);
-var x=arc(q.a,q.b,q.v,pmax,[col,col],q.a,q.a+"⇄"+q.b+" 合計 "+oku(q.v)+"("+q.a+"→"+q.b+" "+oku(q.ab)+" / "+q.b+"→"+q.a+" "+oku(q.ba)+")");if(x){x.t=4000;arcs.push(x)}})}
-var hv={};cs.forEach(function(k){hv[k]=sum[k]});setHeat(hv,oku);
-var labs=[];cs.slice(0,10).forEach(function(k){var l=lab(k,'<b>'+esc(sn(k))+'</b> <s>'+oku(sum[k])+'</s>');if(l)labs.push(l)});
-G.arcsData(laser(arcs)).htmlElementsData(dedupe(labs,10).slice(0,6)).pointsData([]).ringsData([]);
-legend(SEL?[[SEL+"から出る","var(--out)"],[SEL+"に入る","var(--in)"]]:[["線1本=2国の取引の合計",hcol(.8)]],heatLegend("少","多"));
-var top=PL[0],all=Object.keys(YD.tot).reduce(function(m,k){return m+YD.tot[k]},0);
-h+='<p class="sum">'+YR+'年、世界でいちばん大きい取引は<em>'+esc(top.a)+'と'+esc(top.b)+'</em>('+oku(top.v)+')。やりとりがいちばん大きい国は<em>'+esc(cs[0])+'</em>。</p>';
-h+=cards([["輸出総額",oku(all),"o"],["最大貿易額",oku(top.v),""],["組み合わせ数",PL.length+"組",""]]);
-h+='<p class="st">線1本が2つの国のあいだの取引(行きと帰りの合計)。国をタップすると、その国から出る線(オレンジ)と入る線(緑)に分かれる。もう一度タップで全体に戻る。</p>';
-if(!SEL){h+='<div class="list" style="margin-bottom:12px"><div class="lh"><span>大きい取引の組み合わせ</span><span>合計</span></div>';PL.slice(0,10).forEach(function(q,i){var hc=hcol(.25+.75*Math.sqrt(q.v/PL[0].v));h+='<button type="button" class="row" data-k="'+esc(q.a)+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="dot" style="background:'+hc+';color:'+hc+'"></span><span class="n">'+esc(sn(q.a))+' ⇄ '+esc(sn(q.b))+'</span><span class="v">'+oku(q.v)+'</span></div></button>'});h+='</div>'}
-h+='<div class="list"><div class="lh"><span>国・地域</span><span>出る+入る</span></div>';
-cs.forEach(function(k,i){var on=SEL===k,hc=hcol(Math.sqrt(sum[k]/smax));
-h+='<button type="button" class="row'+(on?' on':'')+'" data-k="'+esc(k)+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="dot" style="background:'+hc+';color:'+hc+'"></span><span class="n">'+esc(k)+'</span><span class="v">'+oku(sum[k])+'</span></div><div class="bars"><div class="bar"><i style="width:'+(100*(out[k]||0)/smax).toFixed(1)+'%;background:var(--out)"></i></div><div class="bar"><i style="width:'+(100*(inn[k]||0)/smax).toFixed(1)+'%;background:var(--in)"></i></div></div>';
-if(on){var o3=F.filter(function(f){return f[0]===k}).slice(0,3),i3=F.filter(function(f){return f[1]===k}).slice(0,3);
-h+='<p class="det">'+(YD.tot[k]?'輸出総額(対世界) <b>'+oku(YD.tot[k])+'</b><br>':'')+(o3.length?'主な輸出先: '+o3.map(function(f){return esc(f[1])+' <b>'+oku(f[2])+'</b>'}).join('、')+'<br>':'(この国の輸出統計は未報告です)<br>')+(i3.length?'主な輸入元: '+i3.map(function(f){return esc(f[0])+' <b>'+oku(f[2])+'</b>'}).join('、'):'')+'</p>'}
-h+='</button>'});
-return h+'</div>'+srcHTML(d,esc(d.note)+'線は二国間貿易額の上位45組を表示(国を選択した場合は、その国の全取引を表示)。')}
-var d2=FDI_IN,mx2=d2.rows[0][1],pts=[],labs2=[],rings=[];
-d2.rows.forEach(function(r){var p=P(r[0]);if(!p)return;pts.push({a:p[0],o:p[1],h:.02+.45*r[1]/mx2,r:.9,c:hcol(Math.sqrt(r[1]/mx2)),k:r[0],tip:r[0]+" "+usdM(r[1])});rings.push({a:p[0],o:p[1]})});
-d2.rows.slice(0,5).forEach(function(r){var p=P(r[0]);if(p)labs2.push({a:p[0],o:p[1],h:.04+.45*r[1]/mx2,html:'<b>'+esc(r[0])+'</b> <s>'+usdM(r[1])+'</s>'})});
-G.arcsData([]).pointsData(pts).ringsData(rings).htmlElementsData(dedupe(labs2,8));
-var hv2={};d2.rows.forEach(function(r){hv2[r[0]]=r[1]});setHeat(hv2,usdM);
-legend([["入ってきた投資(柱の高さ)","var(--acc)"]],heatLegend("少","多"));
-h+='<p class="sum">'+d2.period+'、世界で国をまたいで動いた投資は<em>'+usdM(d2.world)+'</em>。いちばん集めたのは<em>'+esc(d2.rows[0][0])+'</em>。</p>';
-h+=cards([["世界の合計",usdM(d2.world),""],["1位 "+d2.rows[0][0],usdM(d2.rows[0][1]),"i"],["日本",usdM(d2.rows.filter(function(r){return r[0]==="日本"})[0][1]),""]]);
-h+='<div class="list"><div class="lh"><span>国・地域</span><span>入ってきた投資</span></div>';
-d2.rows.forEach(function(r,i){var on=SEL===r[0],hc=hcol(Math.sqrt(r[1]/mx2));h+='<button type="button" class="row'+(on?' on':'')+'" data-k="'+esc(r[0])+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="dot" style="background:'+hc+';color:'+hc+'"></span><span class="n">'+esc(r[0])+'</span><span class="v">'+usdM(r[1])+'</span></div><div class="bars"><div class="bar"><i style="width:'+(100*r[1]/mx2).toFixed(1)+'%;background:var(--acc)"></i></div></div>'+
-(on?'<p class="det">世界全体の <b>'+(100*r[1]/d2.world).toFixed(1)+'%</b></p>':'')+'</button>'});
-return h+'</div>'+srcHTML(d2,'直接投資(工場や会社を買う・作るお金)の受け入れ。どこから来たかの組み合わせは出ていないので柱で出しています。'+d2.note)}
-
-/* ---------- ③ 日本の中(ふるさと納税) ---------- */
-function rDom(){
-var d=FURUSATO,s=SUB.dom,rows=d.rows.map(function(r){return {k:r[0],a:r[1],o:r[2],i:r[3],x:r[4],n:r[3]-r[4]}});
-var key=s==="in"?"i":s==="out"?"x":"n";rows.sort(function(a,b){return s==="net"?Math.abs(b.n)-Math.abs(a.n):b[key]-a[key]});
-var mx=rows.reduce(function(m,q){return Math.max(m,Math.abs(q[key]))},0),pts=[],labs=[];
-rows.forEach(function(r){var v=r[key],col=s==="in"?"rgba(79,209,165,.9)":s==="out"?"rgba(255,159,90,.9)":(v>=0?"rgba(79,209,165,.9)":"rgba(255,122,107,.9)");
-pts.push({a:r.a,o:r.o,h:.003+.18*Math.abs(v)/mx,r:.32,c:col,k:r.k,tip:r.k+" "+(s==="net"?(v>=0?"+":"−"):"")+yen(Math.abs(v))})});
-rows.slice(0,8).forEach(function(r){var v=r[key];labs.push({a:r.a,o:r.o,h:.006+.18*Math.abs(v)/mx,html:'<b>'+esc(r.k)+'</b> <s>'+(s==="net"?(v>=0?"+":"−"):"")+yen(Math.abs(v))+'</s>'})});
-noHeat();
-var hp=[],hn=[];rows.forEach(function(r){var v=r[key],w=Math.sqrt(Math.abs(v)/mx);(s==="net"&&v<0?hn:hp).push({a:r.a,o:r.o,w:w})});
-var gcf=function(t){return "rgba(79,209,165,"+Math.min(1,t*1.5)+")"},rcf=function(t){return "rgba(255,110,90,"+Math.min(1,t*1.5)+")"};
-G.heatmapsData(s==="in"?[{pts:hp,bw:.55,cf:gcf}]:s==="out"?[{pts:hp,bw:.55,cf:function(t){return "rgba(255,159,90,"+Math.min(1,t*1.5)+")"}}]:[{pts:hp,bw:.55,cf:gcf},{pts:hn,bw:.55,cf:rcf}]);
-G.arcsData([]).ringsData([]).pointsData(pts).htmlElementsData(dedupe(labs,1.8).slice(0,4));
-legend(s==="in"?[["受け取った寄附","var(--in)"]]:s==="out"?[["住民税が減った額","var(--out)"]]:[["プラス(入った方が多い)","var(--in)"],["マイナス(出た方が多い)","var(--ng)"]]);
-var ti=rows.reduce(function(m,q){return m+q.i},0),to=rows.reduce(function(m,q){return m+q.x},0),tk=rows.filter(function(r){return r.k==="東京"})[0];
-var h=seg([["in","受け入れ"],["out","流出"],["net","差し引き"]],s,"dom");
-h+='<p class="sum">ふるさと納税で、東京に住む人の住民税は<em>'+yen(tk.x)+'</em>減った。受け入れがいちばん多いのは<em>'+esc(d.rows.slice().sort(function(a,b){return b[3]-a[3]})[0][0])+'</em>。</p>';
-h+=cards([["受け入れ(全国)",yen(ti),"i"],["流出(全国)",yen(to),"o"],["東京の差し引き","−"+yen(tk.x-tk.i),""]]);
-h+='<div class="list"><div class="lh"><span>都道府県</span><span>'+(s==="in"?"受け入れ":s==="out"?"流出":"差し引き")+'</span></div>';
-rows.forEach(function(r,i){var on=SEL===r.k,v=r[key],col=s==="in"?"var(--in)":s==="out"?"var(--out)":(v>=0?"var(--in)":"var(--ng)");
-h+='<button type="button" class="row'+(on?' on':'')+'" data-k="'+esc(r.k)+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="n">'+esc(r.k)+'</span><span class="v'+(s==="net"?(v>=0?' up':' dn'):'')+'">'+(s==="net"?(v>=0?"+":"−"):"")+yen(Math.abs(v))+'</span></div><div class="bars"><div class="bar"><i style="width:'+(100*Math.abs(v)/mx).toFixed(1)+'%;background:'+col+'"></i></div></div>'+
-(on?'<p class="det">受け入れ <b>'+yen(r.i)+'</b> ・ 流出 <b>'+yen(r.x)+'</b></p>':'')+'</button>'});
-return h+'</div>'+srcHTML(d,esc(d.period)+'。'+esc(d.note))}
-
-/* ---------- ④ 今の動き ---------- */
-function rLive(){
-var fx=LIVEV.fx,cr=LIVEV.cr,h="",labs=[],rings=[];
-if(fx){["USD","EUR","CNY","GBP","INR","SGD","AUD","KRW","HKD","TWD","CHF"].forEach(function(c){var at=LIVE.fx.at[c],r=fx.rates[c];if(!r)return;
-labs.push({a:at[1],o:at[2],h:.02,html:'<b>'+c+'</b> <s>'+rateTxt(c,r)+'</s>'});rings.push({a:at[1],o:at[2]})})}
-if(cr||RT.btc){labs.unshift({a:35.68,o:139.77,h:.06,html:'<b>BTC</b> <s>'+man(RT.btc||cr.bitcoin.jpy)+'</s>'})}
-noHeat();G.arcsData([]).pointsData([]).ringsData(rings).htmlElementsData(dedupe(labs,11));
-legend([["為替と暗号資産の今の値段","var(--acc)"]]);
-h+='<p class="st'+(LIVEV.err?' err':'')+'">'+(LIVEV.err?esc(LIVEV.err):LIVEV.at?'最後に取得: '+LIVEV.at+'(暗号資産は約1分ごとに更新)':'取得しています…')+'</p>';
-var bc=cr&&cr.bitcoin;
-h+='<p class="st"><span id="rt-live" class="rtl"'+(RT.btc?'':' hidden')+'>● リアルタイム</span></p>';
-h+='<div class="cards"><div class="kc"><small>ビットコイン</small><b id="rt-btc" class="rtv">'+(RT.btc?n0(RT.btc)+"円":bc?n0(bc.jpy)+"円":"…")+'</b></div><div class="kc"><small>イーサリアム</small><b id="rt-eth" class="rtv">'+(RT.eth?n0(RT.eth)+"円":cr&&cr.ethereum?n0(cr.ethereum.jpy)+"円":"…")+'</b></div><div class="kc '+(bc&&bc.jpy_24h_change>=0?"i":"o")+'"><small>BTC 24時間</small><b>'+(bc?(bc.jpy_24h_change>=0?"+":"")+bc.jpy_24h_change.toFixed(1)+"%":"…")+'</b></div></div>';
-if(fx){h+='<div class="list"><div class="lh"><span>1単位が何円か('+esc(fx.date)+')</span><span>前の日から</span></div>';
-Object.keys(LIVE.fx.at).forEach(function(c){var r=fx.rates[c];if(!r)return;var at=LIVE.fx.at[c],pv=LIVEV.prev&&LIVEV.prev.rates[c],ch=pv?((1/r)/(1/pv)-1)*100:null,on=SEL===c;
-h+='<button type="button" class="row'+(on?' on':'')+'" data-k="'+c+'"><div class="rt"><span class="rk">'+c+'</span><span class="n">'+esc(at[0])+'</span><span class="v">'+rateTxt(c,r)+'</span></div>'+
-'<p class="det" style="margin-top:2px">'+(ch==null?'—':'<span class="'+(ch>=0?'up':'dn')+'">'+(ch>=0?'+':'')+ch.toFixed(2)+'%</span>(円から見て'+(ch>=0?'相手が高くなった=円安':'相手が安くなった=円高')+')')+'</p></button>'});
-h+='</div>'}
-h+='<p class="src">出典: '+esc(LIVE.fx.src)+' / '+esc(LIVE.rt.src)+' / '+esc(LIVE.crypto.src)+'<br>ここに出るのは「値段」だけで、実際に動いたお金の量はわかりません(リアルタイムの量は公開されていないため)。</p>';
-return h}
-function man(y){return n0(y/10000)+"万円"}
+/* ---------- 相場の箱(国債2枚は自前、ほかは TradingView のミニ概要) ---------- */
 var TVOK=false;
 function tvLoad(){if(TVOK)return;TVOK=true;var box=$("tvw"),jrow=document.createElement("div");jrow.className="jrow";box.appendChild(jrow);
-/* 国債2年・10年(自前のカード)を先頭に、その下に TradingView のミニ概要(1銘柄=1つの箱。価格が大きく、その下に騰落率)。2列×5段で、地球儀と一緒に最初の画面に収める。
+/* 国債2年・10年(自前のカード)を先頭に、その下に TradingView のミニ概要(1銘柄=1つの箱)。2列×5段。
    #tv を表示してから作る(隠したまま作ると幅0で黒い箱になる)(TradingView のマークは利用条件のため隠さない) */
 LIVE.tv[0].symbols.forEach(function(x){
  if(/^JGB:/.test(x[0])){var n=x[0].slice(4),a=document.createElement("a");a.className="tvq jq";a.href="https://jp.tradingview.com/symbols/"+x[2]+"/";a.target="_blank";a.rel="noopener";
   a.innerHTML='<small>'+esc(x[1].replace("日本国債","国債"))+'</small><div class="r"><b id="jgb'+n+'">—</b><span id="jgb'+n+'c"></span></div><em id="jgb'+n+'d"></em>';jrow.appendChild(a);return}
- var c=document.createElement("div");c.className="tvq";c.innerHTML='<div class="tvs tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';box.appendChild(c);
+ /* 読み込むまで・読み込めないときは、うしろの札(.tvp)に日本語の短い名前と状態を出す */
+ var c=document.createElement("div");c.className="tvq";c.innerHTML='<div class="tvp"><b>'+esc(x[3]||x[1])+'</b><span>読み込み中…</span></div><div class="tvs tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';box.appendChild(c);
+ var ph=c.firstChild,t=c.lastChild,ok=false;
+ function bad(){if(!ok)ph.lastChild.textContent=navigator.onLine===false?"オフライン":"表示できません"}
  /* TradingView は作るときの箱の幅で中身を並べるので、幅255pxの決まった大きさで作ってから、箱の幅に合わせて縮める(%指定だと騰落率が切れた) */
- var k=Math.min(1,(c.clientWidth||176)/255),hh=Math.round(c.clientHeight/k),t=c.firstChild;t.style.width="255px";t.style.height=hh+"px";t.style.transform="scale("+k+")";
- var sc=document.createElement("script");sc.src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js";sc.async=true;
+ var k=Math.min(1,(c.clientWidth||176)/255),hh=Math.round(c.clientHeight/k);t.style.width="255px";t.style.height=hh+"px";t.style.transform="scale("+k+")";
+ if(window.MutationObserver)new MutationObserver(function(ms,o){var f=t.querySelector("iframe");if(f){o.disconnect();f.addEventListener("load",function(){ok=true;ph.hidden=true})}}).observe(t,{childList:true,subtree:true});
+ setTimeout(bad,15000);
+ var sc=document.createElement("script");sc.src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js";sc.async=true;sc.onerror=bad;
  sc.textContent=JSON.stringify({symbol:x[0],width:255,height:hh,locale:"ja",dateRange:"1D",colorTheme:"dark",isTransparent:true,autosize:false,noTimeScale:true,chartOnly:false});t.appendChild(sc)});
-jgbLoad();setInterval(jgbLoad,600000)}
-/* 日本国債の利回り(財務省の公表値。jgb.json は GitHub Actions が平日に更新) */
+jgbLoad()}
+/* 日本国債の利回り(財務省の公表値。前営業日の値。jgb.json は GitHub Actions が平日に更新)。前日比の単位は pt(%ポイント) */
 function jgbLoad(){fetch("jgb.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
  [["2",j.y2,j.p2],["10",j.y10,j.p10]].forEach(function(v){var e=$("jgb"+v[0]);if(!e)return;e.textContent=v[1].toFixed(3)+"%";
-  var ch=v[1]-v[2],c=$("jgb"+v[0]+"c");c.className=ch>=0?"up":"dn";c.textContent=(ch>=0?"+":"")+ch.toFixed(3);
+  var ch=v[1]-v[2],c=$("jgb"+v[0]+"c");c.className=ch>=0?"up":"dn";c.textContent=(ch>=0?"+":"")+ch.toFixed(3)+"pt";
   $("jgb"+v[0]+"d").textContent="財務省 "+j.date.slice(5).replace("/","月")+"日"})}).catch(function(){})}
-function rateTxt(c,r){var y=1/r;return (y>=100?n0(y):y>=10?y.toFixed(1):y.toFixed(2))+"円"}
+function rateTxt(r){var y=1/r;return (y>=100?n0(y):y>=10?y.toFixed(1):y.toFixed(2))+"円"}
 function getJSON(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
-var RT={},RTWS=null;
-function rtStart(){if(RTWS&&RTWS.readyState<2)return;try{RTWS=new WebSocket(LIVE.rt.url)}catch(e){return}
-RTWS.onopen=function(){["lightning_ticker_BTC_JPY","lightning_ticker_ETH_JPY"].forEach(function(c){RTWS.send(JSON.stringify({method:"subscribe",params:{channel:c}}))})};
-RTWS.onmessage=function(ev){try{var m=JSON.parse(ev.data);if(!m.params||!m.params.message)return;var k=/BTC/.test(m.params.channel)?"btc":"eth",v=m.params.message.ltp;if(!v)return;var old=RT[k];RT[k]=v;rtShow(k,old)}catch(e){}};
-RTWS.onclose=function(){RTWS=null;setTimeout(rtStart,3000)}}
-function rtStop(){if(RTWS){RTWS.onclose=null;RTWS.close();RTWS=null}}
-function rtShow(k,old){var e=$("rt-"+k);if(!e)return;e.textContent=k==="btc"?n0(RT[k])+"円":n0(RT[k])+"円";if(old!=null&&old!==RT[k]){e.classList.remove("up","dn");void e.offsetWidth;e.classList.add(RT[k]>old?"up":"dn")}var l=$("rt-live");if(l)l.hidden=false}
-function liveLoad(){
-var t=new Date(),hh=("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2);
-var fxP=getJSON(LIVE.fx.url).then(function(j){LIVEV.fx=j;
+/* 為替レート(国の情報カード用)。1日1回しか変わらないので、開いたときと、1時間以上たって画面に戻ったときだけ取る */
+function fxLoad(){LDT=Date.now();
+getJSON(LIVE.fx.url).then(function(j){LIVEV.fx=j;
  /* 前の営業日と比べるため、1日前のレートも取る(土日は自動でその前の営業日になる) */
  var d=new Date(j.date);d.setDate(d.getDate()-1);var ds=d.toISOString().slice(0,10);
- return getJSON("https://api.frankfurter.dev/v1/"+ds+"?base=JPY&symbols="+Object.keys(LIVE.fx.at).join(",")).then(function(p){if(p.date!==j.date)LIVEV.prev=p}).catch(function(){})},
+ return getJSON("https://api.frankfurter.dev/v1/"+ds+"?base=JPY&symbols="+Object.keys(LIVE.fx.at).join(",")).then(function(p){LIVEV.prev=p.date!==j.date?p:null}).catch(function(){})},
  function(){/* 予備: ExchangeRate-API(前日比はなし) */
  return getJSON(LIVE.fx.url2).then(function(j){if(!j||j.result!=="success")throw new Error("fx");var r={};Object.keys(LIVE.fx.at).forEach(function(c){if(j.rates[c])r[c]=j.rates[c]});
- LIVEV.fx={date:new Date(j.time_last_update_unix*1000).toISOString().slice(0,10),rates:r};LIVEV.prev=null})});
-var crP=getJSON(LIVE.crypto.url).then(function(j){if(j&&j.bitcoin)LIVEV.cr=j});
-Promise.allSettled([fxP,crP]).then(function(rs){var ok=rs.some(function(r){return r.status==="fulfilled"});
-LIVEV.err=ok?(rs[0].status!=="fulfilled"?"為替を取得できませんでした":rs[1].status!=="fulfilled"?"暗号資産を取得できませんでした":null):"取得できませんでした。電波を確認してください";
-LIVEV.at=hh;render()})}
+ LIVEV.fx={date:new Date(j.time_last_update_unix*1000).toISOString().slice(0,10),rates:r};LIVEV.prev=null})})
+ .catch(function(){}).then(function(){if(SEL)render()})}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&Date.now()-LDT>3600000){fxLoad();jgbLoad()}});
 
-/* ---------- 1つの画面に全部: 国どうしの貿易(線)・集まる場所(ヒート)・投資(柱)・今の値段 ---------- */
-var CUR={"米国":"USD","ドイツ":"EUR","フランス":"EUR","オランダ":"EUR","イタリア":"EUR","中国":"CNY","英国":"GBP","韓国":"KRW","オーストラリア":"AUD","シンガポール":"SGD","香港":"HKD","台湾":"TWD","インド":"INR"};
+/* ---------- 1つの画面に全部: 国どうしの貿易(線)・国の貿易額(色)・対内直接投資(柱)・相場 ---------- */
+var CUR={"米国":"USD","ドイツ":"EUR","フランス":"EUR","オランダ":"EUR","イタリア":"EUR","中国":"CNY","英国":"GBP","韓国":"KRW","オーストラリア":"AUD","シンガポール":"SGD","香港":"HKD","台湾":"TWD","インド":"INR","スイス":"CHF"};
 var CURJ={USD:"ドル",EUR:"ユーロ",CNY:"元",GBP:"ポンド",KRW:"ウォン",AUD:"豪ドル",SGD:"Sドル",HKD:"香港ドル",TWD:"台湾ドル",INR:"ルピー",CHF:"フラン"};
-function fxOf(k){var c=CUR[k],fx=LIVEV.fx;if(!c||!fx||!fx.rates[c])return null;var r=fx.rates[c],pv=LIVEV.prev&&LIVEV.prev.rates[c];return {c:c,y:rateTxt(c,r),ch:pv?((1/r)/(1/pv)-1)*100:null}}
-function chTxt(ch){return ch==null?'':'<span class="'+(ch>=0?'up':'dn')+'">'+(ch>=0?'+':'')+ch.toFixed(2)+'%</span>'}
+function fxOf(k){var c=CUR[k],fx=LIVEV.fx;if(!c||!fx||!fx.rates[c])return null;var r=fx.rates[c],pv=LIVEV.prev&&LIVEV.prev.rates[c];return {c:c,y:rateTxt(r),ch:pv?((1/r)/(1/pv)-1)*100:null}}
+var FDIY=(String(FDI_IN.period).match(/\d{4}/)||[""])[0];
+var ALLC=false;
 function rAll(){
 var d=WORLD_TRADE,YD=d.years[YR],F=YD.flows,h="",T=WORLD_TOT,ti=T.years.indexOf(+YR);
 var tot={},xs={},ms={};Object.keys(T.c).forEach(function(k){var c=T.c[k],x=c.x[ti],m=c.m[ti];if(x!=null||m!=null){tot[k]=(x||0)+(m||0);xs[k]=x;ms[k]=m}});
@@ -432,82 +313,87 @@ var cs=Object.keys(tot).sort(function(a,b){return tot[b]-tot[a]}),smax=tot[cs[0]
 var PR={};F.forEach(function(f){var a=f[0]<f[1]?f[0]:f[1],b=a===f[0]?f[1]:f[0],k=a+"|"+b;if(!PR[k])PR[k]={a:a,b:b,v:0,ab:0,ba:0};PR[k].v+=f[2];if(f[0]===a)PR[k].ab+=f[2];else PR[k].ba+=f[2]});
 var PL=Object.keys(PR).map(function(k){return PR[k]}).sort(function(x,y){return y.v-x.v});
 TF=PLAYT?TF:YEARS.indexOf(YR);drawAt(TF);
-var gl={};["香港","シンガポール"].forEach(function(k){if(tot[k])gl[k]=tot[k]});hmGlow(gl);
-/* 投資の柱(2025年の対内直接投資) */
-var d2=FDI_IN,mx2=d2.rows[0][1],pts=[];
-d2.rows.forEach(function(r){var p=P(r[0]);if(p)pts.push({a:p[0],o:p[1],h:.02+.32*r[1]/mx2,r:.45,c:"rgba(150,220,255,.9)",k:r[0],tip:r[0]+" 対内直接投資 "+usdM(r[1])+"(2025年)"})});
-var rings=[];["USD","EUR","CNY","GBP"].forEach(function(c){var at=LIVE.fx.at[c];if(at&&LIVEV.fx)rings.push({a:at[1],o:at[2]})});
+/* 投資の柱(対内直接投資)。数字は FDI_IN の年(2025年)だけなので、その年を見ているときだけ出す */
+var d2=FDI_IN,mx2=d2.rows[0][1],pts=[],fdiOn=YR===FDIY;
+if(fdiOn)d2.rows.forEach(function(r){var p=P(r[0]);if(p)pts.push({a:p[0],o:p[1],h:.02+.32*r[1]/mx2,k:r[0],tip:r[0]+" 対内直接投資 "+usdM(r[1])+"("+FDIY+"年)"})});
 mapPts(pts);
 var FD={};d2.rows.forEach(function(r){FD[r[0]]=r[1]});
-cinfo(SEL,tot,xs,ms,F,FD,ti);
-legend(SEL?[[SEL+"の輸出","var(--out)"],[SEL+"の輸入","var(--in)"],["対内直接投資","rgb(150,220,255)"]]:[],heatLegend("貿易額 小","大"));
+var D={tot:tot,xs:xs,ms:ms,F:F,FD:FD,ti:ti};
+cinfo(D);
+var pil=fdiOn?'<span><i class="pl"></i>対内直接投資</span>':'';
+if(SEL)legend([["輸出","var(--out)"],["輸入","var(--in)"]],pil);else legend([],heatLegend("貿易額 小","大")+pil);
 /* ---- パネル ---- */
 var top=PL[0],allx=0;cs.forEach(function(k){allx+=xs[k]||0});
-h+=cards([["報告国の輸出総額",oku(allx),"o"],["最大貿易額",oku(top.v),""],["報告した国",cs.length+"か国",""]]);
+h+=cards([[YR+"年 輸出総額",oku(allx),"o"],["最大の二国間",oku(top.v),"",esc(sn(top.a))+"⇄"+esc(sn(top.b))],["報告国数",cs.length+"か国",""]]);
 h+='<!--SPLIT-->';
-if(LIVEV.err)h+='<p class="st err">'+esc(LIVEV.err)+'</p>';
-if(!SEL){h+='<div class="list" style="margin-bottom:12px">'+lh("pairs",'二国間貿易額 上位('+YR+'年)','輸出入計');if(!COL.pairs)PL.slice(0,10).forEach(function(q,i){var hc=hcol(.25+.75*Math.sqrt(q.v/PL[0].v));h+='<button type="button" class="row" data-k="'+esc(q.a)+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="dot" style="background:'+hc+';color:'+hc+'"></span><span class="n">'+esc(sn(q.a))+' ⇄ '+esc(sn(q.b))+'</span><span class="v">'+oku(q.v)+'</span></div></button>'});h+='</div>'}
-var shown=ALLC?cs:cs.slice(0,20);
-h+='<div class="list">'+lh("ctry",'国・地域別 貿易額('+YR+'年)','輸出入計');
-if(COL.ctry)shown=[];
-shown.forEach(function(k,i){var on=SEL===k,hc=hcol(Math.sqrt(tot[k]/smax));
-h+='<button type="button" class="row'+(on?' on':'')+'" data-k="'+esc(k)+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="dot" style="background:'+hc+';color:'+hc+'"></span><span class="n">'+esc(k)+'</span><span class="v">'+oku(tot[k])+'</span></div><div class="bars"><div class="bar"><i style="width:'+(100*(xs[k]||0)/smax).toFixed(1)+'%;background:var(--out)"></i></div><div class="bar"><i style="width:'+(100*(ms[k]||0)/smax).toFixed(1)+'%;background:var(--in)"></i></div></div></button>'});
+h+='<div class="list" style="margin-bottom:12px">'+lh("pairs",'二国間貿易額 上位('+YR+'年)','輸出入計');
+if(!COL.pairs)PL.slice(0,10).forEach(function(q,i){var hc=hcol(.25+.75*Math.sqrt(q.v/PL[0].v)),pk=q.a+"|"+q.b,on=PSEL===pk;
+ h+='<button type="button" class="row'+(on?' on':'')+'" data-p="'+esc(pk)+'" aria-expanded="'+on+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="dot" style="background:'+hc+';color:'+hc+'"></span><span class="n">'+esc(sn(q.a))+' ⇄ '+esc(sn(q.b))+'</span><span class="v">'+oku(q.v)+'</span></div>'+
+ (on?'<p class="det">'+esc(sn(q.a))+'→'+esc(sn(q.b))+' <b>'+(q.ab?oku(q.ab):'報告なし')+'</b><br>'+esc(sn(q.b))+'→'+esc(sn(q.a))+' <b>'+(q.ba?oku(q.ba):'報告なし')+'</b></p>':'')+'</button>'});
 h+='</div>';
-if(cs.length>20&&!COL.ctry)h+='<button type="button" class="more" id="allc">'+(ALLC?'上位20か国に戻す':'すべての国を表示('+cs.length+'か国)')+'</button>';
-h+='<div class="list" style="margin-top:12px">'+lh("fdi",'対内直接投資(2025年)','金額');
-if(!COL.fdi)d2.rows.forEach(function(r,i){h+='<button type="button" class="row" data-k="'+esc(r[0])+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="n">'+esc(r[0])+'</span><span class="v">'+usdM(r[1])+'</span></div><div class="bars"><div class="bar"><i style="width:'+(100*r[1]/mx2).toFixed(1)+'%;background:rgb(150,220,255)"></i></div></div></button>'});
+var shown=COL.ctry?[]:ALLC?cs:cs.slice(0,20);
+h+='<div class="list" id="lctry">'+lh("ctry",'国・地域別 貿易額('+YR+'年)','<span class="lg"><i style="background:var(--out)"></i>輸出<i style="background:var(--in)"></i>輸入</span>');
+shown.forEach(function(k,i){var on=SEL===k,hc=hcol(Math.sqrt(tot[k]/smax));
+h+='<button type="button" class="row'+(on?' on':'')+'" data-k="'+esc(k)+'" aria-expanded="'+on+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="dot" style="background:'+hc+';color:'+hc+'"></span><span class="n">'+esc(k)+'</span><span class="v">'+oku(tot[k])+'</span></div><div class="bars"><div class="bar"><i style="width:'+(100*(xs[k]||0)/smax).toFixed(1)+'%;background:var(--out)"></i></div><div class="bar"><i style="width:'+(100*(ms[k]||0)/smax).toFixed(1)+'%;background:var(--in)"></i></div></div>'+
+ /* 一覧でタップした国は、地図の下の情報カードが画面の外になるので、その行の中にも同じ中身を出す */
+ (on?'<div class="ci det">'+ciBody(k,D)+'</div>':'')+'</button>'});
+h+='</div>';
+if(cs.length>20&&!COL.ctry)h+='<button type="button" class="more" id="allc">'+(ALLC?'上位20か国':'全'+cs.length+'か国')+'</button>';
+h+='<div class="list" style="margin-top:12px">'+lh("fdi",'対内直接投資('+FDIY+'年)','金額');
+if(!COL.fdi)d2.rows.forEach(function(r,i){var on=SEL===r[0];h+='<button type="button" class="row'+(on?' on':'')+'" data-k="'+esc(r[0])+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="n">'+esc(r[0])+'</span><span class="v">'+usdM(r[1])+'</span></div><div class="bars"><div class="bar"><i style="width:'+(100*r[1]/mx2).toFixed(1)+'%;background:rgb(150,220,255)"></i></div></div></button>'});
 h+='</div>';
 h+=srcHTML(T,esc(T.note));
-h+=srcHTML(d,esc(d.note)+'線は二国間貿易額の上位45組を表示(国を選択した場合は、その国の全取引を表示)。');
-h+=srcHTML(d2,'柱は対内直接投資(企業買収・工場新設などによる海外からの資本流入)。投資元の国別内訳は公表されていないため、線ではなく柱で表示。'+esc(d2.note));
-h+='<p class="src">相場の出典: '+esc(LIVE.fx.src)+' / '+esc(LIVE.rt.src)+' / '+esc(LIVE.crypto.src)+'。表示は価格のみで、実際の資金移動量はリアルタイムでは公表されていません。</p>';
+h+=srcHTML(d,esc(d.note)+'線は二国間貿易額の上位45組を表示しています(国を選択した場合は、その国の全取引を表示します)。');
+h+=srcHTML(d2,'柱は対内直接投資(企業買収・工場新設などによる海外からの資本流入)です。投資元の国別内訳は公表されていないため、線ではなく柱で表示しています('+FDIY+'年を表示しているときのみ)。'+esc(d2.note));
+h+='<p class="src">相場の出典: TradingView(ウィジェット。価格は TradingView の配信) / 国債金利: 財務省「国債金利情報」(前営業日の値) / 為替レート: '+esc(LIVE.fx.src)+'</p>';
 return h}
 /* 推移のグラフ(情報カード用)。null の年は線を切る */
 function trend(c,ti){if(!c)return "";var Y=WORLD_TOT.years,W=300,H=64,pad=2,mx=0;c.x.concat(c.m).forEach(function(v){if(v!=null&&v>mx)mx=v});if(!mx)return "";
 function pth(a){var d="",pen=false;a.forEach(function(v,i){if(v==null){pen=false;return}var x=pad+(W-2*pad)*i/(Y.length-1),y=H-pad-(H-2*pad)*v/mx;d+=(pen?"L":"M")+x.toFixed(1)+","+y.toFixed(1);pen=true});return d}
 var cx=pad+(W-2*pad)*ti/(Y.length-1);
 return '<div class="trd"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><line x1="'+cx+'" x2="'+cx+'" y1="0" y2="'+H+'" stroke="rgba(255,255,255,.35)" stroke-dasharray="2 3"/><path d="'+pth(c.m)+'" fill="none" stroke="var(--in)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="'+pth(c.x)+'" fill="none" stroke="var(--out)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="trl"><span>'+Y[0]+'</span><span><i style="background:var(--out)"></i>輸出 <i style="background:var(--in)"></i>輸入 最大 '+oku(mx)+'</span><span>'+Y[Y.length-1]+'</span></div></div>'}
-/* 一覧の見出し(右に「閉じる/開く」。閉じた状態は端末に覚える) */
+/* 一覧の見出し(右に「閉じる/開く」と開閉マーク。閉じた状態は端末に覚える) */
 var COL={};try{COL=JSON.parse(localStorage.getItem("mg-col")||"{}")||{}}catch(e){}
 function lh(id,title,unit){var c=COL[id];return '<div class="lh"><span>'+title+'</span><span class="lhr">'+(c?'':unit)+'<button type="button" class="lx" data-col="'+id+'" aria-expanded="'+!c+'">'+(c?'開く':'閉じる')+'</button></span></div>'}
-/* 選んだ国の情報カード(地球儀の上) */
-var ALLC=false;
 function pct(a,b){return (a!=null&&b)?((a/b-1)*100):null}
-function cinfo(k,tot,xs,ms,F,FD,ti){var e=$("cinfo");mapFill();if(!k){e.hidden=true;$("legend").hidden=false;return}
-var c=WORLD_TOT.c[k],x=xs[k],m=ms[k],px=c&&ti>0?c.x[ti-1]:null,pm=c&&ti>0?c.m[ti-1]:null,fx=fxOf(k);
+/* 国の情報(地図の下のカードと、一覧の行の中で同じもの) */
+function ciBody(k,D){var c=WORLD_TOT.c[k],ti=D.ti,x=D.xs[k],m=D.ms[k],px=c&&ti>0?c.x[ti-1]:null,pm=c&&ti>0?c.m[ti-1]:null,fx=fxOf(k),h="";
 function v(t,val,ch){return '<div><small>'+t+'</small><b>'+(val==null?'—':oku(val))+'</b>'+(ch==null?'':'<i class="'+(ch>=0?'up':'dn')+'">前年比 '+(ch>=0?'+':'')+ch.toFixed(1)+'%</i>')+'</div>'}
-var o3=F.filter(function(f){return f[0]===k}).slice(0,2),i3=F.filter(function(f){return f[1]===k}).slice(0,2);
-var h='<div class="ch"><b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="cix" aria-label="閉じる">×</button></div>';
+var o3=D.F.filter(function(f){return f[0]===k}).slice(0,2),i3=D.F.filter(function(f){return f[1]===k}).slice(0,2);
 if(x==null&&m==null){var j=-1;if(c)for(var q=ti-1;q>=0;q--)if(c.x[q]!=null||c.m[q]!=null){j=q;break}
  h+='<p>この年の貿易統計は国連に報告されていません。'+(j>=0?'<br>最後の報告は'+WORLD_TOT.years[j]+'年(輸出 '+(c.x[j]==null?'—':oku(c.x[j]))+'、輸入 '+(c.m[j]==null?'—':oku(c.m[j]))+')です。':'')+'</p>'}
-else{h+='<div class="cg">'+v("輸出",x,pct(x,px))+v("輸入",m,pct(m,pm))+'<div><small>貿易収支</small><b class="'+(((x||0)-(m||0))>=0?'up':'dn')+'">'+(((x||0)-(m||0))>=0?'+':'−')+oku(Math.abs((x||0)-(m||0)))+'</b></div></div>'}
+else{var bal=(x||0)-(m||0);h+='<div class="cg">'+v("輸出",x,pct(x,px))+v("輸入",m,pct(m,pm))+'<div><small>貿易収支</small><b class="'+(bal>=0?'up':'dn')+'">'+(bal>=0?'+':'−')+oku(Math.abs(bal))+'</b></div></div>'}
 h+=trend(c,ti);
 var ex=[];if(o3.length)ex.push('主な輸出先: '+o3.map(function(f){return esc(sn(f[1]))+' '+oku(f[2])}).join('、'));
-if(i3.length)ex.push('主な輸入元: '+i3.map(function(f){return esc(sn(f[0]))+' '+oku(f[2])}).join('、')+(o3.length?'':'(主要16か国からの分)'));
-if(FD[k])ex.push('対内直接投資(2025年): '+usdM(FD[k]));
-if(fx)ex.push('為替レート: 1'+CURJ[fx.c]+' '+fx.y);
+/* 輸入元は、主要16か国が報告した輸出から見たもの */
+if(i3.length)ex.push('主な輸入元(主要16か国): '+i3.map(function(f){return esc(sn(f[0]))+' '+oku(f[2])}).join('、'));
+if(D.FD[k])ex.push('対内直接投資('+FDIY+'年): '+usdM(D.FD[k]));
+if(fx)ex.push('為替レート: 1'+CURJ[fx.c]+' '+fx.y+(fx.ch==null?'':'(前日比 '+(fx.ch>=0?'+':'')+fx.ch.toFixed(2)+'%)'));
 if(ex.length)h+='<p><span>'+ex.join('</span><span>')+'</span></p>';
-e.innerHTML=h;e.hidden=false;$("legend").hidden=true}
-/* ---------- 切り替え ---------- */
-var R={all:rAll};
-function render(){$("yrbar").hidden=false;var y=window.scrollY,hh=R[MODE]().split("<!--SPLIT-->");$("panel1").innerHTML=hh[0];$("panel").innerHTML=hh[1]||"";if(window.scrollY!==y)window.scrollTo(0,y)}
-function home(){if(MODE==="all")view(20,10,3);else if(MODE==="dom")view(36.5,137.5,1.15);else if(MODE==="world"&&SUB.world==="trade")view(48,20,2.6);else if(MODE==="world"&&SUB.world==="trade")view(48,20,2.3);else if(MODE==="world")view(25,40,2.6);else if(MODE==="live")view(30,80,2.6);else view(25,135,2.4)}
-function setMode(m){MODE=m;SEL=null;
-liveLoad();clearInterval(LIVET);LIVET=setInterval(liveLoad,60000);$("tv").hidden=false;rtStart();requestAnimationFrame(function(){requestAnimationFrame(tvLoad)});
-render();home()}
-function pick(k,noView){SEL=(SEL===k&&!noView)?null:k;render();if(!SEL)return;
-var p=P(k)||(LIVE.fx.at[k]||[]).slice(1,3);
-var f=MODE!=="dom"&&MODE!=="live"&&COUNTRIES&&EN[k]?COUNTRIES.filter(function(x){return x.properties.n===EN[k]})[0]:null;
-if(!noView){if(MODE==="all"&&p&&p.length)view(p[0],p[1],2.2);else if(MODE==="world"&&SUB.world==="trade"&&p&&p.length)view(p[0],p[1],2.2);else if(f){var c=center(f);view(c.lat,c.lng,Math.max(c.alt,1.1))}else if(p&&p.length)view(p[0],p[1],MODE==="dom"?.45:.9)}stopSpin();}
+return h}
+/* 選んだ国の情報カード(地図のすぐ下) */
+function cinfo(D){var e=$("cinfo"),k=SEL;mapFill();if(!k){e.hidden=true;return}
+e.innerHTML='<div class="ch"><b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="cix" aria-label="閉じる">×</button></div>'+ciBody(k,D);e.hidden=false}
+/* 地図の下の情報カードが出たり消えたりしても、下の一覧を見ているときは見ている所がずれないようにする */
+function render(){$("yrbar").hidden=false;var y=window.scrollY,off=$("gwrap").getBoundingClientRect().bottom<($("yrbar").getBoundingClientRect().bottom||0),a=$("panel").getBoundingClientRect().top,hh=rAll().split("<!--SPLIT-->");$("panel1").innerHTML=hh[0];$("panel").innerHTML=hh[1]||"";if(window.scrollY!==y)window.scrollTo(0,y);
+if(off){var d=$("panel").getBoundingClientRect().top-a;if(d)window.scrollBy(0,d)}}
+/* 国を選ぶ(同じ国をもう一度で外す)。一覧から選んだときは地図をその国へ寄せる */
+function pick(k,fromMap){SEL=SEL===k?null:k;render();if(!SEL||fromMap)return;
+var p=P(k);if(!p&&COUNTRIES&&MAP){var f=COUNTRIES.filter(function(x){return x.properties.n===EN[k]})[0];if(f&&isFinite(f.__c[0])){var ll=MAP.proj.invert(f.__c);if(ll)p=[ll[1],ll[0]]}}
+if(p)view(p[0],p[1],2.2)}
 $("panel1").addEventListener("click",function(e){var r=e.target.closest(".row");if(r)pick(r.getAttribute("data-k"))});
-$("panel").addEventListener("click",function(e){var cx=e.target.closest("[data-col]");if(cx){var id=cx.getAttribute("data-col");COL[id]=!COL[id];try{localStorage.setItem("mg-col",JSON.stringify(COL))}catch(x){}render();return}if(e.target.closest("#allc")){ALLC=!ALLC;render();return}var b=e.target.closest("[data-sub]");if(b){var p=b.getAttribute("data-sub").split(":");SUB[p[0]]=p[1];SEL=null;try{localStorage.setItem("mg-sub",JSON.stringify(SUB))}catch(x){}render();if(p[0]==="world")home();return}
-var r=e.target.closest(".row");if(r)pick(r.getAttribute("data-k"))});
+$("panel").addEventListener("click",function(e){var cx=e.target.closest("[data-col]");if(cx){var id=cx.getAttribute("data-col");COL[id]=!COL[id];try{localStorage.setItem("mg-col",JSON.stringify(COL))}catch(x){}render();return}
+if(e.target.closest("#allc")){ALLC=!ALLC;render();return}
+var r=e.target.closest(".row");if(!r)return;var pk=r.getAttribute("data-p");if(pk){PSEL=PSEL===pk?null:pk;render();return}pick(r.getAttribute("data-k"))});
 $("cinfo").addEventListener("click",function(e){if(e.target.closest("#cix")){SEL=null;render()}});
 $("home").addEventListener("click",function(){SEL=null;render();home()});
-$("zin").addEventListener("click",function(){stopSpin();zoom(.6)});$("zout").addEventListener("click",function(){zoom(1.6)});
-try{var ss=JSON.parse(localStorage.getItem("mg-sub")||"null");var OKS={jp:["both","ex","im"],world:["trade","fdi"],dom:["in","out","net"]};if(ss&&typeof ss==="object")Object.keys(OKS).forEach(function(k){if(OKS[k].indexOf(ss[k])>=0)SUB[k]=ss[k]})}catch(e){}
+$("zin").addEventListener("click",function(){zoom(.6)});$("zout").addEventListener("click",function(){zoom(1.6)});
+/* 下のバー(親指の届くところ): 地図(いちばん上へ。上にいるときは地図を全体に戻す)・国一覧・先端技術ウォッチ */
+function smooth(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}
+$("dTop").addEventListener("click",function(){if(window.scrollY>4)window.scrollTo({top:0,behavior:smooth()});else home()});
+$("dList").addEventListener("click",function(){var l=$("lctry");if(l)l.scrollIntoView({behavior:smooth(),block:"start"})});
 function hh(){document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px")}hh();window.addEventListener("resize",hh);
-mkGlobe();yrInit();setMode(MODE);
+mkGlobe();yrInit();fxLoad();$("tv").hidden=false;requestAnimationFrame(function(){requestAnimationFrame(tvLoad)});render();home();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
 </script>
