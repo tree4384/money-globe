@@ -18,7 +18,7 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;overflow-x:clip}
 button,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:rgba(13,19,28,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
 header .hsub{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap}
 header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-space:nowrap}
 .sel{position:relative;margin-left:auto;flex:0 1 210px}
@@ -26,7 +26,7 @@ header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-spa
 .sel::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);pointer-events:none}
 #gwrap{position:relative;max-width:760px;margin:auto}
 #globe{position:relative;width:100%;aspect-ratio:2/1.02;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-#yrbar{position:sticky;top:var(--hh,52px);z-index:4;max-width:740px;margin:6px auto 4px;box-sizing:border-box;width:calc(100% - 20px);display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:auto auto;align-items:center;gap:0 8px;padding:4px 10px 3px;border-radius:11px;background:rgba(13,19,28,.94);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:2}
+#yrbar{position:sticky;top:var(--hh,52px);z-index:4;max-width:740px;margin:6px auto 4px;box-sizing:border-box;width:calc(100% - 20px);display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:auto auto;align-items:center;gap:0 8px;padding:4px 10px 3px;border-radius:11px;background:#121a26;border:1px solid var(--line);z-index:2}
 #yrv{font:700 18px/1 var(--serif);color:#fff;min-width:46px;grid-row:1/3}
 #play{width:28px;height:28px;grid-row:1/3;border-radius:50%;background:var(--acc);color:#04121f;font-size:13px}
 #yr{width:100%;accent-color:var(--acc);height:24px;margin:0}
@@ -39,7 +39,7 @@ header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-spa
 #gbtn button{min-height:30px;padding:0 8px;border-radius:8px;background:rgba(21,29,41,.85);border:1px solid var(--line);font-size:13px;color:var(--sub)}
 .gl{transform:translate(-50%,-120%);padding:2px 6px;border-radius:6px;background:rgba(13,19,28,.78);border:1px solid var(--line);font-size:11px;line-height:1.35;white-space:nowrap;color:var(--ink);pointer-events:none}
 .gl b{font-weight:600}.gl s{text-decoration:none;color:var(--sub)}
-#panel{display:block}.tvh{margin:6px 0 5px;font-size:14px!important;line-height:1.3!important;color:var(--in);font:600 16px/1.4 var(--serif)}#tvw{display:grid;grid-template-columns:1fr 1fr;gap:5px}.tvq{position:relative;height:86px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.tvq .tvs{position:absolute;left:0;top:0;width:128.2%;height:128.2%;transform:scale(.78);transform-origin:0 0}.jrow{display:contents}.jq{display:flex;flex-direction:column;justify-content:flex-start;gap:3px;padding:13px 12px 0 13px;color:var(--ink);text-decoration:none}.jq small{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jq em{font-style:normal;font-size:11px;color:var(--sub);white-space:nowrap}.jq .r{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.jq b{font:400 14px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}.jq span{font-size:14px;font-variant-numeric:tabular-nums}.jq span.up{color:#4fd1a5}.jq span.dn{color:#ff6b6b}
+#panel{display:block}.tvh{margin:6px 0 5px;font-size:14px!important;line-height:1.3!important;color:var(--in);font:600 16px/1.4 var(--serif)}#tvw{display:grid;grid-template-columns:1fr 1fr;gap:5px}.tvq{position:relative;height:86px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.tvq .tvs{position:absolute;left:0;top:0;transform-origin:0 0}.jrow{display:contents}.jq{display:flex;flex-direction:column;justify-content:flex-start;gap:3px;padding:13px 12px 0 13px;color:var(--ink);text-decoration:none}.jq small{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jq em{font-style:normal;font-size:11px;color:var(--sub);white-space:nowrap}.jq .r{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.jq b{font:400 13px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}.jq span{font-size:13px;font-variant-numeric:tabular-nums}.jq span.up{color:#4fd1a5}.jq span.dn{color:#ff6b6b}
 main{max-width:760px;margin:auto;padding:4px 14px calc(env(safe-area-inset-bottom) + 28px)}
 .seg{display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
 .seg button{flex:1;min-height:38px;border-radius:8px;font-size:14px;font-weight:600;color:var(--sub)}
@@ -349,13 +349,15 @@ function man(y){return n0(y/10000)+"万円"}
 var TVOK=false;
 function tvLoad(){if(TVOK)return;TVOK=true;var box=$("tvw"),jrow=document.createElement("div");jrow.className="jrow";box.appendChild(jrow);
 /* 国債2年・10年(自前のカード)を先頭に、その下に TradingView のミニ概要(1銘柄=1つの箱。価格が大きく、その下に騰落率)。2列×5段で、地球儀と一緒に最初の画面に収める。
-   半分の幅だと騰落率が切れるので、1.28倍の大きさで作って0.78倍に縮めている(iPhone は文字が少し広いので0.85倍では切れた)。#tv を表示してから作る(隠したまま作ると幅0で黒い箱になる)(TradingView のマークは利用条件のため隠さない) */
+   #tv を表示してから作る(隠したまま作ると幅0で黒い箱になる)(TradingView のマークは利用条件のため隠さない) */
 LIVE.tv[0].symbols.forEach(function(x){
  if(/^JGB:/.test(x[0])){var n=x[0].slice(4),a=document.createElement("a");a.className="tvq jq";a.href="https://jp.tradingview.com/symbols/"+x[2]+"/";a.target="_blank";a.rel="noopener";
   a.innerHTML='<small>'+esc(x[1].replace("日本国債","国債"))+'</small><div class="r"><b id="jgb'+n+'">—</b><span id="jgb'+n+'c"></span></div><em id="jgb'+n+'d"></em>';jrow.appendChild(a);return}
- var c=document.createElement("div");c.className="tvq";c.innerHTML='<div class="tvs tradingview-widget-container"><div class="tradingview-widget-container__widget" style="height:100%"></div></div>';
+ var c=document.createElement("div");c.className="tvq";c.innerHTML='<div class="tvs tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';box.appendChild(c);
+ /* TradingView は作るときの箱の幅で中身を並べるので、幅255pxの決まった大きさで作ってから、箱の幅に合わせて縮める(%指定だと騰落率が切れた) */
+ var k=Math.min(1,(c.clientWidth||176)/255),hh=Math.round(c.clientHeight/k),t=c.firstChild;t.style.width="255px";t.style.height=hh+"px";t.style.transform="scale("+k+")";
  var sc=document.createElement("script");sc.src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js";sc.async=true;
- sc.textContent=JSON.stringify({symbol:x[0],width:"100%",height:"100%",locale:"ja",dateRange:"1D",colorTheme:"dark",isTransparent:true,autosize:true,noTimeScale:true,chartOnly:false});c.firstChild.appendChild(sc);box.appendChild(c)});
+ sc.textContent=JSON.stringify({symbol:x[0],width:255,height:hh,locale:"ja",dateRange:"1D",colorTheme:"dark",isTransparent:true,autosize:false,noTimeScale:true,chartOnly:false});t.appendChild(sc)});
 jgbLoad();setInterval(jgbLoad,600000)}
 /* 日本国債の利回り(財務省の公表値。jgb.json は GitHub Actions が平日に更新) */
 function jgbLoad(){fetch("jgb.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
