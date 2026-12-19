@@ -39,7 +39,7 @@ header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-spa
 #gbtn button{min-height:34px;padding:0 11px;border-radius:9px;background:rgba(21,29,41,.85);border:1px solid var(--line);font-size:13px;color:var(--sub)}
 .gl{transform:translate(-50%,-120%);padding:2px 6px;border-radius:6px;background:rgba(13,19,28,.78);border:1px solid var(--line);font-size:11px;line-height:1.35;white-space:nowrap;color:var(--ink);pointer-events:none}
 .gl b{font-weight:600}.gl s{text-decoration:none;color:var(--sub)}
-#panel{display:block}.tvh{margin:4px 0 8px;color:var(--in);font:600 16px/1.4 var(--serif)}#tvw{display:flex;flex-direction:column;gap:5px}.tvq{height:66px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.tvq iframe{display:block}.jq{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;color:var(--ink);text-decoration:none}.jq .l{display:flex;flex-direction:column;min-width:0}.jq small{font-size:15px;font-weight:600;white-space:nowrap}.jq em{font-style:normal;font-size:12px;color:var(--sub);white-space:nowrap}.jq .r{display:flex;flex-direction:column;align-items:flex-end}.jq b{font:600 18px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}.jq span{font-size:13px;font-variant-numeric:tabular-nums}.jq span.up{color:#4fd1a5}.jq span.dn{color:#ff6b6b}
+#panel{display:block}.tvh{margin:4px 0 8px;color:var(--in);font:600 16px/1.4 var(--serif)}#tvw{display:flex;flex-direction:column;gap:5px}.tvq{height:66px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.tvq iframe{display:block}.jrow{display:grid;grid-template-columns:1fr 1fr;gap:5px}.jq{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 12px;color:var(--ink);text-decoration:none}.jq small{font-size:15px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jq em{font-style:normal;font-size:12px;color:var(--sub);white-space:nowrap}.jq .r{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.jq b{font:600 16px/1.25 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}.jq span{font-size:13px;font-variant-numeric:tabular-nums}.jq span.up{color:#4fd1a5}.jq span.dn{color:#ff6b6b}
 main{max-width:760px;margin:auto;padding:12px 14px calc(env(safe-area-inset-bottom) + 28px)}
 .seg{display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
 .seg button{flex:1;min-height:38px;border-radius:8px;font-size:14px;font-weight:600;color:var(--sub)}
@@ -319,11 +319,11 @@ h+='<p class="src">出典: '+esc(LIVE.fx.src)+' / '+esc(LIVE.rt.src)+' / '+esc(L
 return h}
 function man(y){return n0(y/10000)+"万円"}
 var TVOK=false;
-function tvLoad(){if(TVOK)return;TVOK=true;var box=$("tvw");
-/* 1銘柄=1行のカード(TradingView のシングルクォート。価格は自動で更新)。2列だと狭くて値段がはみ出したので1列。高さをそろえて10行で1画面に収める */
+function tvLoad(){if(TVOK)return;TVOK=true;var box=$("tvw"),jrow=document.createElement("div");jrow.className="jrow";box.appendChild(jrow);
+/* 国債2年・10年(自前のカード)は一番上に2列で横並び(.jrow)。ほかは1銘柄=1行のカード(TradingView のシングルクォート。価格は自動で更新。2列だと狭くて値段がはみ出したので1列) */
 LIVE.tv[0].symbols.forEach(function(x){
  if(/^JGB:/.test(x[0])){var n=x[0].slice(4),a=document.createElement("a");a.className="tvq jq";a.href="https://jp.tradingview.com/symbols/"+x[2]+"/";a.target="_blank";a.rel="noopener";
-  a.innerHTML='<div class="l"><small>'+esc(x[1])+'</small><em id="jgb'+n+'d"></em></div><div class="r"><b id="jgb'+n+'">—</b><span id="jgb'+n+'c"></span></div>';box.appendChild(a);return}
+  a.innerHTML='<small>'+esc(x[1].replace("日本国債","国債"))+'</small><div class="r"><b id="jgb'+n+'">—</b><span id="jgb'+n+'c"></span></div><em id="jgb'+n+'d"></em>';jrow.appendChild(a);return}
  var c=document.createElement("div");c.className="tvq tradingview-widget-container";c.innerHTML='<div class="tradingview-widget-container__widget"></div>';
  var sc=document.createElement("script");sc.src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js";sc.async=true;
  sc.textContent=JSON.stringify({symbol:x[0],width:"100%",isTransparent:true,colorTheme:"dark",locale:"ja"});c.appendChild(sc);box.appendChild(c)});
@@ -331,8 +331,8 @@ jgbLoad();setInterval(jgbLoad,600000)}
 /* 日本国債の利回り(財務省の公表値。jgb.json は GitHub Actions が平日に更新) */
 function jgbLoad(){fetch("jgb.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
  [["2",j.y2,j.p2],["10",j.y10,j.p10]].forEach(function(v){var e=$("jgb"+v[0]);if(!e)return;e.textContent=v[1].toFixed(3)+"%";
-  var ch=v[1]-v[2],c=$("jgb"+v[0]+"c");c.className=ch>=0?"up":"dn";c.textContent=(ch>=0?"+":"")+ch.toFixed(3)+" pt";
-  $("jgb"+v[0]+"d").textContent="財務省 "+j.date.slice(5).replace("/","月")+"日の値"})}).catch(function(){})}
+  var ch=v[1]-v[2],c=$("jgb"+v[0]+"c");c.className=ch>=0?"up":"dn";c.textContent=(ch>=0?"+":"")+ch.toFixed(3);
+  $("jgb"+v[0]+"d").textContent="財務省 "+j.date.slice(5).replace("/","月")+"日"})}).catch(function(){})}
 function rateTxt(c,r){var y=1/r;return (y>=100?n0(y):y>=10?y.toFixed(1):y.toFixed(2))+"円"}
 function getJSON(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
 var RT={},RTWS=null;
