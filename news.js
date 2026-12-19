@@ -188,7 +188,8 @@ document.head.insertAdjacentHTML("beforeend",`<style id="hl-css">
 .hlt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 a.hll{display:block;color:inherit;text-decoration:none;padding:12px 0 14px;border-bottom:1px solid var(--line)}
 a.hll h3{margin:8px 0 4px;font-size:22px;line-height:1.35;font-weight:900}
-.hlm{font-size:12.5px;color:var(--sub);display:flex;gap:10px;align-items:center}.hlm b{color:var(--acc)}
+.hlm{font-size:12.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}.hlm b{color:var(--acc)}
+.hlc{white-space:nowrap}.hlc::before{content:"";display:inline-block;width:11px;height:10px;margin-right:4px;vertical-align:-1px;border:1.6px solid currentColor;border-radius:3px 3px 3px 0}
 a.hlr{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:11px 0;border-bottom:1px solid var(--line);min-height:76px}
 a.hlr span.h{font-size:16px;line-height:1.45;font-weight:700}
 a.hlr .ph{width:88px;height:60px;border-radius:6px;overflow:hidden;background:#1a2531;position:relative}
@@ -215,7 +216,7 @@ function hlRender(){
  const L=hlList().filter(x=>hurl(x.u)&&x.t);
  if(!L.length){h+=H.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h;return}
  const top=L.find(x=>url(x.img))||L[0], rest=L.filter(x=>x!==top);
- const meta=x=>`<span class="hlm"><b>${esc(HCL[x.c]||"")}</b>${esc(ago(x.d))}</span>`;
+ const meta=x=>`<span class="hlm"><b>${esc(HCL[x.c]||"")}</b>${esc(ago(x.d))}${Number.isInteger(x.n)&&x.n>=0?`<span class="hlc">コメント ${x.n.toLocaleString("ja-JP")}</span>`:""}</span>`;
  h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;
  h+=`<div class="hlg">${rest.map(x=>`<a class="hlr" href="${esc(hurl(x.u))}" target="_blank" rel="noopener"><span><span class="h">${esc(x.t)}</span><br>${meta(x)}</span><span class="ph">${url(x.img)?`<img src="${esc(url(x.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></a>`).join("")}</div>`;
  h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。タップするとヤフーニュースの記事を開きます。1時間ごとに新しくなります。</p>`;
