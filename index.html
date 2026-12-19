@@ -26,7 +26,7 @@ header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-spa
 .sel::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);pointer-events:none}
 #gwrap{position:relative;max-width:760px;margin:auto}
 #globe{position:relative;width:100%;aspect-ratio:2/1.02;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-#yrbar{position:relative;margin:6px 10px 4px;display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:auto auto;align-items:center;gap:0 8px;padding:4px 10px 3px;border-radius:11px;background:rgba(13,19,28,.72);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:2}
+#yrbar{position:sticky;top:var(--hh,52px);z-index:4;max-width:740px;margin:6px auto 4px;box-sizing:border-box;width:calc(100% - 20px);display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:auto auto;align-items:center;gap:0 8px;padding:4px 10px 3px;border-radius:11px;background:rgba(13,19,28,.94);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:2}
 #yrv{font:700 18px/1 var(--serif);color:#fff;min-width:46px;grid-row:1/3}
 #play{width:28px;height:28px;grid-row:1/3;border-radius:50%;background:var(--acc);color:#04121f;font-size:13px}
 #yr{width:100%;accent-color:var(--acc);height:24px;margin:0}
@@ -84,7 +84,7 @@ main{max-width:760px;margin:auto;padding:4px 14px calc(env(safe-area-inset-botto
 <h1>お金の流れ</h1>
 <span class="hsub">世界の貿易・投資・相場</span>
 </header>
-<div id="gwrap"><div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="globe"></div><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="home">全体</button></div></div><div id="cinfo" hidden></div></div>
+<div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"></div><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="home">全体</button></div></div><div id="cinfo" hidden></div></div>
 <main><section id="tv" hidden><h2 class="tvh">● リアルタイム相場</h2><div id="tvw"></div><p class="src">TradingView の価格を自動更新しています(ウォッチリストと同じ順番)。日経225は先物に連動するCFD、国債利回りは財務省の公表値(前営業日)です。</p></section><div id="panel1"></div><div id="panel"></div></main>
 <script src="vendor/d3.min.js"></script>
 <script src="data.js"></script>
@@ -463,6 +463,7 @@ $("cinfo").addEventListener("click",function(e){if(e.target.closest("#cix")){SEL
 $("home").addEventListener("click",function(){SEL=null;render();home()});
 $("zin").addEventListener("click",function(){stopSpin();zoom(.6)});$("zout").addEventListener("click",function(){zoom(1.6)});
 try{var ss=JSON.parse(localStorage.getItem("mg-sub")||"null");var OKS={jp:["both","ex","im"],world:["trade","fdi"],dom:["in","out","net"]};if(ss&&typeof ss==="object")Object.keys(OKS).forEach(function(k){if(OKS[k].indexOf(ss[k])>=0)SUB[k]=ss[k]})}catch(e){}
+function hh(){document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px")}hh();window.addEventListener("resize",hh);
 mkGlobe();yrInit();setMode(MODE);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 })();

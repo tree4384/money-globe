@@ -1,0 +1,16 @@
+name: 直接投資データの取得(手動)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u tools/wb_fetch.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git fetch origin comtrade-raw && git checkout -B comtrade-raw origin/comtrade-raw -- 2>/dev/null || git checkout -B comtrade-raw
+          git add -f out/fdi.json && git commit -m "世界銀行の直接投資の生データ" && git push -f origin comtrade-raw
