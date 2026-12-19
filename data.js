@@ -97,7 +97,7 @@ fx:{src:"Frankfurter(欧州中央銀行の参照レート。平日1日1回更新
 /* リアルタイム相場のカード。TradingView の埋め込み(無料のウィジェット)。"JGB:" で始まるものは TradingView の埋め込みで出せないため、財務省の国債金利(jgb.json、GitHub Actions が平日に更新)を自前のカードで出す */
 tv:[
  /* タイチの TradingView のウォッチリストと同じ銘柄・同じ順番 */
- {name:"ウォッチリスト",symbols:[["CAPITALCOM:J225","日経225(CFD)"],["CAPITALCOM:US100","ナスダック100"],["JGB:2","日本国債2年 利回り","TVC-JP02Y"],["JGB:10","日本国債10年 利回り","TVC-JP10Y"],["FX:USDJPY","ドル/円"],["FX:EURJPY","ユーロ/円"],["CAPITALCOM:GOLD","金(ドル/オンス)"],["CAPITALCOM:COPPER","銅"],["TVC:USOIL","原油 WTI"],["BITFLYER:BTCJPY","ビットコイン/円"]]}
+ {name:"ウォッチリスト",symbols:[["CAPITALCOM:J225","日経225(CFD)"],["CAPITALCOM:US100","ナスダック100"],["JGB:2","日本国債2年 利回り","TVC-JP02Y"],["JGB:10","日本国債10年 利回り","TVC-JP10Y"],["CAPITALCOM:USDJPY","ドル/円"],["CAPITALCOM:EURJPY","ユーロ/円"],["CAPITALCOM:GOLD","金(ドル/オンス)"],["CAPITALCOM:COPPER","銅"],["CAPITALCOM:OIL_CRUDE","原油 WTI"],["BITFLYER:BTCJPY","ビットコイン/円"]]}
 ],
 rt:{src:"bitFlyer(ビットコイン・イーサリアムの円建ての取引価格をリアルタイムで受信)",url:"wss://ws.lightstream.bitflyer.com/json-rpc"},
 crypto:{src:"CoinGecko(24時間の値動き。約1分ごとに取り直し)",url:"https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=jpy&include_24hr_change=true"}
