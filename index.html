@@ -39,7 +39,7 @@ header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-spa
 #gbtn button{min-height:30px;padding:0 8px;border-radius:8px;background:rgba(21,29,41,.85);border:1px solid var(--line);font-size:13px;color:var(--sub)}
 .gl{transform:translate(-50%,-120%);padding:2px 6px;border-radius:6px;background:rgba(13,19,28,.78);border:1px solid var(--line);font-size:11px;line-height:1.35;white-space:nowrap;color:var(--ink);pointer-events:none}
 .gl b{font-weight:600}.gl s{text-decoration:none;color:var(--sub)}
-#panel{display:block}.tvh{margin:6px 0 5px;font-size:14px!important;line-height:1.3!important;color:var(--in);font:600 16px/1.4 var(--serif)}#tvw{display:grid;grid-template-columns:1fr 1fr;gap:5px}.tvq{position:relative;height:86px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.tvq .tvs{position:absolute;left:0;top:0;width:117.65%;height:117.65%;transform:scale(.85);transform-origin:0 0}.jrow{display:contents}.jq{display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:9px 12px 0 14px;color:var(--ink);text-decoration:none}.jq small{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jq em{font-style:normal;font-size:12px;color:var(--sub);white-space:nowrap}.jq .r{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.jq b{font:500 21px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}.jq span{font-size:12px;font-variant-numeric:tabular-nums}.jq span.up{color:#4fd1a5}.jq span.dn{color:#ff6b6b}
+#panel{display:block}.tvh{margin:6px 0 5px;font-size:14px!important;line-height:1.3!important;color:var(--in);font:600 16px/1.4 var(--serif)}#tvw{display:grid;grid-template-columns:1fr 1fr;gap:5px}.tvq{position:relative;height:86px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.tvq .tvs{position:absolute;left:0;top:0;width:128.2%;height:128.2%;transform:scale(.78);transform-origin:0 0}.jrow{display:contents}.jq{display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:9px 12px 0 14px;color:var(--ink);text-decoration:none}.jq small{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jq em{font-style:normal;font-size:12px;color:var(--sub);white-space:nowrap}.jq .r{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.jq b{font:500 21px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}.jq span{font-size:12px;font-variant-numeric:tabular-nums}.jq span.up{color:#4fd1a5}.jq span.dn{color:#ff6b6b}
 main{max-width:760px;margin:auto;padding:4px 14px calc(env(safe-area-inset-bottom) + 28px)}
 .seg{display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
 .seg button{flex:1;min-height:38px;border-radius:8px;font-size:14px;font-weight:600;color:var(--sub)}
@@ -349,7 +349,7 @@ function man(y){return n0(y/10000)+"万円"}
 var TVOK=false;
 function tvLoad(){if(TVOK)return;TVOK=true;var box=$("tvw"),jrow=document.createElement("div");jrow.className="jrow";box.appendChild(jrow);
 /* 国債2年・10年(自前のカード)を先頭に、その下に TradingView のミニ概要(1銘柄=1つの箱。価格が大きく、その下に騰落率)。2列×5段で、地球儀と一緒に最初の画面に収める。
-   半分の幅だと騰落率が切れるので、1.18倍の大きさで作って0.85倍に縮めている(TradingView のマークは利用条件のため隠さない) */
+   半分の幅だと騰落率が切れるので、1.28倍の大きさで作って0.78倍に縮めている(iPhone は文字が少し広いので0.85倍では切れた)。#tv を表示してから作る(隠したまま作ると幅0で黒い箱になる)(TradingView のマークは利用条件のため隠さない) */
 LIVE.tv[0].symbols.forEach(function(x){
  if(/^JGB:/.test(x[0])){var n=x[0].slice(4),a=document.createElement("a");a.className="tvq jq";a.href="https://jp.tradingview.com/symbols/"+x[2]+"/";a.target="_blank";a.rel="noopener";
   a.innerHTML='<small>'+esc(x[1].replace("日本国債","国債"))+'</small><div class="r"><b id="jgb'+n+'">—</b><span id="jgb'+n+'c"></span></div><em id="jgb'+n+'d"></em>';jrow.appendChild(a);return}
@@ -449,7 +449,7 @@ var R={all:rAll};
 function render(){$("yrbar").hidden=false;var y=window.scrollY,hh=R[MODE]().split("<!--SPLIT-->");$("panel1").innerHTML=hh[0];$("panel").innerHTML=hh[1]||"";if(window.scrollY!==y)window.scrollTo(0,y)}
 function home(){if(MODE==="all")view(20,10,3);else if(MODE==="dom")view(36.5,137.5,1.15);else if(MODE==="world"&&SUB.world==="trade")view(48,20,2.6);else if(MODE==="world"&&SUB.world==="trade")view(48,20,2.3);else if(MODE==="world")view(25,40,2.6);else if(MODE==="live")view(30,80,2.6);else view(25,135,2.4)}
 function setMode(m){MODE=m;SEL=null;
-liveLoad();clearInterval(LIVET);LIVET=setInterval(liveLoad,60000);tvLoad();rtStart();$("tv").hidden=false;
+liveLoad();clearInterval(LIVET);LIVET=setInterval(liveLoad,60000);$("tv").hidden=false;rtStart();requestAnimationFrame(function(){requestAnimationFrame(tvLoad)});
 render();home()}
 function pick(k,noView){SEL=(SEL===k&&!noView)?null:k;render();if(!SEL)return;
 var p=P(k)||(LIVE.fx.at[k]||[]).slice(1,3);
