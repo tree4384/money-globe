@@ -3,7 +3,8 @@ name: ニュースの見出し
 # アプリは raw.githubusercontent.com から読む(main の履歴を増やさないため、news-data は毎回1コミットだけの枝)。
 on:
   schedule:
-    - cron: "23 * * * *"
+    # GitHub の予定実行は混むと遅れたり抜けたりするので、15分ごとに試す
+    - cron: "8,23,38,53 * * * *"
   workflow_dispatch:
 permissions:
   contents: write

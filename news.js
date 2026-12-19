@@ -86,13 +86,29 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 .nwft{margin:22px 0 0;font-size:12px;color:var(--sub)}
 #nwbar{display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)}
 #nwbar button{flex:1;min-height:42px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600}
-#nwbar .pri{flex:1.7;background:var(--acc);border-color:var(--acc);color:#04121f}
+#nwbar .pri{flex:1;max-width:520px;margin:0 auto;background:var(--acc);border-color:var(--acc);color:#04121f}
+.ptr{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub);gap:8px;opacity:0;pointer-events:none;z-index:1}
+.ptr i{width:16px;height:16px;border:2px solid var(--sub);border-top-color:transparent;border-radius:50%}
+.ptr.go i{border-color:var(--acc);border-top-color:transparent}.ptr.run i{animation:ptrs .8s linear infinite}
+@keyframes ptrs{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.ptr.run i{animation:none}}
 #twl{position:relative}#twl.new::before{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#ffd84a;box-shadow:0 0 0 2px var(--acc)}
-@media(min-width:760px){.nwl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}.nwl .nwa{aspect-ratio:4/3;max-height:none}.nwl .nwk{margin-top:0}#nwbar{justify-content:center}#nwbar button{flex:0 1 240px}}
+@media(min-width:760px){#nwbar button{flex:0 1 520px}.nwl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}.nwl .nwa{aspect-ratio:4/3;max-height:none}.nwl .nwk{margin-top:0}#nwbar{justify-content:center}#nwbar button{flex:0 1 240px}}
 @media(max-width:480px){#nw dl{grid-template-columns:minmax(0,1fr);gap:0}#nw dd{margin-bottom:6px}}
 </style>`);
-document.body.insertAdjacentHTML("beforeend",`<div id="nw" role="dialog" aria-modal="true" aria-labelledby="nwt" hidden><div id="nwb"></div><div id="nwbar"><button type="button" id="nwtop">一面</button><button type="button" class="pri" id="nwx">閉じる</button></div></div>`);
+document.body.insertAdjacentHTML("beforeend",`<div id="nw" role="dialog" aria-modal="true" aria-labelledby="nwt" hidden><div id="nwb"></div><div id="nwbar"><button type="button" class="pri" id="nwx">閉じる</button></div></div>`);
 const $=i=>document.getElementById(i), body=$("nwb"), btn=$("twl");
+/* 引っ張って更新: いちばん上で下に引っ張り、離すと fn()(Promise)を呼ぶ。72px 以上で「離して更新」 */
+function ptr(sc,fn){
+ const el=document.createElement("div");el.className="ptr";el.setAttribute("aria-live","polite");el.innerHTML="<i></i><span></span>";sc.before(el);
+ const tx=el.querySelector("span");let y0=null,dy=0,busy=false;
+ const set=(h,anim)=>{sc.style.transition=anim?"transform .2s":"none";sc.style.transform=h?`translateY(${h}px)`:"";el.style.opacity=Math.min(1,h/36)};
+ sc.addEventListener("touchstart",e=>{if(busy||sc.scrollTop>0||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
+ sc.addEventListener("touchmove",e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0||sc.scrollTop>0){set(0,1);return}e.preventDefault();const h=Math.min(90,dy*.5);set(h);el.classList.toggle("go",h>=36);tx.textContent=h>=36?"離して更新":"引っ張って更新"},{passive:false});
+ const end=()=>{if(y0==null)return;y0=null;if(Math.min(90,dy*.5)>=36){busy=true;el.classList.add("run");tx.textContent="更新中…";set(44,1);Promise.resolve(fn()).finally(()=>{busy=false;el.classList.remove("run","go");set(0,1)})}else set(0,1)};
+ sc.addEventListener("touchend",end);sc.addEventListener("touchcancel",end);
+}
+
 
 const img=(it,cls)=>{const x=arr(it.images).find(m=>m&&url(m.url));return x?`<img src="${esc(url(x.url))}" alt="${esc(x.caption||"")}" loading="lazy" referrerpolicy="no-referrer" onerror="var n=this.nextElementSibling;if(n&&n.tagName==='I')n.remove();this.remove()">${cls?`<i>${esc(x.kind||"種別不明")}</i>`:""}`:""};
 const kick=it=>`<div class="nwk"><span class="f">${esc(FL[it.field]||it.field||"その他")}</span>${it.followUpOf?'<span class="u">続報</span>':""}</div>`;
@@ -148,8 +164,8 @@ function open(){
 }
 function close(fromPop){if(!N.open)return;N.open=false;$("nw").hidden=true;document.documentElement.style.overflow="";scrollTo(0,lastY);btn.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.nw)try{history.back()}catch(e){}}
 btn.addEventListener("click",e=>{e.preventDefault();open()});
+ptr(body,()=>load());
 $("nwx").addEventListener("click",()=>close());
-$("nwtop").addEventListener("click",()=>body.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
 addEventListener("popstate",()=>close(true));
 addEventListener("keydown",e=>{if(e.key==="Escape"&&N.open)close()});
 body.addEventListener("click",e=>{const b=e.target.closest(".nwch button");if(!b)return;N.field=b.dataset.f;LS.set("mg-nw-f",N.field);body.querySelectorAll(".nwch button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("nwback").innerHTML=backH()});
@@ -180,9 +196,9 @@ a.hlr .ph img{width:100%;height:100%;object-fit:cover;display:block}
 a.hll:active,a.hlr:active{background:var(--card)}
 @media(min-width:760px){.hlg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}}
 </style>`);
-document.body.insertAdjacentHTML("beforeend",`<div id="hl" role="dialog" aria-modal="true" aria-labelledby="hlt" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);flex-direction:column"><div id="hlbd" style="flex:1;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 10px) 14px 20px"></div><div id="hlbar" class="nwbar2"><button type="button" id="hltop">最新</button><button type="button" class="pri" id="hlx">閉じる</button></div></div>`);
+document.body.insertAdjacentHTML("beforeend",`<div id="hl" role="dialog" aria-modal="true" aria-labelledby="hlt" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);flex-direction:column"><div id="hlbd" style="flex:1;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 10px) 14px 20px"></div><div id="hlbar" class="nwbar2"><button type="button" class="pri" id="hlx">閉じる</button></div></div>`);
 $("hlbar").style.cssText="display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)";
-for(const b of $("hlbar").children)b.style.cssText="flex:"+(b.classList.contains("pri")?"1.7":"1")+";min-height:42px;border-radius:11px;border:1px solid "+(b.classList.contains("pri")?"var(--acc)":"var(--line)")+";background:"+(b.classList.contains("pri")?"var(--acc)":"var(--card)")+";color:"+(b.classList.contains("pri")?"#04121f":"var(--ink)")+";font-size:14px;font-weight:600";
+for(const b of $("hlbar").children)b.style.cssText="flex:1;max-width:520px;margin:0 auto;min-height:42px;border-radius:11px;border:1px solid "+(b.classList.contains("pri")?"var(--acc)":"var(--line)")+";background:"+(b.classList.contains("pri")?"var(--acc)":"var(--card)")+";color:"+(b.classList.contains("pri")?"#04121f":"var(--ink)")+";font-size:14px;font-weight:600";
 const hb=$("hlbd"), hbtn=$("hlo");
 const ago=d=>{const t=new Date(d);if(isNaN(t))return"";const m=Math.round((Date.now()-t)/60000);return m<1?"たった今":m<60?m+"分前":m<1440?Math.floor(m/60)+"時間前":`${t.getMonth()+1}/${t.getDate()}`};
 const hm2=d=>{const t=new Date(d);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
@@ -221,8 +237,8 @@ function hlOpen(){
 }
 function hlClose(fromPop){if(!H.open)return;H.open=false;$("hl").hidden=true;$("hl").style.display="none";document.documentElement.style.overflow="";scrollTo(0,hlY);hbtn.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.hl)try{history.back()}catch(e){}}
 hbtn.addEventListener("click",hlOpen);
+ptr(hb,()=>{H.at=0;return hlLoad()});
 $("hlx").addEventListener("click",()=>hlClose());
-$("hltop").addEventListener("click",()=>hb.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
 addEventListener("popstate",()=>hlClose(true));
 addEventListener("keydown",e=>{if(e.key==="Escape"&&H.open)hlClose()});
 hb.addEventListener("click",e=>{const b=e.target.closest(".hlt button");if(!b)return;H.cat=b.dataset.c;LS.set("mg-hl-c",H.cat);hlRender()});
