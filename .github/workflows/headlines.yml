@@ -1,0 +1,32 @@
+name: ニュースの見出し
+# ヤフーニュース・トピックス(国内・国際・経済)の見出しを1時間ごとに取り、news-data ブランチの headlines.json だけを置きかえる。
+# アプリは raw.githubusercontent.com から読む(main の履歴を増やさないため、news-data は毎回1コミットだけの枝)。
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: headlines
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 前回の分を読む
+        run: |
+          if git fetch -q --depth 1 origin news-data; then git show FETCH_HEAD:headlines.json > /tmp/prev.json || echo '{}' > /tmp/prev.json; else echo '{}' > /tmp/prev.json; fi
+      - name: 見出しを取る
+        run: python3 tools/headlines.py /tmp/prev.json /tmp/headlines.json
+      - name: news-data に置く
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan news-data-new
+          git rm -q -rf --cached . && find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp /tmp/headlines.json headlines.json
+          git add headlines.json && git commit -q -m "見出しを更新"
+          git push -f origin HEAD:news-data

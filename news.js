@@ -158,4 +158,72 @@ body.addEventListener("input",e=>{if(e.target.id!=="nwq")return;N.q=e.target.val
 let lastLoad=0;const soon=()=>{lastLoad=Date.now();load()};
 setTimeout(soon,2500);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastLoad>3600e3)soon()});
+
+/* ===== ニュース(ヤフーニュース・トピックスの国内・国際・経済の見出し) =====
+   headlines.json は GitHub Actions「ニュースの見出し」が1時間ごとに news-data ブランチへ置く。raw.githubusercontent.com から読む。
+   最後に読めた分は localStorage mg-hl に残し、電波がないときはそれを出す。見出しをタップするとヤフーニュースの記事を開く。 */
+const HL_URL="https://raw.githubusercontent.com/tree4384/money-globe/news-data/headlines.json";
+const HCATS=[["all","すべて"],["domestic","国内"],["world","国際"],["business","経済"]], HCL=Object.fromEntries(HCATS);
+const H={data:null,cat:LS.get("mg-hl-c")||"all",open:false,st:"idle",at:0};
+try{const c=JSON.parse(LS.get("mg-hl")||"null");if(c&&c.cats)H.data=c}catch(e){}
+document.head.insertAdjacentHTML("beforeend",`<style id="hl-css">
+.hlt{display:flex;gap:6px;margin:12px 0 0;overflow-x:auto}
+.hlt button{flex:1 0 auto;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700}
+.hlt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+a.hll{display:block;color:inherit;text-decoration:none;padding:12px 0 14px;border-bottom:1px solid var(--line)}
+a.hll h3{margin:8px 0 4px;font-size:22px;line-height:1.35;font-weight:900}
+.hlm{font-size:12.5px;color:var(--sub);display:flex;gap:10px;align-items:center}.hlm b{color:var(--acc)}
+a.hlr{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:11px 0;border-bottom:1px solid var(--line);min-height:76px}
+a.hlr span.h{font-size:16px;line-height:1.45;font-weight:700}
+a.hlr .ph{width:88px;height:60px;border-radius:6px;overflow:hidden;background:#1a2531;position:relative}
+a.hlr .ph img{width:100%;height:100%;object-fit:cover;display:block}
+a.hll:active,a.hlr:active{background:var(--card)}
+@media(min-width:760px){.hlg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}}
+</style>`);
+document.body.insertAdjacentHTML("beforeend",`<div id="hl" role="dialog" aria-modal="true" aria-labelledby="hlt" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);flex-direction:column"><div id="hlbd" style="flex:1;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 10px) 14px 20px"></div><div id="hlbar" class="nwbar2"><button type="button" id="hltop">最新</button><button type="button" class="pri" id="hlx">閉じる</button></div></div>`);
+$("hlbar").style.cssText="display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)";
+for(const b of $("hlbar").children)b.style.cssText="flex:"+(b.classList.contains("pri")?"1.7":"1")+";min-height:42px;border-radius:11px;border:1px solid "+(b.classList.contains("pri")?"var(--acc)":"var(--line)")+";background:"+(b.classList.contains("pri")?"var(--acc)":"var(--card)")+";color:"+(b.classList.contains("pri")?"#04121f":"var(--ink)")+";font-size:14px;font-weight:600";
+const hb=$("hlbd"), hbtn=$("hlo");
+const ago=d=>{const t=new Date(d);if(isNaN(t))return"";const m=Math.round((Date.now()-t)/60000);return m<1?"たった今":m<60?m+"分前":m<1440?Math.floor(m/60)+"時間前":`${t.getMonth()+1}/${t.getDate()}`};
+const hm2=d=>{const t=new Date(d);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
+function hlList(){
+ const c=(H.data&&H.data.cats)||{};
+ if(H.cat!=="all")return arr(c[H.cat]).map(x=>({...x,c:H.cat}));
+ const seen=new Set(),o=[];for(const k of ["domestic","world","business"])for(const x of arr(c[k]))if(x&&x.u&&!seen.has(x.u)){seen.add(x.u);o.push({...x,c:k})}
+ return o.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+}
+const hurl=u=>typeof u==="string"&&/^https:\/\/news\.yahoo\.co\.jp\//.test(u)?u:null;
+function hlRender(){
+ let h=`<h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">ヤフーニュース・トピックス${H.data&&H.data.updated?` ・ 更新 ${hm2(H.data.updated)}`:""}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
+ h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div>`;
+ const L=hlList().filter(x=>hurl(x.u)&&x.t);
+ if(!L.length){h+=H.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h;return}
+ const top=L.find(x=>url(x.img))||L[0], rest=L.filter(x=>x!==top);
+ const meta=x=>`<span class="hlm"><b>${esc(HCL[x.c]||"")}</b>${esc(ago(x.d))}</span>`;
+ h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;
+ h+=`<div class="hlg">${rest.map(x=>`<a class="hlr" href="${esc(hurl(x.u))}" target="_blank" rel="noopener"><span><span class="h">${esc(x.t)}</span><br>${meta(x)}</span><span class="ph">${url(x.img)?`<img src="${esc(url(x.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></a>`).join("")}</div>`;
+ h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。タップするとヤフーニュースの記事を開きます。1時間ごとに新しくなります。</p>`;
+ hb.innerHTML=h;
+}
+let hlLoading=null;
+function hlLoad(){
+ if(hlLoading)return hlLoading;
+ if(!H.data)H.st="load";
+ hlLoading=fetch(HL_URL+"?t="+Math.floor(Date.now()/300000),{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.cats)throw 0;H.data=j;H.st="ok";H.at=Date.now();LS.set("mg-hl",JSON.stringify(j))}).catch(()=>{H.st="err"}).finally(()=>{hlLoading=null;if(H.open)hlRender()});
+ return hlLoading;
+}
+let hlY=0;
+function hlOpen(){
+ H.open=true;hlY=scrollY;$("hl").hidden=false;$("hl").style.display="flex";document.documentElement.style.overflow="hidden";hlRender();hb.scrollTop=0;
+ if(Date.now()-H.at>300000)hlLoad();
+ try{history.pushState({hl:1},"")}catch(e){}
+ $("hlt")?.focus?.({preventScroll:true});
+}
+function hlClose(fromPop){if(!H.open)return;H.open=false;$("hl").hidden=true;$("hl").style.display="none";document.documentElement.style.overflow="";scrollTo(0,hlY);hbtn.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.hl)try{history.back()}catch(e){}}
+hbtn.addEventListener("click",hlOpen);
+$("hlx").addEventListener("click",()=>hlClose());
+$("hltop").addEventListener("click",()=>hb.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
+addEventListener("popstate",()=>hlClose(true));
+addEventListener("keydown",e=>{if(e.key==="Escape"&&H.open)hlClose()});
+hb.addEventListener("click",e=>{const b=e.target.closest(".hlt button");if(!b)return;H.cat=b.dataset.c;LS.set("mg-hl-c",H.cat);hlRender()});
 })();
