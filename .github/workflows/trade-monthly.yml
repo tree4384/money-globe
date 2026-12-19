@@ -1,0 +1,33 @@
+name: 貿易データの毎月の更新
+# 毎月3日 日本時間 4:23 に、国連 UN Comtrade から直近3年分を取り直して data.js を更新する。
+# 新しい年は、報告国が100か国以上・主要16か国のうち14か国以上そろったら年のゲージに足す。
+# 前の値と2倍以上ちがう数字・0以下の数字は取り込まない(tools/build_data.py のチェック)。
+on:
+  schedule:
+    - cron: "23 19 2 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: 国連から取る(断られたら、そこまでの分で続ける)
+        run: |
+          Y=$(date -u +%Y)
+          Y0=$((Y-3)) Y1=$((Y-1)) PY1=$((Y-1)) python3 -u tools/comtrade_fetch.py
+      - name: チェックして data.js を作り直す
+        run: python3 -u tools/build_data.py
+      - name: 変わっていたら公開
+        run: |
+          if git diff --quiet data.js; then echo "変更なし"; exit 0; fi
+          python3 - <<'PY'
+          import re
+          s=open("sw.js").read();n=int(re.search(r"money-globe-(\d+)",s).group(1))
+          open("sw.js","w").write(s.replace(f'"money-globe-{n}"',f'"money-globe-{n+1}"'))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add data.js sw.js && git commit -m "貿易データを毎月の更新" && git push
