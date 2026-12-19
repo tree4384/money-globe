@@ -48,7 +48,13 @@ document.head.insertAdjacentHTML("beforeend",`<style id="nw-css">
 .vig b{display:block;font-size:24px;line-height:1.2;font-weight:800}.vig b small{font-size:13px;font-weight:600;margin-left:1px}
 .vig .f b{color:var(--acc)}.vig .p b{color:var(--out)}
 .vim{font-size:13px;margin:0 0 6px}.vim b{font-size:15px}
-.vic svg{display:block;width:100%;height:64px}
+.vch{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:84px auto;column-gap:6px;margin-top:4px}
+.vya{display:flex;flex-direction:column;justify-content:space-between;font-size:10.5px;color:var(--sub);text-align:right;line-height:1;padding:0 0 1px;white-space:nowrap}
+.vic svg{display:block;width:100%;height:84px}
+.vxt{grid-column:2;font-size:10.5px;color:var(--sub);display:flex;justify-content:space-between;margin-top:3px}
+.vin{font-size:12px;line-height:1.6;color:var(--sub);margin:0;padding:2px 10px 8px;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.vic details.vinw{margin-top:6px}.vic details.vinw>summary{color:var(--ink);font-weight:700}
+.vin b{color:var(--ink);font-weight:700}
 .vil{display:flex;gap:12px;font-size:11.5px;color:var(--sub);margin-top:2px}.vil i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:3px}
 .vic details{margin-top:4px}.vic summary{min-height:30px;font-size:12.5px}
 .vic dl{grid-template-columns:9em minmax(0,1fr);font-size:13px}
@@ -151,10 +157,11 @@ function viH(){
  const yen=Number.isFinite(n.n225)&&Number.isFinite(n.move)?Math.round(n.n225*n.move/100/10)*10:null;
  const H=(j.hist||[]).filter(h=>Number.isFinite(h.fc));let sv="";
  if(H.length>5){
-  const vs=H.flatMap(h=>[h.fc,h.rv]).filter(Number.isFinite),lo=Math.floor(Math.min(...vs)-1),hi=Math.ceil(Math.max(...vs)+1),W=300,Ht=64;
+  const vs=H.flatMap(h=>[h.fc,h.rv]).filter(Number.isFinite),lo=Math.floor(Math.min(...vs)-1),hi=Math.ceil(Math.max(...vs)+1),W=300,Ht=84,mid=Math.round((lo+hi)/2);
   const X=i=>(i/(H.length-1)*W).toFixed(1),Y=v=>(Ht-2-(v-lo)/(hi-lo||1)*(Ht-4)).toFixed(1);
   const ln=k=>{let d="",on=false;H.forEach((h,i)=>{if(Number.isFinite(h[k])){d+=(on?"L":"M")+X(i)+" "+Y(h[k]);on=true}else on=false});return d};
-  sv=`<svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none" role="img" aria-label="直近60営業日の予想変動率と実際の変動率"><path d="${ln("fc")}" fill="none" stroke="var(--acc)" stroke-width="1.8" vector-effect="non-scaling-stroke"/><path d="${ln("rv")}" fill="none" stroke="var(--out)" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg><div class="vil"><span><i style="background:var(--acc)"></i>予想</span><span><i style="background:var(--out)"></i>実際(22営業日後に確定)</span><span style="margin-left:auto">${lo}〜${hi}%</span></div>`;
+  const md=d=>{const m=/^\d{4}-(\d\d)-(\d\d)/.exec(d||"");return m?`${+m[1]}/${+m[2]}`:""},gl=v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  sv=`<div class="vch"><div class="vya" aria-hidden="true"><span>${hi}%</span><span>${mid}%</span><span>${lo}%</span></div><svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none" role="img" aria-label="直近60営業日の予想変動率と実際の変動率(縦軸 ${lo}〜${hi}%、横軸 ${md(H[0].d)}〜${md(H[H.length-1].d)})">${gl(hi)}${gl(mid)}${gl(lo)}<path d="${ln("fc")}" fill="none" stroke="var(--acc)" stroke-width="1.8" vector-effect="non-scaling-stroke"/><path d="${ln("rv")}" fill="none" stroke="var(--out)" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg><div class="vxt" aria-hidden="true"><span>${md(H[0].d)}</span><span>${md(H[Math.floor((H.length-1)/2)].d)}</span><span>${md(H[H.length-1].d)}</span></div></div><div class="vil"><span><i style="background:var(--acc)"></i>予想</span><span><i style="background:var(--out)"></i>実際(22営業日後に確定)</span><span style="margin-left:auto">縦:変動率 横:日付</span></div>`;
  }
  const m=j.model||{},b=(m.b||[]).map(v=>f(v,3)),o=m.oos||{},sc=o.score||{},rc=o.recent||{};
  const fx={har:`${b[0]} + ${b[1]}×VI + ${b[2]}×前日 + ${b[3]}×直近1週 + ${b[4]}×直近1か月`,loghar:`exp(${b[0]} + ${b[1]}×ln VI + ${b[2]}×ln(前日+1) + ${b[3]}×ln 直近1週 + ${b[4]}×ln 直近1か月)`,mix:`${b[0]}×VI + ${b[1]}×直近1か月`,scale:`${b[0]}×VI`,vi:"VI"}[m.kind]||"—";
@@ -162,6 +169,7 @@ function viH(){
  return `<section class="vic" aria-label="日経平均VIの予想"><div class="vh">日経平均VIの予想<small>${n.mode==="live"?"<b>取引中</b> ":""}${hm}${n.mode==="live"?" 時点":" 終値"}</small></div>
 <div class="vig"><div><span>日経平均VI</span><b>${f(n.vi,2)}</b></div><div class="f"><span>予想変動率(1か月)</span><b>${f(n.fc)}<small>%</small></b></div><div class="p"><span>差(VI − 予想)</span><b>${sg(n.prem)}</b></div></div>
 <p class="vim">1か月の予想変動幅 <b>±${f(n.move)}%</b>${yen!=null?`(日経平均で約 ±${yen.toLocaleString("ja-JP")}円)`:""}</p>${sv}
+<details class="vinw"${(()=>{try{return localStorage.getItem("mg-vi-help")==="0"?"":" open"}catch(e){return " open"}})()} ontoggle="try{localStorage.setItem('mg-vi-help',this.open?'1':'0')}catch(e){}"><summary>数字とグラフの見かた</summary><p class="vin">・<b>日経平均VI</b>: 市場(オプションの値段)が見込む、この先1か月の値動きの大きさ。年率の%で、数字が大きいほど荒れる見込みです(目安: 20%前後で平常、30%を超えると荒れ気味)。<br>・<b>予想変動率</b>: 過去のデータから、このアプリが計算した同じ期間の見込み(年率%)。<br>・<b>差</b>: VI − 予想。<b>プラス</b>なら市場が実際より大きめに見込んでいる(不安が強め)、<b>マイナス</b>なら小さめ。<br>・<b>予想変動幅</b>: 予想変動率を1か月分に直した値(÷√12)。日経平均がこの幅に収まる確率はおよそ7割の目安です。<br>・<b>グラフ</b>: 縦軸が変動率(年率%)、横軸が日付(直近60営業日)。青はその日に出した予想、橙はその後22営業日で実際に動いた大きさで、答えが出るまでの直近1か月は橙の線がありません。青と橙が近いほど予想が当たっています。</p></details>
 <details><summary>計算のしかた</summary><dl><dt>方式</dt><dd>${esc(m.name||"")}</dd><dt>予想の式(年率%)</dt><dd>${fx}</dd><dt>推定の期間</dt><dd>${esc(m.from||"")}〜${esc(m.to||"")}(${m.n||"—"}営業日)</dd><dt>検証の誤差(%pt)</dt><dd>${esc(o.from||"")}以降: ${er(sc)}<br>直近1年: ${er(rc)}</dd><dt>直近の実際の変動率</dt><dd>1週 ${f(n.rv_w)}% / 1か月 ${f(n.rv_m)}%</dd><dt>出典</dt><dd>${esc(j.src||"")}。予想は過去の関係にもとづく計算であり、将来の値動きを保証するものではありません。</dd></dl></details></section>`;
 }
 let viLoading=null;
