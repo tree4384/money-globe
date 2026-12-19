@@ -94,10 +94,10 @@ fx:{src:"Frankfurter(欧州中央銀行の参照レート。平日1日1回更新
   at:{USD:["米国",40.71,-74.01,"ニューヨーク"],EUR:["ユーロ",50.11,8.68,"フランクフルト"],GBP:["英国",51.51,-0.13,"ロンドン"],CNY:["中国",31.23,121.47,"上海"],
       KRW:["韓国",37.57,126.98,"ソウル"],AUD:["オーストラリア",-33.87,151.21,"シドニー"],CHF:["スイス",47.37,8.54,"チューリッヒ"],SGD:["シンガポール",1.28,103.85,"シンガポール"],
       HKD:["香港",22.28,114.16,"香港"],TWD:["台湾",25.03,121.56,"台北"],INR:["インド",19.08,72.88,"ムンバイ"]}},
-/* TradingView の埋め込み(無料のウィジェット)で見る一覧 */
+/* リアルタイム相場のカード。TradingView の埋め込み(無料のウィジェット)。"JGB:" で始まるものは TradingView の埋め込みで出せないため、財務省の国債金利(jgb.json、GitHub Actions が平日に更新)を自前のカードで出す */
 tv:[
  /* タイチの TradingView のウォッチリストと同じ銘柄・同じ順番 */
- {name:"ウォッチリスト",symbols:[["CME:NIY1!","日経225先物(円)"],["CAPITALCOM:US100","ナスダック100"],["TVC:JP02Y","日本国債2年 利回り"],["TVC:JP10Y","日本国債10年 利回り"],["FX:USDJPY","ドル/円"],["FX:EURJPY","ユーロ/円"],["CAPITALCOM:GOLD","金(ドル/オンス)"],["CAPITALCOM:COPPER","銅"],["TVC:USOIL","原油 WTI"],["BITFLYER:BTCJPY","ビットコイン/円"]]}
+ {name:"ウォッチリスト",symbols:[["CAPITALCOM:J225","日経225(CFD)"],["CAPITALCOM:US100","ナスダック100"],["JGB:2","日本国債2年 利回り","TVC-JP02Y"],["JGB:10","日本国債10年 利回り","TVC-JP10Y"],["FX:USDJPY","ドル/円"],["FX:EURJPY","ユーロ/円"],["CAPITALCOM:GOLD","金(ドル/オンス)"],["CAPITALCOM:COPPER","銅"],["TVC:USOIL","原油 WTI"],["BITFLYER:BTCJPY","ビットコイン/円"]]}
 ],
 rt:{src:"bitFlyer(ビットコイン・イーサリアムの円建ての取引価格をリアルタイムで受信)",url:"wss://ws.lightstream.bitflyer.com/json-rpc"},
 crypto:{src:"CoinGecko(24時間の値動き。約1分ごとに取り直し)",url:"https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=jpy&include_24hr_change=true"}

@@ -1,0 +1,19 @@
+name: 国債利回りの更新
+on:
+  schedule:
+    # 平日 日本時間 9:17・12:17・15:17・18:17・21:17(財務省の公表は前営業日分)
+    - cron: "17 0,3,6,9,12 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/jgb.py
+      - run: |
+          if git diff --quiet jgb.json; then echo "変更なし"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add jgb.json && git commit -m "国債利回りを更新" && git push
