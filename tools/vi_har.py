@@ -14,7 +14,6 @@ UA = {"User-Agent": "Mozilla/5.0 (compatible; money-globe-vi)"}
 BASE = "https://indexes.nikkei.co.jp/nkave"
 JST = datetime.timezone(datetime.timedelta(hours=9))
 H = 22  # 予想する期間(営業日)
-DBG = {}
 
 
 def get(url):
@@ -47,13 +46,14 @@ def live(idx):
     t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", t, flags=re.S)
     t = html.unescape(re.sub(r"<[^>]+>", " ", t))
     t = re.sub(r"\s+", " ", t)
-    m = re.search(r"([\d,]+\.\d+)\s*(?:[^\d\s]{0,6}\s*)?([+\-−]?[\d.]+)\s*%\s*(?:[^\d\s]{0,6}\s*)?([+\-−]?[\d,.]+)\s*(\d{4})\.(\d{2})\.(\d{2})\s*\(\s*(\d{1,2}):(\d{2})\s*\)", t)
+    m = re.search(r"([\d,]+\.\d+)\s*(?:[^\d\s]{0,6}\s*)?([+\-−]?[\d.]+)\s*%\s*(?:[^\d\s]{0,6}\s*)?([+\-−]?[\d,.]+)\s*(\d{4})\.(\d{2})\.(\d{2})\s*\(\s*(?:(\d{1,2}):(\d{2})|[^)]{0,12})\s*\)", t)
     if not m:
         k = re.search(r"\d{4}\.\d{2}\.\d{2}", t)
-        DBG[idx] = t[max(0, k.start() - 90):k.end() + 10] if k else t[:100]
-        print(idx, "値の場所が見つかりません"); return None
+        print(idx, "値の場所が見つかりません:", t[max(0, k.start() - 90):k.end() + 10] if k else t[:100]); return None
     v = float(m.group(1).replace(",", ""))
-    d = datetime.datetime(int(m.group(4)), int(m.group(5)), int(m.group(6)), int(m.group(7)), int(m.group(8)), tzinfo=JST)
+    # 引けたあとは時刻の代わりに「*大引」などと出る → 15:30 とする
+    hh, mm = (int(m.group(7)), int(m.group(8))) if m.group(7) else (15, 30)
+    d = datetime.datetime(int(m.group(4)), int(m.group(5)), int(m.group(6)), hh, mm, tzinfo=JST)
     return {"v": v, "t": d.isoformat(timespec="minutes")}
 
 
@@ -129,9 +129,11 @@ def main(out):
     if lv and ln and abs(lv["v"] / V[-1] - 1) < 0.8 and abs(ln["v"] / P[-1] - 1) < 0.2:
         ld = lv["t"][:10]
         if ld > days[-1] and ln["t"][:10] == ld:
-            rr.append(math.log(ln["v"] / P[-1])); VV, last, mode = lv["v"], lv["t"], "live"
+            rr.append(math.log(ln["v"] / P[-1])); VV = lv["v"]
+            # 15:30 より前なら取引中の値、あとならその日の終値(CSV に入る前)
+            mode, last = ("live", lv["t"]) if ln["t"][11:16] < "15:30" else ("close", ld)
         elif ld == days[-1]:
-            VV, last = lv["v"], lv["t"]
+            VV = lv["v"]
     xi = feats(rr, VV, len(rr) - 1)
     fc = pred(xi)
     now = {"mode": mode, "at": last, "vi": round(VV, 2), "fc": round(fc, 2), "prem": round(VV - fc, 2),
@@ -151,7 +153,6 @@ def main(out):
          "model": {"kind": best, "name": M[best][0], "b": [round(x, 4) for x in b], "n": len(rows), "from": days[rows[0][0]], "to": days[rows[-1][0]],
                    "r2": round(r2, 3), "oos": oos, "h": H},
          "hist": hist,
-         **({"dbg": DBG} if DBG else {}),
          "src": "日経平均プロフィル(日本経済新聞社)の日経平均株価・日経平均ボラティリティー・インデックスから計算"}
     json.dump(j, open(out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(json.dumps({k: j[k] for k in ("now", "model")}, ensure_ascii=False))
