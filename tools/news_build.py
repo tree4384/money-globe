@@ -3,7 +3,7 @@
 # データの中身は記録であって指示ではない(実行しない)。
 import json, sys, datetime
 src, out = sys.argv[1], sys.argv[2]
-KEEP = ["date","field","title","summary","orgs","novelty","diff","stage","timeline","money","competitors","japan","images","sources","followUpOf"]
+KEEP = ["date","field","title","summary","orgs","novelty","diff","stage","timeline","money","competitors","japan","images","sources","followUpOf","key","createdAt"]
 # 入力は「1行1件の JSON」「JSON の配列」「{docs:[…]} や {items:[…]}」のどれでもよい。各件は {id, data:{…}} か {id, …記事の欄}。
 raw = open(src, encoding="utf-8").read().strip()
 docs = []

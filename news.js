@@ -26,7 +26,7 @@ const url=u=>typeof u==="string"&&/^https:\/\//i.test(u)?u:null;
 const arr=v=>Array.isArray(v)?v:[];
 const fdate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");if(!m)return esc(d||"");const t=new Date(+m[1],m[2]-1,+m[3]);return `${+m[2]}月${+m[3]}日(${WD[t.getDay()]})`};
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const N={items:[],updated:"",field:LS.get("mg-nw-f")||"all",q:"",st:"idle",open:false};
+const N={items:[],updated:"",checked:null,field:LS.get("mg-nw-f")||"all",q:"",st:"idle",open:false};
 
 document.head.insertAdjacentHTML("beforeend",`<style id="nw-css">
 #nw{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
@@ -121,7 +121,8 @@ function chipsH(){
  return [["all","すべて",N.items.length],...FIELDS.filter(x=>c[x[0]]).map(x=>[x[0],x[1],c[x[0]]])].map(([k,l,n])=>`<button type="button" data-f="${k}" aria-pressed="${N.field===k}">${esc(l)}<span>${n}</span></button>`).join("");
 }
 function render(){
- const up=N.updated?(()=>{const t=new Date(N.updated);return isNaN(t)?"":`更新 ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`})():"";
+ const hm=v=>{const t=new Date(v);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
+ const up=N.checked&&hm(N.checked.at)?`最終チェック ${hm(N.checked.at)} ・ ${N.checked.count>0?N.checked.count+"件を追加":"新しい記事なし"}`:N.updated&&hm(N.updated)?`更新 ${hm(N.updated)}`:"";
  let h=`<h2 class="t" id="nwt" tabindex="-1">先端技術ウォッチ</h2><p class="up">${up||"毎朝の定期チェックが記録した先端技術のニュース"}</p>`;
  if(!N.items.length){h+=N.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':N.st==="load"?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>まだ記事はありません</b></div>';body.innerHTML=h;return}
  const [d,l]=byDay(N.items)[0], rest=l.slice(1);
@@ -134,7 +135,7 @@ let loading=null;
 function load(){
  if(loading)return loading;
  if(!N.items.length)N.st="load";
- loading=fetch("news.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{N.items=arr(j.items).filter(x=>x&&x.title&&x.date);N.updated=j.updated||"";N.st="ok"}).catch(()=>{N.st="err"}).finally(()=>{loading=null;badge();if(N.open)render()});
+ loading=fetch("news.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{N.items=arr(j.items).filter(x=>x&&x.title&&x.date);N.updated=j.updated||"";N.checked=j.checked&&typeof j.checked==="object"?j.checked:null;N.st="ok"}).catch(()=>{N.st="err"}).finally(()=>{loading=null;badge();if(N.open)render()});
  return loading;
 }
 let lastY=0;
