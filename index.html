@@ -63,8 +63,6 @@ main{max-width:760px;margin:auto;padding:4px 14px 28px}
 .kc small{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kc b{display:block;font-size:16px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kc.o b{color:var(--out)}.kc.i b{color:var(--in)}
 .list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-/* 下のバーの「国一覧」で来たとき、ヘッダーと年のゲージに隠れないように */
-#lctry{scroll-margin-top:calc(var(--hh,40px) + 54px)}
 .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 6px 12px;font-size:12px;color:var(--sub);border-bottom:1px solid var(--line)}.lhr{display:flex;align-items:center;gap:10px;white-space:nowrap}
 .lh .lg{display:inline-flex;align-items:center}.lh .lg i{display:inline-block;width:10px;height:4px;border-radius:2px;margin:0 3px 0 6px}
 /* 「閉じる/開く」の右に開閉マーク(くの字。開いている=上向き、閉じている=下向き。ほかのアプリと同じ) */
@@ -85,14 +83,12 @@ main{max-width:760px;margin:auto;padding:4px 14px 28px}
 #dock{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)}
 #dock>*{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 8px;border-radius:11px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 #dock>*:active{background:var(--card2)}
-#dock .pri{flex:1.9 1 0;background:var(--acc);border-color:var(--acc);color:#04121f}
+#dock .pri{flex:1.6 1 0;background:var(--acc);border-color:var(--acc);color:#04121f}
 #dock .pri:active{filter:brightness(.9);background:var(--acc)}
 #dock .pri::after{content:"";width:7px;height:7px;border-top:1.8px solid currentColor;border-right:1.8px solid currentColor;transform:rotate(45deg);margin-left:1px}
 @media(max-width:400px){.kc{padding:8px}.kc b{font-size:15px;letter-spacing:-.01em}}
 /* 320px(iPhone SE 初代)でも「先端技術ウォッチ ›」が切れないように */
 @media(max-width:359px){#dock{gap:6px;padding-left:8px;padding-right:8px}#dock>*{font-size:13px;padding:0 4px}}
-/* 下のバーは4つ。狭い画面では「先端技術ウォッチ」を「先端技術」に縮める */
-@media(max-width:440px){#dock .tw2{display:none}}
 /* スマホ: 最初の画面(ヘッダー・年のゲージ・地図・相場10枚)が下のバーの上にスクロールなしで収まるように、地図の高さを画面に合わせる。
    --fx = 地図以外の高さの合計(下のバーを含む)。上の部品の高さを変えたら測り直す(390×763 で最後の相場の箱の下端 ≦ 763 − 下のバー) */
 @media(max-width:700px){#globe{aspect-ratio:auto;height:clamp(170px,calc(100svh - var(--fx,578px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),51vw)}}
@@ -147,7 +143,7 @@ main{max-width:760px;margin:auto;padding:4px 14px 28px}
 </header>
 <div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="home">全体</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
 <main><section id="tv" hidden aria-label="相場"><div id="tvw"></div></section><div id="panel1"></div><div id="panel"></div></main>
-<nav id="dock" aria-label="よく使う操作"><button type="button" id="dTop">地図</button><button type="button" id="dList">国一覧</button><button type="button" id="hlo">ニュース</button><button type="button" class="pri" id="twl">先端技術<span class="tw2">ウォッチ</span></button></nav>
+<nav id="dock" aria-label="よく使う操作"><button type="button" id="hlo">ニュース</button><button type="button" class="pri" id="twl">先端技術<span class="tw2">ウォッチ</span></button></nav>
 <script src="vendor/d3.min.js"></script>
 <script src="data.js"></script>
 <script>
@@ -392,8 +388,6 @@ $("home").addEventListener("click",function(){SEL=null;render();home()});
 $("zin").addEventListener("click",function(){zoom(.6)});$("zout").addEventListener("click",function(){zoom(1.6)});
 /* 下のバー(親指の届くところ): 地図(いちばん上へ。上にいるときは地図を全体に戻す)・国一覧・先端技術ウォッチ */
 function smooth(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}
-$("dTop").addEventListener("click",function(){if(window.scrollY>4)window.scrollTo({top:0,behavior:smooth()});else home()});
-$("dList").addEventListener("click",function(){var l=$("lctry");if(l)l.scrollIntoView({behavior:smooth(),block:"start"})});
 function hh(){document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px")}hh();window.addEventListener("resize",hh);
 mkGlobe();yrInit();fxLoad();$("tv").hidden=false;requestAnimationFrame(function(){requestAnimationFrame(tvLoad)});render();home();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
