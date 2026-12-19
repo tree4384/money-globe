@@ -108,7 +108,7 @@ fx:{src:"Frankfurter(欧州中央銀行の参照レート。平日1日1回更新
       HKD:["香港",22.28,114.16,"香港"],TWD:["台湾",25.03,121.56,"台北"],INR:["インド",19.08,72.88,"ムンバイ"]}},
 /* リアルタイム相場のカード。[記号, 正式名, (国債のみ)TradingViewのページ, 箱に出す短い名前]。TradingView の埋め込み(無料のウィジェット)。"JGB:" で始まるものは TradingView の埋め込みで出せないため、財務省の国債金利(jgb.json、GitHub Actions が平日に更新)を自前のカードで出す */
 tv:[
- /* タイチの TradingView のウォッチリストと同じ銘柄・同じ順番 */
+ /* 持ち主の TradingView のウォッチリストと同じ銘柄・同じ順番 */
  {name:"ウォッチリスト",symbols:[["CAPITALCOM:J225","日経225(CFD)","","日経225"],["CAPITALCOM:US100","ナスダック100","","ナスダック"],["JGB:2","日本国債2年 利回り","TVC-JP02Y"],["JGB:10","日本国債10年 利回り","TVC-JP10Y"],["CAPITALCOM:USDJPY","ドル/円","","ドル円"],["CAPITALCOM:EURJPY","ユーロ/円","","ユーロ円"],["CAPITALCOM:GOLD","金(ドル/オンス)","","金"],["CAPITALCOM:COPPER","銅","","銅"],["CAPITALCOM:OIL_CRUDE","原油 WTI","","原油"],["BITFLYER:BTCJPY","ビットコイン/円","","BTC"]]}
 ],
 rt:{src:"bitFlyer(ビットコイン・イーサリアムの円建ての取引価格をリアルタイムで受信)",url:"wss://ws.lightstream.bitflyer.com/json-rpc"},

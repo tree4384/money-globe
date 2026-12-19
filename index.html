@@ -20,6 +20,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-sy
 button,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
 header .hsub{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap}
+header .tw{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 11px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}header .tw::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 6px var(--acc)}
 header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-space:nowrap}
 .sel{position:relative;margin-left:auto;flex:0 1 210px}
 .sel select{appearance:none;-webkit-appearance:none;width:100%;min-height:40px;padding:0 34px 0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
@@ -34,12 +35,12 @@ header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-spa
 #legend{flex:1;min-width:0;display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub);pointer-events:none}
 #legend .hg{display:inline-flex;align-items:center;gap:6px}#legend .hg i{width:54px;height:6px;border-radius:3px;margin:0}
 #legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
-#mbar{display:flex;align-items:center;gap:8px;padding:4px 10px 0}#gbtn{display:flex;gap:5px;margin-left:auto}#cinfo{position:relative;margin:6px 10px 0;padding:8px 12px;border-radius:12px;background:rgba(13,19,28,.9);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12px;color:var(--sub)}#cinfo .ch{display:flex;align-items:baseline;gap:8px}#cinfo .ch b{font-size:16px;color:var(--ink)}#cinfo .ch button{margin-left:auto;width:28px;height:28px;border-radius:50%;background:var(--card2);color:var(--ink);font-size:16px;line-height:1}#cinfo .cg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}#cinfo .cg div{display:flex;flex-direction:column;min-width:0}#cinfo .cg b{font-size:14px;color:var(--ink);white-space:nowrap}#cinfo .cg b.up{color:var(--in)}#cinfo .cg b.dn{color:var(--ng)}#cinfo i{font-style:normal;font-size:11px}#cinfo .trd{margin-top:6px}#cinfo .trd svg{display:block;width:100%;height:56px}#cinfo .trl{display:flex;justify-content:space-between;font-size:10px;color:var(--sub)}#cinfo .trl i{display:inline-block;width:10px;height:2px;margin:0 3px 3px 6px;vertical-align:middle}#cinfo i.up{color:var(--in)}#cinfo i.dn{color:var(--ng)}#cinfo p{margin:4px 0 0;line-height:1.45}#cinfo p span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.more{display:block;width:100%;margin-top:8px;min-height:40px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--acc);font-size:14px}
+#mbar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;gap:8px;padding:0 6px 4px;pointer-events:none}#gbtn{pointer-events:auto}#legend{text-shadow:0 0 4px #0d131c}#gbtn{display:flex;gap:5px;margin-left:auto}#cinfo{position:relative;margin:6px 10px 0;padding:8px 12px;border-radius:12px;background:rgba(13,19,28,.9);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12px;color:var(--sub)}#cinfo .ch{display:flex;align-items:baseline;gap:8px}#cinfo .ch b{font-size:16px;color:var(--ink)}#cinfo .ch button{margin-left:auto;width:28px;height:28px;border-radius:50%;background:var(--card2);color:var(--ink);font-size:16px;line-height:1}#cinfo .cg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}#cinfo .cg div{display:flex;flex-direction:column;min-width:0}#cinfo .cg b{font-size:14px;color:var(--ink);white-space:nowrap}#cinfo .cg b.up{color:var(--in)}#cinfo .cg b.dn{color:var(--ng)}#cinfo i{font-style:normal;font-size:11px}#cinfo .trd{margin-top:6px}#cinfo .trd svg{display:block;width:100%;height:56px}#cinfo .trl{display:flex;justify-content:space-between;font-size:10px;color:var(--sub)}#cinfo .trl i{display:inline-block;width:10px;height:2px;margin:0 3px 3px 6px;vertical-align:middle}#cinfo i.up{color:var(--in)}#cinfo i.dn{color:var(--ng)}#cinfo p{margin:4px 0 0;line-height:1.45}#cinfo p span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.more{display:block;width:100%;margin-top:8px;min-height:40px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--acc);font-size:14px}
 #gbtn button.z{width:32px;padding:0;font-size:18px;line-height:1;color:var(--ink)}
 #gbtn button{min-height:30px;padding:0 8px;border-radius:8px;background:rgba(21,29,41,.85);border:1px solid var(--line);font-size:13px;color:var(--sub)}
 .gl{transform:translate(-50%,-120%);padding:2px 6px;border-radius:6px;background:rgba(13,19,28,.78);border:1px solid var(--line);font-size:11px;line-height:1.35;white-space:nowrap;color:var(--ink);pointer-events:none}
 .gl b{font-weight:600}.gl s{text-decoration:none;color:var(--sub)}
-#panel{display:block}.tvh{margin:6px 0 5px;font-size:14px!important;line-height:1.3!important;color:var(--in);font:600 16px/1.4 var(--serif)}#tvw{display:grid;grid-template-columns:1fr 1fr;gap:5px}.tvq{position:relative;height:86px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.tvq .tvs{position:absolute;left:0;top:0;transform-origin:0 0}.jrow{display:contents}.jq{display:flex;flex-direction:column;justify-content:flex-start;gap:3px;padding:13px 12px 0 13px;color:var(--ink);text-decoration:none}.jq small{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jq em{font-style:normal;font-size:11px;color:var(--sub);white-space:nowrap}.jq .r{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.jq b{font:400 13px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}.jq span{font-size:13px;font-variant-numeric:tabular-nums}.jq span.up{color:#4fd1a5}.jq span.dn{color:#ff6b6b}
+#panel{display:block}.tvh{margin:2px 0 3px;font-size:14px!important;line-height:1.3!important;color:var(--in);font:600 16px/1.4 var(--serif)}#tvw{display:grid;grid-template-columns:1fr 1fr;gap:5px}.tvq{position:relative;height:86px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.tvq .tvs{position:absolute;left:0;top:0;transform-origin:0 0}.jrow{display:contents}.jq{display:flex;flex-direction:column;justify-content:flex-start;gap:3px;padding:13px 12px 0 13px;color:var(--ink);text-decoration:none}.jq small{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jq em{font-style:normal;font-size:11px;color:var(--sub);white-space:nowrap}.jq .r{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.jq b{font:400 13px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}.jq span{font-size:13px;font-variant-numeric:tabular-nums}.jq span.up{color:#4fd1a5}.jq span.dn{color:#ff6b6b}
 main{max-width:760px;margin:auto;padding:4px 14px calc(env(safe-area-inset-bottom) + 28px)}
 .seg{display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
 .seg button{flex:1;min-height:38px;border-radius:8px;font-size:14px;font-weight:600;color:var(--sub)}
@@ -72,19 +73,51 @@ main{max-width:760px;margin:auto;padding:4px 14px calc(env(safe-area-inset-botto
 .rtv.up{animation:fup 1s}.rtv.dn{animation:fdn 1s}@keyframes fup{0%{color:#4fd1a5;text-shadow:0 0 10px #4fd1a5}}@keyframes fdn{0%{color:#ff7a6b;text-shadow:0 0 10px #ff7a6b}}
 @media(max-width:400px){.kc{padding:8px}.kc b{font-size:15px;letter-spacing:-.01em}}
 @media(min-width:900px){#gwrap{height:62vh;max-height:none}}
+@media(max-width:700px){#globe{aspect-ratio:auto;height:clamp(170px,calc(100svh - var(--fx,578px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),51vw)}}
 #globe svg{display:block;width:100%;height:100%}
 #globe .sea{fill:#173f68}#globe .land{stroke:#9fb6d4;stroke-width:.4;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .12s linear}#globe .land.on{stroke:#fff;stroke-width:1.4}
 #globe .ac{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;pointer-events:stroke;cursor:pointer}#globe .ap{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:6 90;animation:apulse 2.4s linear infinite;pointer-events:none}
 @keyframes apulse{from{stroke-dashoffset:96}to{stroke-dashoffset:0}}
 #globe .pil{fill:rgba(150,220,255,.85)}#globe .lb{fill:#e7ecf3;paint-order:stroke;stroke:rgba(13,19,28,.85);stroke-width:2.5px;font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
 </style>
+<style id="ds-yb-css">
+/* 開発者への要望(5つのアプリで同じ中身。ds-yb と組) */
+.yb-foot{display:flex;justify-content:center;margin:18px 0 0;padding:6px 12px 10px;clear:both}
+.yb-foot .yb-open{all:unset;box-sizing:border-box;cursor:pointer;font:inherit;font-family:var(--font,inherit);font-size:.72rem;line-height:1.4;font-weight:500;color:var(--sub,#6f6e69);padding:5px 10px;border-radius:8px;text-decoration:underline;text-decoration-color:var(--line,#d6d3ca);text-underline-offset:3px;white-space:nowrap;max-width:100%}
+.yb-foot .yb-open:hover{color:var(--acc,#0b7a65)}
+.yb-foot .yb-open:focus-visible{outline:2px solid var(--acc,#0b7a65);outline-offset:2px}
+#ybDlg{box-sizing:border-box;border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;max-height:min(92dvh,92vh);overflow:auto;border-radius:16px 16px 0 0;background:var(--card,#fff);color:var(--ink,#141413);font-family:var(--font,inherit);box-shadow:0 -6px 30px rgba(0,0,0,.25);overscroll-behavior:contain}
+#ybDlg::backdrop{background:rgba(10,18,28,.5)}
+@media (min-width:700px){#ybDlg{margin:auto;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.28)}}
+#ybDlg *{box-sizing:border-box}
+#ybDlg .yb-in{padding:16px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;position:relative}
+#ybDlg h2{outline:0;margin:0;font-size:1.05rem;font-weight:800;line-height:1.3;color:var(--ink,#141413)}
+#ybDlg .yb-lead{margin:0;font-size:.8rem;line-height:1.5;color:var(--sub,#6f6e69)}
+#ybDlg .yb-f{display:flex;flex-direction:column;gap:3px;margin:0}
+#ybDlg .yb-l{display:flex;justify-content:space-between;gap:8px;font-size:.72rem;font-weight:700;color:var(--sub,#6f6e69)}
+#ybDlg .yb-l small{font-weight:500;font-size:.7rem}
+#ybDlg .yb-l label{all:unset;font:inherit;color:inherit;cursor:default}
+#ybDlg textarea,#ybDlg input.yb-name{width:100%;max-width:100%;margin:0;font:inherit;font-size:16px;line-height:1.5;color:var(--ink,#141413);background:var(--in,var(--fill,#f2f1ec));border:1px solid var(--line,#e6e3da);border-radius:10px;padding:9px 11px;box-shadow:none;outline:0;-webkit-appearance:none;appearance:none}
+#ybDlg textarea{min-height:7.5em;height:9em;resize:vertical}
+#ybDlg textarea:focus,#ybDlg input.yb-name:focus{outline:0;background:var(--card,#fff);border-color:var(--acc,#0b7a65);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc,#0b7a65) 18%,transparent)}
+#ybDlg .yb-hp{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important}
+#ybDlg .yb-note{margin:0;font-size:.68rem;line-height:1.45;color:var(--sub,#6f6e69)}
+#ybDlg .yb-msg{margin:0;min-height:0;font-size:.78rem;font-weight:700;line-height:1.45;color:var(--ng,#c0392b)}
+#ybDlg .yb-msg:empty{display:none}
+#ybDlg .yb-bt{display:flex;gap:8px;justify-content:flex-end;margin-top:2px}
+#ybDlg .yb-bt button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;max-width:180px;text-align:center;font:inherit;font-family:var(--font,inherit);font-size:.9rem;font-weight:700;line-height:1.2;padding:11px 12px;border-radius:10px;border:1px solid var(--line,#e6e3da);background:var(--card,#fff);color:var(--ink,#141413)}
+#ybDlg .yb-bt .yb-send{background:var(--acc,#0b7a65);border-color:var(--acc,#0b7a65);color:var(--on-acc,var(--on,#fff))}
+#ybDlg .yb-bt button:focus-visible{outline:2px solid var(--acc,#0b7a65);outline-offset:2px}
+#ybDlg .yb-bt button[disabled]{opacity:.5;cursor:default}
+.yb-toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483000;max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px 14px;border-radius:12px;background:var(--ink,#141413);color:var(--card,#fff);font-family:var(--font,inherit);font-size:.82rem;font-weight:700;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.25);pointer-events:none}
+</style>
 </head>
 <body>
 <header>
 <h1>お金の流れ</h1>
-<span class="hsub">世界の貿易・投資・相場</span>
+<a class="tw" id="twl" href="https://claude.ai/artifact/6WD6VKSCzUuc1QKmURWF8v" target="_blank" rel="noopener">先端技術ウォッチ</a>
 </header>
-<div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"></div><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="home">全体</button></div></div><div id="cinfo" hidden></div></div>
+<div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="home">全体</button></div></div></div><div id="cinfo" hidden></div></div>
 <main><section id="tv" hidden><h2 class="tvh">● リアルタイム相場</h2><div id="tvw"></div></section><div id="panel1"></div><div id="panel"></div></main>
 <script src="vendor/d3.min.js"></script>
 <script src="data.js"></script>
@@ -131,7 +164,7 @@ var big=rings.reduce(function(m,r){return r.length>m.length?r:m},[]),sx=0,sy=0;b
 var lo=big.map(function(p){return p[0]}),la=big.map(function(p){return p[1]});var span=Math.max(Math.max.apply(0,lo)-Math.min.apply(0,lo),Math.max.apply(0,la)-Math.min.apply(0,la));
 return {lat:sy/big.length,lng:sx/big.length,alt:Math.max(.35,Math.min(1.6,span/40))}}
 
-/* ---------- 平面の世界地図(d3。地球儀より軽い。タイチの希望で 2026-12-19 に切り替え) ---------- */
+/* ---------- 平面の世界地図(d3。地球儀より軽い。持ち主の希望で 2026-12-19 に切り替え) ---------- */
 var MAP=null;
 /* 地球儀の頃の呼び出しが残っていても落ちないように、何もしない G */
 var NOOP=new Proxy(function(){},{get:function(t,k){return k==="controls"?function(){return {}}:function(){return NOOP}},apply:function(){return NOOP}});
@@ -154,7 +187,7 @@ fetch("countries.json").then(function(r){return r.json()}).then(function(g){COUN
  labUpd();render()}).catch(function(){});
 }
 /* 国名: 近づいたときだけ、画面の上で十分に大きい国に出す(文字の大きさは画面上で一定) */
-function labUpd(){if(!MAP||!MAP.lab)return;var k=MAP.k,r=($("globe").clientWidth||390)/MAP.W,fs=11/(k*r);
+function labUpd(){if(!MAP||!MAP.lab)return;var k=MAP.k,r=Math.min(($("globe").clientWidth||390)/MAP.W,($("globe").clientHeight||199)/MAP.H),fs=11/(k*r);
 /* r=画面の大きさ÷地図の大きさ。文字は画面の上で11pxに */
 MAP.lab.attr("font-size",fs).attr("display",function(f){return k>=1.8&&Math.sqrt(f.__a)*k*r>(JA[f.properties.n]||"").length*9?null:"none"})}
 function mapFill(){if(MAP&&MAP.land)MAP.land.attr("fill",capCol).classed("on",function(f){return SEL&&JA[f.properties.n]===SEL})}
@@ -476,6 +509,142 @@ try{var ss=JSON.parse(localStorage.getItem("mg-sub")||"null");var OKS={jp:["both
 function hh(){document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px")}hh();window.addEventListener("resize",hh);
 mkGlobe();yrInit();setMode(MODE);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
+})();
+</script>
+<script>window.YB_APP='お金の流れ'</script>
+<script id="ds-yb">
+/* 開発者への要望(5つのアプリで同じ中身。アプリ名は前の行の window.YB_APP)
+   画面の一番下の「開発者への要望」→ 書いて「送信」→ YB_URL(Google Apps Script)へ送る。受け取り側は kigu-hiroi/tools/youbou.gs。
+   送るのは 本文・お名前(任意)・アプリ名・アプリの版・端末の種類 だけ。YB_URL が空のときはボタンを出さない。
+   電波がないとき・送れなかったときは localStorage "yb-q" にためて、電波が戻ったとき・アプリを開いたときに送る。
+   書きかけは localStorage "yb-draft"({アプリ名:{msg,name}}。同じサイトのアプリで共用のため、アプリ名ごと)。 */
+(function(){
+"use strict";
+var YB_URL='https://script.google.com/macros/s/AKfycbyjUUeEqg67-src2SV29OAnBWvYBcniuSfPk22I6tIYyFaJ7CEHr0HonRCyoDRNhVg/exec';
+var APP=String(window.YB_APP||document.title||'').slice(0,40);
+var MAXM=3000,MAXN=60,QMAX=20,QAGE=30*864e5,WAIT=30000,KQ='yb-q',KD='yb-draft',KL='yb-last';
+if(!YB_URL||!window.fetch||!document.body)return;
+var ver='',verP=null,busy=false,flushing=false,dlg=null,toastT=0;
+function ls(k,v){try{if(v===undefined){var s=localStorage.getItem(k);return s?JSON.parse(s):null}if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function getVer(){if(ver)return Promise.resolve(ver);if(verP)return verP;
+ verP=new Promise(function(ok){var done=false,t=setTimeout(function(){done=true;ok('')},3000);
+  fetch('sw.js',{cache:'no-cache'}).then(function(r){return r.ok?r.text():''}).then(function(s){var m=/CACHE\s*=\s*["']([^"']{1,40})["']/.exec(s||'');if(m)ver=m[1]}).catch(function(){}).then(function(){clearTimeout(t);if(!done){done=true;ok(ver)}verP=null})});
+ return verP}
+function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))|0;return (h>>>0).toString(36)+'-'+s.length}
+/* 1件送る。返事: 'ok' | 'limit' | 'bad'(受け取りを断られた) | 'http'(HTTPの失敗) | 'fail'(電波なし) */
+function post(it){
+ var body=JSON.stringify({app:it.app,msg:it.msg,name:it.name,ver:it.ver,ua:it.ua,hp:it.hp});
+ var opt={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,redirect:'follow'};
+ return fetch(YB_URL,opt).then(function(r){
+  if(r.type==='opaque'||r.type==='opaqueredirect')return 'ok';
+  if(!r.ok)return 'http';
+  return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}
+   if(!j||typeof j!=='object')return 'ok';
+   if(j.ok===true)return 'ok';if(j.why==='limit')return 'limit';return 'bad'},function(){return 'ok'});
+ },function(){
+  /* 電波がない、または返事が読めない(CORS)。読めないだけなら no-cors で届く */
+  if(navigator.onLine===false)return 'fail';
+  return fetch(YB_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body}).then(function(){return 'ok'},function(){return 'fail'});
+ })}
+function qGet(){var q=ls(KQ);return Array.isArray(q)?q.filter(function(x){return x&&typeof x.msg==='string'&&x.msg}):[]}
+function qHas(app,msg){var h=hash(app+'\n'+msg);return qGet().some(function(x){return hash(x.app+'\n'+x.msg)===h})}
+function qAdd(it){var q=qGet();
+ if(qHas(it.app,it.msg))return;
+ q.push(it);while(q.length>QMAX)q.shift();ls(KQ,q)}
+function qDel(id){ls(KQ,qGet().filter(function(x){return x.id!==id}))}
+/* たまった分を順に送る(同じサイトのほかのタブ・アプリと重ならないように Web Locks があれば使う) */
+function flush(){
+ if(flushing||navigator.onLine===false||!qGet().length)return Promise.resolve();
+ flushing=true;
+ var run=function(){var q=qGet(),i=0;
+  function next(){if(i>=q.length||navigator.onLine===false)return Promise.resolve();
+   var it=q[i++];if(!qGet().some(function(x){return x.id===it.id}))return next();
+   if(typeof it.t==='number'&&Date.now()-it.t>QAGE){qDel(it.id);return next()}
+   return (it.ver?Promise.resolve(it.ver):getVer()).then(function(v){it.ver=v||'';return post(it)}).then(function(r){
+    if(r==='ok'){qDel(it.id);return next()}
+    if(r==='bad'||r==='http'){it.n=(it.n||0)+1;if(it.n>=5)qDel(it.id);else ls(KQ,qGet().map(function(x){return x.id===it.id?it:x}));
+     return r==='bad'?next():null}
+    /* limit・fail(電波なし)はあとで */})}
+  return next()};
+ var p=(navigator.locks&&navigator.locks.request)?navigator.locks.request('yb-flush',{ifAvailable:true},function(l){return l?run():null}):run();
+ return Promise.resolve(p).catch(function(){}).then(function(){flushing=false})}
+function toast(t){var el=document.querySelector('.yb-toast');if(!el){el=document.createElement('div');el.className='yb-toast';el.setAttribute('role','status');document.body.appendChild(el)}
+ el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true},3600)}
+function $(c){return dlg.querySelector(c)}
+function draftGet(){var d=ls(KD);return d&&typeof d==='object'&&d[APP]&&typeof d[APP]==='object'?d[APP]:{msg:'',name:''}}
+function draftSet(m,n){var d=ls(KD);if(!d||typeof d!=='object'||Array.isArray(d))d={};if(m||n)d[APP]={msg:m,name:n};else delete d[APP];
+ if(Object.keys(d).length)ls(KD,d);else ls(KD,null)}
+function cnt(){var t=$('.yb-t');$('.yb-c').textContent='残り '+(MAXM-t.value.length)+'文字'}
+function build(){
+ dlg=document.createElement('dialog');dlg.id='ybDlg';dlg.setAttribute('aria-labelledby','ybH');
+ dlg.innerHTML='<form class="yb-in" method="dialog" novalidate>'+
+  '<h2 id="ybH" tabindex="-1">開発者への要望</h2>'+
+  '<p class="yb-lead">アプリの不具合やご要望をご記入ください。開発者に届きます。</p>'+
+  '<div class="yb-f"><div class="yb-l"><label for="ybT">要望</label><small class="yb-c" id="ybC" aria-live="off"></small></div><textarea id="ybT" class="yb-t" name="msg" maxlength="'+MAXM+'" required rows="6" aria-describedby="ybC" placeholder="例: ○○の画面で△△ができるとうれしいです"></textarea></div>'+
+  '<div class="yb-f"><div class="yb-l"><label for="ybN">お名前</label><small id="ybNs">任意</small></div><input id="ybN" class="yb-name" name="name" type="text" maxlength="'+MAXN+'" autocomplete="name" enterkeyhint="done" aria-describedby="ybNs"></div>'+
+  '<input class="yb-hp" name="website" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" value="">'+
+  '<p class="yb-note">アプリ名・アプリの版・端末の種類もあわせて送信します</p>'+
+  '<p class="yb-msg" role="alert"></p>'+
+  '<div class="yb-bt"><button type="button" class="yb-cancel">キャンセル</button><button type="submit" class="yb-send">送信</button></div></form>';
+ document.body.appendChild(dlg);
+ var t=$('.yb-t'),n=$('.yb-name');
+ function sv(){draftSet(t.value,n.value)}
+ t.addEventListener('input',function(){cnt();sv();$('.yb-msg').textContent=''});n.addEventListener('input',sv);
+ $('.yb-cancel').addEventListener('click',function(){sv();dlg.close()});
+ dlg.addEventListener('close',sv);
+ dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
+ $('form').addEventListener('submit',function(e){e.preventDefault();send()})}
+function open(){if(!dlg)build();var d=draftGet();$('.yb-t').value=String(d.msg||'').slice(0,MAXM);$('.yb-name').value=String(d.name||'').slice(0,MAXN);
+ $('.yb-msg').textContent='';cnt();getVer();
+ if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+ /* 開いただけでキーボードを出さない(見出しにフォーカス) */
+ try{$('#ybH').focus({preventScroll:true})}catch(e){}}
+function done(text){draftSet('','');$('.yb-t').value='';$('.yb-name').value='';cnt();if(dlg.open)dlg.close();toast(text)}
+function send(){
+ if(busy)return;var t=$('.yb-t'),m=$('.yb-msg'),msg=t.value.trim().slice(0,MAXM);
+ if(!msg){m.textContent='要望を入力してください。';t.focus();return}
+ var last=ls(KL),now=Date.now();
+ if(last&&typeof last.t==='number'&&now-last.t>=0&&now-last.t<WAIT){m.textContent='少し時間をおいてください。';return}
+ var it={id:now.toString(36)+Math.random().toString(36).slice(2,7),t:now,app:APP,msg:msg,name:$('.yb-name').value.trim().slice(0,MAXN),ver:'',
+  ua:String(navigator.userAgent||'').slice(0,200),hp:String($('.yb-hp').value||'').slice(0,200)};
+ var h=hash(it.app+'\n'+msg);
+ if(last&&last.h===h&&now-last.t<600000){done('送信しました。ありがとうございました。');return}
+ if(qHas(it.app,msg)){done('この要望は送信待ちです。通信が回復したら自動で送信します。');flush();return}
+ busy=true;var b=$('.yb-send');b.disabled=true;b.textContent='送信中…';m.textContent='';
+ function fin(){busy=false;b.disabled=false;b.textContent='送信'}
+ getVer().then(function(v){it.ver=v||'';
+  if(navigator.onLine===false)return 'fail';
+  return post(it)}).then(function(r){fin();
+  if(r==='limit'){ls(KL,{t:Date.now(),h:''});m.textContent='ただいま混み合っています。時間をおいて送信してください。';return}
+  ls(KL,{t:Date.now(),h:r==='ok'?h:''});
+  if(r==='ok'){done('送信しました。ありがとうございました。');flush();return}
+  if(r==='bad'){m.textContent='送信できませんでした。内容を確かめて、もう一度送信してください。';ls(KL,null);return}
+  qAdd(it);done(navigator.onLine===false?'通信が回復したら自動で送信します。':'送信できませんでした。あとで自動で送信します。')
+ }).catch(function(){fin();ls(KL,{t:Date.now(),h:''});qAdd(it);done('通信が回復したら自動で送信します。')})}
+/* 下に張り付くバー(position:fixed)があれば、ページの最後でバーに隠れないように下を空ける */
+var foot=null,fitR=0;
+function fit(){fitR=0;if(!foot||!foot.isConnected)return;var ih=window.innerHeight,iw=window.innerWidth,h=0;
+ var els=document.querySelectorAll('body>*,body>*>*');
+ for(var i=0;i<els.length;i++){var el=els[i];if(el===foot||el.contains(foot)||el===dlg)continue;var cs=getComputedStyle(el);
+  if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden')continue;var r=el.getBoundingClientRect();
+  if(r.height>0&&r.width>=iw*0.5&&r.bottom>=ih-2&&r.top>ih*0.5)h=Math.max(h,ih-r.top)}
+ var se=document.scrollingElement||document.documentElement,cur=parseFloat(foot.style.paddingBottom)||10;
+ var below=se.scrollHeight-(foot.getBoundingClientRect().bottom+window.pageYOffset);
+ var pad=h?Math.max(10,Math.ceil(h+6-below)):10;
+ if(Math.abs(pad-cur)>1)foot.style.paddingBottom=pad+'px'}
+function fitSoon(){if(!fitR)fitR=(window.requestAnimationFrame||setTimeout)(fit)}
+function init(){
+ if(document.querySelector('.yb-foot'))return;
+ var f=foot=document.createElement('div');f.className='yb-foot';
+ f.innerHTML='<button type="button" class="yb-open">開発者への要望</button>';
+ f.firstChild.addEventListener('click',open);
+ document.body.appendChild(f);
+ window.addEventListener('online',function(){setTimeout(flush,800)});
+ window.addEventListener('resize',fitSoon);
+ window.addEventListener('scroll',function(){var se=document.scrollingElement||document.documentElement;if(window.pageYOffset+window.innerHeight>se.scrollHeight-400)fitSoon()},{passive:true});
+ setTimeout(fit,300);setTimeout(fit,2000);
+ setTimeout(flush,1500)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 </body>
