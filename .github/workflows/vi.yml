@@ -1,0 +1,35 @@
+name: 日経平均VIの予想
+# 日経平均VI と日経平均から「この先1か月の実際の変動」を予想し(tools/vi_har.py)、vi-data ブランチの vi.json だけを置きかえる。
+# アプリ(先端技術ウォッチの画面の上)は raw.githubusercontent.com から読む。vi-data は毎回1コミットだけの枝。
+on:
+  schedule:
+    # 平日の取引時間中(日本時間 9:05〜15:50)に15分ごと。GitHub の予定実行は遅れたり抜けたりする
+    - cron: "5,20,35,50 0-6 * * 1-5"
+    # 引け後(日本時間 16:10・18:10。ヒストリカルCSVに当日の終値が入ってから)
+    - cron: "10 7,9 * * 1-5"
+  push:
+    branches: [main]
+    paths: ["tools/vi_har.py", ".github/workflows/vi.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: vi
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 予想を計算する
+        run: python3 tools/vi_har.py /tmp/vi.json
+      - name: vi-data に置く
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan vi-data-new
+          git rm -q -rf --cached . && find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp /tmp/vi.json vi.json
+          git add vi.json && git commit -q -m "日経平均VIの予想を更新"
+          git push -f origin HEAD:vi-data
