@@ -1,0 +1,160 @@
+/* 先端技術ウォッチ(アプリの中のニュース画面)。
+   news.json(毎朝の定期チェックが更新)を読み、新聞の一面のように出す。下のバーの #twl で開き、下の「閉じる」で閉じる。
+   まだ見ていない日の記事があれば #twl に点(localStorage mg-nw-seen = 見た最新の日付)。 */
+(() => {
+const FIELDS=[["space","宇宙"],["defense","防衛"],["energy","エネルギー・電力網"],["ai","AI・エージェント"],["robotics","フィジカルAI・ロボット"],["datacenter","データセンター"],["semi","半導体・光電融合"],["quantum","量子"],["network","通信・IOWN・6G"],["xr","AR/AIグラス"],["security","サイバーセキュリティ"],["fintech","金融IT・決済・ID・暗号"],["digital","デジタル基盤・分散処理"],["emerging","新興技術"]];
+const FL=Object.fromEntries(FIELDS), STAGES=["研究","試作・実証","商用化準備","商用化"], WD="日月火水木金土";
+const A='stroke="#ffd84a"',B='stroke="#c9d4de"';
+const ART={
+space:`<circle cx="60" cy="45" r="16" ${A}/><ellipse cx="60" cy="45" rx="46" ry="14" ${B} transform="rotate(-18 60 45)"/><rect x="92" y="20" width="10" height="8" ${A}/><path d="M86 24h6M102 24h6" ${A}/>`,
+defense:`<path d="M60 10l32 12v22c0 18-14 30-32 36-18-6-32-18-32-36V22z" ${B}/><path d="M46 46l10 10 20-22" ${A}/>`,
+energy:`<ellipse cx="60" cy="48" rx="44" ry="18" ${B}/><ellipse cx="60" cy="48" rx="26" ry="8" ${B}/><path d="M64 8L48 46h14l-6 36 20-44H62z" ${A}/>`,
+ai:`<circle cx="20" cy="25" r="5" ${B}/><circle cx="20" cy="65" r="5" ${B}/><circle cx="60" cy="15" r="5" ${B}/><circle cx="60" cy="45" r="5" ${B}/><circle cx="60" cy="75" r="5" ${B}/><circle cx="100" cy="45" r="7" ${A}/><path d="M25 25l30-10M25 25l30 20M25 25l30 50M25 65l30-50M25 65l30-20M25 65l30 10M65 15l28 27M65 45h28M65 75l28-27" ${B} stroke-width="1.6"/>`,
+robotics:`<path d="M20 80h40M40 80V60l22-26 26 10" ${B}/><circle cx="40" cy="60" r="5" ${A}/><circle cx="62" cy="34" r="5" ${A}/><path d="M88 44l12-8M88 44l10 12" ${A}/>`,
+datacenter:`<rect x="18" y="10" width="36" height="70" rx="3" ${B}/><rect x="66" y="10" width="36" height="70" rx="3" ${B}/><path d="M26 24h20M26 38h20M26 52h20M74 24h20M74 38h20M74 52h20" ${B} stroke-width="2"/><path d="M28 68h4M76 68h4" ${A}/>`,
+semi:`<rect x="34" y="19" width="52" height="52" rx="4" ${B}/><rect x="48" y="33" width="24" height="24" ${A}/><path d="M44 19V9M60 19V9M76 19V9M44 71v10M60 71v10M76 71v10M34 29H22M34 45H22M34 61H22M86 29h12M86 45h12M86 61h12" ${B}/>`,
+quantum:`<ellipse cx="60" cy="45" rx="44" ry="14" ${B}/><ellipse cx="60" cy="45" rx="44" ry="14" ${B} transform="rotate(60 60 45)"/><ellipse cx="60" cy="45" rx="44" ry="14" ${B} transform="rotate(-60 60 45)"/><circle cx="60" cy="45" r="6" ${A}/>`,
+network:`<path d="M60 36L44 84M60 36l16 48M50 66h20" ${B}/><circle cx="60" cy="32" r="5" ${A}/><path d="M44 18a22 22 0 0 0 0 28M76 18a22 22 0 0 1 0 28M34 8a36 36 0 0 0 0 48M86 8a36 36 0 0 1 0 48" ${A}/>`,
+xr:`<rect x="14" y="32" width="38" height="26" rx="8" ${B}/><rect x="68" y="32" width="38" height="26" rx="8" ${B}/><path d="M52 42c5-4 11-4 16 0M14 40L6 34M106 40l8-6" ${B}/><path d="M22 46h14M76 46h14" ${A}/>`,
+security:`<rect x="30" y="40" width="60" height="42" rx="5" ${B}/><path d="M42 40V28a18 18 0 0 1 36 0v12" ${B}/><circle cx="60" cy="58" r="5" ${A}/><path d="M60 63v8" ${A}/>`,
+fintech:`<rect x="14" y="22" width="64" height="42" rx="5" ${B}/><path d="M14 34h64M24 52h18" ${B}/><circle cx="90" cy="58" r="16" ${A}/><path d="M85 52l5 7 5-7M84 60h12M90 59v9" ${A} stroke-width="2.2"/>`,
+digital:`<circle cx="60" cy="20" r="6" ${A}/><circle cx="24" cy="66" r="6" ${B}/><circle cx="60" cy="72" r="6" ${B}/><circle cx="96" cy="66" r="6" ${B}/><path d="M57 25L28 61M60 26v40M63 25l29 36M30 66h24M66 70l24-3" ${B} stroke-width="2"/>`,
+emerging:`<path d="M30 8c40 18 20 56 60 74M90 8C50 26 70 64 30 82" ${B}/><path d="M40 22h40M48 36h24M48 54h24M40 68h40" ${A} stroke-width="2.4"/>`};
+const art=f=>`<svg viewBox="0 0 120 90" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ART[f]||ART.emerging}</svg>`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const url=u=>typeof u==="string"&&/^https:\/\//i.test(u)?u:null;
+const arr=v=>Array.isArray(v)?v:[];
+const fdate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");if(!m)return esc(d||"");const t=new Date(+m[1],m[2]-1,+m[3]);return `${+m[2]}月${+m[3]}日(${WD[t.getDay()]})`};
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const N={items:[],updated:"",field:LS.get("mg-nw-f")||"all",q:"",st:"idle",open:false};
+
+document.head.insertAdjacentHTML("beforeend",`<style id="nw-css">
+#nw{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+#nw[hidden]{display:none}
+#nwb{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 10px) 14px 20px}
+#nwb>*{max-width:1040px;margin-left:auto;margin-right:auto}
+#nw h2.t{margin:0;font-size:24px;line-height:1.2;font-weight:900}
+#nw .up{margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px}
+#nw .sec{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 0;padding-bottom:5px;border-bottom:1px solid var(--line);font-size:14px;font-weight:800}
+#nw .sec small{font-weight:500;color:var(--sub)}
+.nwl{display:grid;gap:0;padding:12px 0 14px;border-bottom:1px solid var(--line)}
+.nwa{position:relative;background:#1a2531;display:grid;place-items:center;aspect-ratio:16/9;max-height:34vh;width:100%;overflow:hidden;border-radius:6px}
+.nwa svg{width:min(70%,360px);height:auto}
+.nwa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#1a2531}
+.nwa i{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:11px;padding:1px 6px;border-radius:4px;background:rgba(0,0,0,.6);color:#fff}
+.nwk{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;font-size:12.5px;font-weight:700;margin-top:10px}
+.nwk .f{color:var(--acc)}.nwk .u{background:var(--ink);color:var(--bg);padding:0 6px;border-radius:3px;font-size:11.5px}
+.nwl h3{margin:4px 0 6px;font-size:21px;line-height:1.35;font-weight:900;text-wrap:balance}
+.nwl .s{margin:0 0 10px;font-size:15.5px}
+.nwm{display:inline-block;background:#ffd84a;color:#101418;padding:4px 10px;margin:0 0 10px;font-size:13px;font-weight:700;border-radius:3px}
+.nwm b{display:block;font-size:19px;line-height:1.25}
+.nws{display:flex;gap:3px;margin:2px 0 10px;padding:0;list-style:none;font-size:11.5px;color:var(--sub)}
+.nws li{flex:1;border-top:4px solid var(--line);padding-top:3px}.nws li.on{border-color:var(--ink);color:var(--ink);font-weight:700}
+.nwo{display:flex;flex-wrap:wrap;gap:3px 12px;margin:0 0 6px;padding:0;list-style:none;font-size:13.5px}
+.nwo span{color:var(--sub);margin-left:.3em;font-size:12px}.nwo .d{font-weight:700}
+.nwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 24px}
+.nwc{display:grid;grid-template-columns:54px minmax(0,1fr);gap:0 11px;padding:12px 0;border-bottom:1px solid var(--line);align-content:start}
+.nwc .ic{width:54px;height:54px;border-radius:6px;overflow:hidden;background:#1a2531;display:grid;place-items:center;grid-row:span 3;position:relative}
+.nwc .ic svg{width:42px;height:auto}.nwc .ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nwc .nwk{margin-top:0}
+.nwc h4{margin:2px 0 3px;font-size:16px;line-height:1.45;font-weight:800}
+.nwc p{margin:0;font-size:14px;color:var(--sub)}
+#nw details{grid-column:1/-1}
+#nw summary{cursor:pointer;list-style:none;font-size:13.5px;font-weight:700;color:var(--acc);min-height:36px;display:flex;align-items:center;width:max-content}
+#nw summary::-webkit-details-marker{display:none}
+#nw summary::after{content:"";width:7px;height:7px;margin-left:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+#nw details[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+#nw dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:5px 12px;margin:6px 0 0;font-size:14px}
+#nw dt{color:var(--sub);font-size:12.5px}#nw dd{margin:0;overflow-wrap:anywhere}
+.nwr{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:5px;font-size:13.5px}.nwr li{overflow-wrap:anywhere}
+.nwr em{font-style:normal;font-size:11.5px;color:var(--sub);border:1px solid var(--line);padding:0 5px;margin-right:6px;border-radius:3px}
+.nwp{display:flex;gap:8px;overflow-x:auto;margin:10px 0 0}.nwp a{flex:none;width:150px;font-size:11.5px;color:var(--sub);text-decoration:none}
+.nwp img{display:block;width:150px;height:96px;object-fit:cover;border-radius:5px;background:#1a2531;margin-bottom:3px}
+details.nwx{border-bottom:1px solid var(--line);padding:6px 0}
+#nw details.nwx>summary{display:block;width:auto;color:var(--ink);font-weight:400;min-height:0;padding:4px 0}
+#nw details.nwx>summary::after{display:none}
+details.nwx>summary .k{display:block;font-size:12px;color:var(--acc);font-weight:700}
+details.nwx>summary .h{display:block;font-weight:700;font-size:15px;line-height:1.45}
+details.nwx .s{margin:6px 0 8px;font-size:14.5px}
+.nwf{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:20px}
+.nwch{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.nwch button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;font-weight:700}
+.nwch button span{font-weight:500;color:var(--sub);margin-left:4px;font-size:12px}
+.nwch button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.nwch button[aria-pressed=true] span{color:inherit}
+#nwq{width:100%;min-height:42px;font:inherit;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.nwmsg{padding:30px 0;color:var(--sub)}.nwmsg b{display:block;color:var(--ink)}
+.nwft{margin:22px 0 0;font-size:12px;color:var(--sub)}
+#nwbar{display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)}
+#nwbar button{flex:1;min-height:42px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600}
+#nwbar .pri{flex:1.7;background:var(--acc);border-color:var(--acc);color:#04121f}
+#twl{position:relative}#twl.new::before{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#ffd84a;box-shadow:0 0 0 2px var(--acc)}
+@media(min-width:760px){.nwl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}.nwl .nwa{aspect-ratio:4/3;max-height:none}.nwl .nwk{margin-top:0}#nwbar{justify-content:center}#nwbar button{flex:0 1 240px}}
+@media(max-width:480px){#nw dl{grid-template-columns:minmax(0,1fr);gap:0}#nw dd{margin-bottom:6px}}
+</style>`);
+document.body.insertAdjacentHTML("beforeend",`<div id="nw" role="dialog" aria-modal="true" aria-labelledby="nwt" hidden><div id="nwb"></div><div id="nwbar"><button type="button" id="nwtop">一面</button><button type="button" class="pri" id="nwx">閉じる</button></div></div>`);
+const $=i=>document.getElementById(i), body=$("nwb"), btn=$("twl");
+
+const img=(it,cls)=>{const x=arr(it.images).find(m=>m&&url(m.url));return x?`<img src="${esc(url(x.url))}" alt="${esc(x.caption||"")}" loading="lazy" referrerpolicy="no-referrer" onerror="var n=this.nextElementSibling;if(n&&n.tagName==='I')n.remove();this.remove()">${cls?`<i>${esc(x.kind||"種別不明")}</i>`:""}`:""};
+const kick=it=>`<div class="nwk"><span class="f">${esc(FL[it.field]||it.field||"その他")}</span>${it.followUpOf?'<span class="u">続報</span>':""}</div>`;
+const steps=it=>{const i=STAGES.indexOf(it.stage);return i<0?"":`<ol class="nws" aria-label="段階 ${esc(it.stage)}">${STAGES.map((s,k)=>`<li class="${k<=i?"on":""}">${s}</li>`).join("")}</ol>`};
+const orgs=it=>{const o=arr(it.orgs).filter(x=>x&&x.name);return o.length?`<ul class="nwo">${o.map(x=>`<li class="${x.role==="直接"?"d":""}">${esc(x.name)}${x.ticker?`<span>${esc(x.ticker)}</span>`:""}${x.role?`<span>${esc(x.role)}</span>`:""}</li>`).join("")}</ul>`:""};
+const detail=it=>{
+ const rows=[["新しい点",it.novelty],["従来との違い",it.diff],["実用化時期",it.timeline],["投資・受注",it.money],["競合",it.competitors],["日本への影響",it.japan]].filter(r=>r[1]);
+ const ph=arr(it.images).filter(m=>m&&url(m.url)).map(m=>`<a href="${esc(url(m.source)||url(m.url))}" target="_blank" rel="noopener"><img src="${esc(url(m.url))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${esc(m.kind||"種別不明")} ${esc(m.caption||"")}</a>`).join("");
+ const sr=arr(it.sources).filter(Boolean).map(s=>{const u=url(s.url),t=esc(s.title||s.url||"出典");return `<li>${s.type?`<em>${esc(s.type)}</em>`:""}${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:t}</li>`}).join("");
+ return `${rows.length?`<dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>`:""}${ph?`<div class="nwp">${ph}</div>`:""}${sr?`<ul class="nwr">${sr}</ul>`:""}`;
+};
+const leadH=it=>`<article class="nwl"><div class="nwa">${art(it.field)}${img(it,1)}</div><div>${kick(it)}<h3>${esc(it.title)}</h3>${it.summary?`<p class="s">${esc(it.summary)}</p>`:""}${it.money?`<p class="nwm">投資・受注<b>${esc(it.money)}</b></p>`:""}${steps(it)}${orgs(it)}<details><summary>詳しく読む</summary>${detail(it)}</details></div></article>`;
+const cardH=it=>`<article class="nwc"><div class="ic">${art(it.field)}${img(it)}</div>${kick(it)}<h4>${esc(it.title)}</h4>${it.summary?`<p>${esc(it.summary)}</p>`:""}<details><summary>詳しく読む</summary>${steps(it)}${orgs(it)}${detail(it)}</details></article>`;
+const rowH=it=>`<details class="nwx"><summary><span class="k">${esc(FL[it.field]||it.field||"その他")}${it.followUpOf?"・続報":""}</span><span class="h">${esc(it.title)}</span></summary>${it.summary?`<p class="s">${esc(it.summary)}</p>`:""}${steps(it)}${orgs(it)}${detail(it)}</details>`;
+const byDay=l=>{const g={},o=[];for(const it of l){const d=it.date||"";if(!g[d]){g[d]=[];o.push(d)}g[d].push(it)}o.sort((a,b)=>a<b?1:a>b?-1:0);for(const d of o)g[d].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);return o.map(d=>[d,g[d]])};
+const match=it=>{if(N.field!=="all"&&it.field!==N.field)return false;if(!N.q)return true;const h=[it.title,it.summary,it.novelty,it.competitors,it.japan,...arr(it.orgs).map(o=>(o?.name||"")+" "+(o?.ticker||""))].join(" ").toLowerCase();return N.q.toLowerCase().split(/\s+/).every(w=>!w||h.includes(w))};
+
+function backH(){
+ const fil=N.field!=="all"||N.q, days=byDay(N.items.filter(match)), show=fil?days:days.slice(1);
+ if(!show.length)return fil?'<div class="nwmsg"><b>該当する記事はありません</b>分野か検索語を変えてください。</div>':"";
+ return show.map(([d,l])=>`<h3 class="sec">${fdate(d)}<small>${l.length}件</small></h3>${l.map(rowH).join("")}`).join("");
+}
+function chipsH(){
+ const c={};for(const it of N.items)c[it.field]=(c[it.field]||0)+1;
+ if(N.field!=="all"&&!c[N.field])N.field="all";
+ return [["all","すべて",N.items.length],...FIELDS.filter(x=>c[x[0]]).map(x=>[x[0],x[1],c[x[0]]])].map(([k,l,n])=>`<button type="button" data-f="${k}" aria-pressed="${N.field===k}">${esc(l)}<span>${n}</span></button>`).join("");
+}
+function render(){
+ const up=N.updated?(()=>{const t=new Date(N.updated);return isNaN(t)?"":`更新 ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`})():"";
+ let h=`<h2 class="t" id="nwt" tabindex="-1">先端技術ウォッチ</h2><p class="up">${up||"毎朝の定期チェックが記録した先端技術のニュース"}</p>`;
+ if(!N.items.length){h+=N.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':N.st==="load"?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>まだ記事はありません</b></div>';body.innerHTML=h;return}
+ const [d,l]=byDay(N.items)[0], rest=l.slice(1);
+ h+=`<h3 class="sec">${fdate(d)}の一面<small>${l.length}件</small></h3>${leadH(l[0])}${rest.length?`<div class="nwg">${rest.map(cardH).join("")}</div>`:""}`;
+ h+=`<div class="nwf"><div class="nwch" role="group" aria-label="分野で絞り込む">${chipsH()}</div><input type="search" id="nwq" placeholder="企業名・技術名で検索" aria-label="企業名・技術名で検索" value="${esc(N.q)}"></div><div id="nwback">${backH()}</div><p class="nwft">記事は毎朝の定期チェックが重要な新情報のあった日だけ追加します。写真と出典は掲載元のものです。</p>`;
+ body.innerHTML=h;
+}
+function badge(){const d=N.items[0]?.date||"";btn.classList.toggle("new",!!d&&d>(LS.get("mg-nw-seen")||""));btn.setAttribute("aria-label","先端技術ウォッチ"+(btn.classList.contains("new")?"(新しい記事あり)":""))}
+let loading=null;
+function load(){
+ if(loading)return loading;
+ if(!N.items.length)N.st="load";
+ loading=fetch("news.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{N.items=arr(j.items).filter(x=>x&&x.title&&x.date);N.updated=j.updated||"";N.st="ok"}).catch(()=>{N.st="err"}).finally(()=>{loading=null;badge();if(N.open)render()});
+ return loading;
+}
+let lastY=0;
+function open(){
+ N.open=true;lastY=scrollY;$("nw").hidden=false;document.documentElement.style.overflow="hidden";render();body.scrollTop=0;
+ if(N.items[0])LS.set("mg-nw-seen",N.items[0].date);badge();
+ load().then(()=>{if(N.items[0]){LS.set("mg-nw-seen",N.items[0].date);badge()}});
+ try{history.pushState({nw:1},"")}catch(e){}
+ $("nwt")?.focus?.({preventScroll:true});
+}
+function close(fromPop){if(!N.open)return;N.open=false;$("nw").hidden=true;document.documentElement.style.overflow="";scrollTo(0,lastY);btn.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.nw)try{history.back()}catch(e){}}
+btn.addEventListener("click",e=>{e.preventDefault();open()});
+$("nwx").addEventListener("click",()=>close());
+$("nwtop").addEventListener("click",()=>body.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
+addEventListener("popstate",()=>close(true));
+addEventListener("keydown",e=>{if(e.key==="Escape"&&N.open)close()});
+body.addEventListener("click",e=>{const b=e.target.closest(".nwch button");if(!b)return;N.field=b.dataset.f;LS.set("mg-nw-f",N.field);body.querySelectorAll(".nwch button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("nwback").innerHTML=backH()});
+body.addEventListener("input",e=>{if(e.target.id!=="nwq")return;N.q=e.target.value.trim();$("nwback").innerHTML=backH()});
+// 起動から少しあとに読み込んで「新しい記事」の点を出す。アプリに戻ったときも(1時間以上たっていれば)読み直す。
+let lastLoad=0;const soon=()=>{lastLoad=Date.now();load()};
+setTimeout(soon,2500);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastLoad>3600e3)soon()});
+})();

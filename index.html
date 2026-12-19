@@ -145,7 +145,7 @@ main{max-width:760px;margin:auto;padding:4px 14px 28px}
 </header>
 <div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="home">全体</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
 <main><section id="tv" hidden aria-label="相場"><div id="tvw"></div></section><div id="panel1"></div><div id="panel"></div></main>
-<nav id="dock" aria-label="よく使う操作"><button type="button" id="dTop">地図</button><button type="button" id="dList">国一覧</button><a class="pri" id="twl" href="https://claude.ai/artifact/6WD6VKSCzUuc1QKmURWF8v" target="_blank" rel="noopener">先端技術ウォッチ</a></nav>
+<nav id="dock" aria-label="よく使う操作"><button type="button" id="dTop">地図</button><button type="button" id="dList">国一覧</button><button type="button" class="pri" id="twl">先端技術ウォッチ</button></nav>
 <script src="vendor/d3.min.js"></script>
 <script src="data.js"></script>
 <script>
@@ -533,5 +533,6 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<script src="news.js"></script>
 </body>
 </html>
