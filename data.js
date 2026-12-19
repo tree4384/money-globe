@@ -96,11 +96,8 @@ fx:{src:"Frankfurter(欧州中央銀行の参照レート。平日1日1回更新
       HKD:["香港",22.28,114.16,"香港"],TWD:["台湾",25.03,121.56,"台北"],INR:["インド",19.08,72.88,"ムンバイ"]}},
 /* TradingView の埋め込み(無料のウィジェット)で見る一覧 */
 tv:[
- {name:"株価指数",symbols:[["TVC:NI225","日経平均"],["FOREXCOM:NSXUSD","ナスダック100"],["FOREXCOM:SPXUSD","S&P500"],["TVC:DJI","NYダウ"]]},
- {name:"金利",symbols:[["TVC:JP02Y","日本国債2年"],["TVC:JP10Y","日本国債10年"],["TVC:US10Y","米国債10年"]]},
- {name:"為替",symbols:[["FX:USDJPY","ドル/円"],["FX:EURJPY","ユーロ/円"],["FX:GBPJPY","ポンド/円"],["FX_IDC:CNYJPY","人民元/円"]]},
- {name:"商品",symbols:[["TVC:GOLD","金(ドル/オンス)"],["CAPITALCOM:COPPER","銅"],["TVC:USOIL","原油 WTI"]]},
- {name:"暗号資産",symbols:[["BITFLYER:BTCJPY","ビットコイン/円"],["BITFLYER:ETHJPY","イーサリアム/円"]]}
+ {name:"よく見る",symbols:[["TVC:NI225","日経平均"],["FOREXCOM:NSXUSD","ナスダック100"],["TVC:JP02Y","日本国債2年 利回り"],["TVC:JP10Y","日本国債10年 利回り"],["FX:USDJPY","ドル/円"],["FX:EURJPY","ユーロ/円"],["TVC:GOLD","金(ドル/オンス)"],["CAPITALCOM:COPPER","銅"],["TVC:USOIL","原油 WTI"],["BITFLYER:BTCJPY","ビットコイン/円"]]},
+ {name:"その他",symbols:[["FOREXCOM:SPXUSD","S&P500"],["TVC:DJI","NYダウ"],["TVC:US10Y","米国債10年 利回り"],["FX:GBPJPY","ポンド/円"],["FX_IDC:CNYJPY","人民元/円"],["BITFLYER:ETHJPY","イーサリアム/円"]]}
 ],
 rt:{src:"bitFlyer(ビットコイン・イーサリアムの円建ての取引価格をリアルタイムで受信)",url:"wss://ws.lightstream.bitflyer.com/json-rpc"},
 crypto:{src:"CoinGecko(24時間の値動き。約1分ごとに取り直し)",url:"https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=jpy&include_24hr_change=true"}

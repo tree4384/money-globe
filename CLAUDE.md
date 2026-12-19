@@ -14,7 +14,7 @@
 - 世界の貿易(WORLD_TRADE)は UN Comtrade の公開プレビュー API(キー不要)で、主要16か国の2025年の輸出を主な相手19か国・地域ごとに取ったもの。URLが長いと取れないので partnerCode は19+0(世界)にしぼる。同時にたくさん取ると失敗するので1つずつ。
 - ヒートマップ: お金が集まる国ほど 暗い青→黄→赤 で塗り、少し盛り上げる(setHeat・hcol。金額は平方根でならす)。香港・シンガポールのように地図に形がない所は heatmaps の光で出す。国の形をタップするとその国へズーム(center)。
 - 国境は world-atlas 110m(50m は iPhone で重くなるので使わない)。
-- 相場の一覧は TradingView の無料ウィジェット(market-quotes)。再描画で消えないよう #panel の外の #tv に置き、「今の動き」のときだけ出す。銘柄は data.js の LIVE.tv。
+- 相場の一覧は TradingView の無料ウィジェット(market-overview、showChart:false。スマホで見やすい縦の一覧。market-quotes は横に広い表でスマホだと見にくかった)。タブは「よく見る」(タイチの TradingView のウォッチリストと同じ銘柄)と「その他」。再描画で消えないよう #panel の外の #tv に置き、「今の動き」のときだけ出す。銘柄は data.js の LIVE.tv。
 - 一覧への自動スクロールはしない(地球儀をさわると画面が下にずれるバグの元だった)。#globe は touch-action:none。
 - 地球儀の文字は globe.gl の htmlElements(日本語を出すため)。近すぎるラベルは dedupe で順位の高いほうだけ残す。
 - 「今の動き」はキー不要の API: Frankfurter(欧州中央銀行の参照レート、1日1回)・CoinGecko(約1分ごとに取り直し)。

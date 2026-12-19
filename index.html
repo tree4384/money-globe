@@ -38,7 +38,7 @@ header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-spa
 #gbtn button{min-height:34px;padding:0 11px;border-radius:9px;background:rgba(21,29,41,.85);border:1px solid var(--line);font-size:13px;color:var(--sub)}
 .gl{transform:translate(-50%,-120%);padding:2px 6px;border-radius:6px;background:rgba(13,19,28,.78);border:1px solid var(--line);font-size:11px;line-height:1.35;white-space:nowrap;color:var(--ink);pointer-events:none}
 .gl b{font-weight:600}.gl s{text-decoration:none;color:var(--sub)}
-#panel{display:block}.tvh{margin:18px 0 8px;font:600 16px/1.4 var(--serif)}#tvw{height:620px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+#panel{display:block}.tvh{margin:18px 0 8px;font:600 16px/1.4 var(--serif)}#tvw{height:660px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
 main{max-width:760px;margin:auto;padding:12px 14px calc(env(safe-area-inset-bottom) + 28px)}
 .seg{display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
 .seg button{flex:1;min-height:38px;border-radius:8px;font-size:14px;font-weight:600;color:var(--sub)}
@@ -79,7 +79,7 @@ main{max-width:760px;margin:auto;padding:12px 14px calc(env(safe-area-inset-bott
 </select></div>
 </header>
 <div id="gwrap"><div id="globe"></div><div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="2" step="1" value="2" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="近づく">+</button><button type="button" class="z" id="zout" aria-label="離れる">−</button><button type="button" id="spin" aria-pressed="false">回転</button><button type="button" id="home">戻す</button></div></div>
-<main><div id="panel"></div><section id="tv" hidden><h2 class="tvh">相場の一覧</h2><div id="tvw" class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div><p class="src">相場の一覧は TradingView の埋め込み(ウィジェット)です。行をタップすると TradingView のページが開きます。</p></section></main>
+<main><div id="panel"></div><section id="tv" hidden><h2 class="tvh">相場の一覧</h2><div id="tvw" class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div><p class="src">相場の一覧は TradingView の埋め込みです。上のタブで「よく見る」と「その他」を切りかえ。行をタップすると TradingView のページが開きます。</p></section></main>
 <script src="vendor/globe.gl.min.js"></script>
 <script src="data.js"></script>
 <script>
@@ -291,9 +291,10 @@ return h}
 function man(y){return n0(y/10000)+"万円"}
 var TVOK=false;
 function tvLoad(){if(TVOK)return;TVOK=true;var box=$("tvw"),sc=document.createElement("script");
-sc.src="https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js";sc.async=true;
-sc.textContent=JSON.stringify({width:"100%",height:"100%",colorTheme:"dark",isTransparent:true,locale:"ja",showSymbolLogo:true,backgroundColor:"rgba(0,0,0,0)",
- symbolsGroups:LIVE.tv.map(function(g){return {name:g.name,symbols:g.symbols.map(function(x){return {name:x[0],displayName:x[1]}})}})});
+/* スマホ向けの縦の一覧(1行に 名前・値段・前日比)。タブで「よく見る」「その他」を切りかえ */
+sc.src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js";sc.async=true;
+sc.textContent=JSON.stringify({colorTheme:"dark",dateRange:"1D",showChart:false,locale:"ja",width:"100%",height:"100%",isTransparent:true,showSymbolLogo:true,showFloatingTooltip:false,
+ tabs:LIVE.tv.map(function(g){return {title:g.name,symbols:g.symbols.map(function(x){return {s:x[0],d:x[1]}})}})});
 box.appendChild(sc)}
 function rateTxt(c,r){var y=1/r;return (y>=100?n0(y):y>=10?y.toFixed(1):y.toFixed(2))+"円"}
 function getJSON(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
