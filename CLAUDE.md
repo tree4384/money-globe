@@ -1,6 +1,13 @@
 # このリポジトリで作業するClaudeへ
 
-「お金の流れ」アプリ(地球儀でお金の流れを見る。GitHub Pages で公開)。持ち主はタイチ。
+「お金の流れ」アプリ(世界地図でお金の流れを見る。GitHub Pages で公開)。持ち主はタイチ。
+
+## 2026-12-19 地球儀 → 平面の世界地図に変更
+- タイチの希望で、globe.gl の地球儀をやめて d3(vendor/d3.min.js)の平面の世界地図(Natural Earth 図法、SVG)にした。軽く、全部の国が一度に見える。下の「つくり」の地球儀の話(回転・高さ・柱の高さ・globe.gl の API)は古い。G は何もしない NOOP(古い描画関数が残っていても落ちないように)。
+- 地図の部品: mkGlobe()(名前はそのまま)= MAP{svg,root,proj,path,zoom,land,lab}。国の色 mapFill()(capCol)、線 mapArcs()(上にふくらむ二次曲線、にじみ+芯+走る光(CSS アニメ))、対内直接投資の柱 mapPts()(縦の棒)、国名 labUpd()(拡大したとき、画面の上で国が十分大きいときだけ。文字は画面で11px)。拡大縮小は d3.zoom(ピンチ・ドラッグ、＋−、「全体」)。view(lat,lng,alt) は alt を拡大率に読みかえる。
+- 国境は world-atlas の 50m(細かい。シンガポール・香港なども形がある)を GeoJSON にして小数2けた(countries.json、約1.4MB・gzip 0.4MB)。properties.n=英語名、i=ISO番号。南極はなし。
+- 画面の並び: 年のゲージ(#yrbar、流れの中)→ 地図(#globe、横:縦=2:1.02)→ 凡例とボタン(#mbar)→ 情報カード(#cinfo、選んだときだけ)→ リアルタイム相場。
+- 再生中も線と国の色を毎コマ(約15コマ/秒)なめらかに変える(SVG なので軽い)。
 
 ## つくり
 - index.html(画面と処理)、data.js(数字と出典)、countries.json(国境。world-atlas 110m を GeoJSON にして座標を小数2けたに丸めたもの)、vendor/globe.gl.min.js(地球儀。npm の globe.gl)。
