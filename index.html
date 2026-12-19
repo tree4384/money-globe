@@ -39,7 +39,7 @@ header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-spa
 #gbtn button{min-height:34px;padding:0 11px;border-radius:9px;background:rgba(21,29,41,.85);border:1px solid var(--line);font-size:13px;color:var(--sub)}
 .gl{transform:translate(-50%,-120%);padding:2px 6px;border-radius:6px;background:rgba(13,19,28,.78);border:1px solid var(--line);font-size:11px;line-height:1.35;white-space:nowrap;color:var(--ink);pointer-events:none}
 .gl b{font-weight:600}.gl s{text-decoration:none;color:var(--sub)}
-#panel{display:block}.tvh{margin:4px 0 8px;color:var(--in);font:600 16px/1.4 var(--serif)}#tvw{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tvq{min-height:84px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.jq{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 12px;color:var(--ink,#e8eef7);text-decoration:none}.jq small{font-size:12px;color:var(--sub)}.jq b{font:600 22px/1.2 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}.jq span{font-size:14px;font-variant-numeric:tabular-nums}.jq span.up{color:#4fd1a5}.jq span.dn{color:#ff6b6b}.jq em{font-style:normal;font-size:11px;color:var(--sub)}
+#panel{display:block}.tvh{margin:4px 0 8px;color:var(--in);font:600 16px/1.4 var(--serif)}#tvw{display:flex;flex-direction:column;gap:5px}.tvq{height:66px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.tvq iframe{display:block}.jq{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;color:var(--ink);text-decoration:none}.jq .l{display:flex;flex-direction:column;min-width:0}.jq small{font-size:15px;font-weight:600;white-space:nowrap}.jq em{font-style:normal;font-size:12px;color:var(--sub);white-space:nowrap}.jq .r{display:flex;flex-direction:column;align-items:flex-end}.jq b{font:600 18px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}.jq span{font-size:13px;font-variant-numeric:tabular-nums}.jq span.up{color:#4fd1a5}.jq span.dn{color:#ff6b6b}
 main{max-width:760px;margin:auto;padding:12px 14px calc(env(safe-area-inset-bottom) + 28px)}
 .seg{display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
 .seg button{flex:1;min-height:38px;border-radius:8px;font-size:14px;font-weight:600;color:var(--sub)}
@@ -80,7 +80,7 @@ main{max-width:760px;margin:auto;padding:12px 14px calc(env(safe-area-inset-bott
 <span class="hsub">世界の貿易・投資・相場</span>
 </header>
 <div id="gwrap"><div id="globe"></div><div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="spin" aria-pressed="false">回転</button><button type="button" id="home">初期表示</button></div></div>
-<main><div id="panel1"></div><section id="tv" hidden><h2 class="tvh">● リアルタイム相場</h2><div id="tvw"></div><p class="src">価格は TradingView から取得し、アプリを開いている間は自動で更新されます(ウォッチリストと同じ順番)。日経225は先物に連動するCFD(Capital.com)。日本国債の利回りは TradingView の埋め込みで表示できないため、財務省の公表値(前営業日の値、平日に更新)を表示しています。カードをタップすると TradingView のリアルタイムの画面が開きます。</p></section><div id="panel"></div></main>
+<main><div id="panel1"></div><section id="tv" hidden><h2 class="tvh">● リアルタイム相場</h2><div id="tvw"></div><p class="src">TradingView の価格を自動更新しています(ウォッチリストと同じ順番)。日経225は先物に連動するCFD、国債利回りは財務省の公表値(前営業日)です。</p></section><div id="panel"></div></main>
 <script src="vendor/globe.gl.min.js"></script>
 <script src="data.js"></script>
 <script>
@@ -320,10 +320,10 @@ return h}
 function man(y){return n0(y/10000)+"万円"}
 var TVOK=false;
 function tvLoad(){if(TVOK)return;TVOK=true;var box=$("tvw");
-/* 1銘柄=1枚の小さいカード(TradingView のシングルクォート。価格は自動で更新)。2列×5段で1画面に収める */
+/* 1銘柄=1行のカード(TradingView のシングルクォート。価格は自動で更新)。2列だと狭くて値段がはみ出したので1列。高さをそろえて10行で1画面に収める */
 LIVE.tv[0].symbols.forEach(function(x){
  if(/^JGB:/.test(x[0])){var n=x[0].slice(4),a=document.createElement("a");a.className="tvq jq";a.href="https://jp.tradingview.com/symbols/"+x[2]+"/";a.target="_blank";a.rel="noopener";
-  a.innerHTML='<small>'+esc(x[1])+'</small><b id="jgb'+n+'">—</b><span id="jgb'+n+'c"></span><em id="jgb'+n+'d"></em>';box.appendChild(a);return}
+  a.innerHTML='<div class="l"><small>'+esc(x[1])+'</small><em id="jgb'+n+'d"></em></div><div class="r"><b id="jgb'+n+'">—</b><span id="jgb'+n+'c"></span></div>';box.appendChild(a);return}
  var c=document.createElement("div");c.className="tvq tradingview-widget-container";c.innerHTML='<div class="tradingview-widget-container__widget"></div>';
  var sc=document.createElement("script");sc.src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js";sc.async=true;
  sc.textContent=JSON.stringify({symbol:x[0],width:"100%",isTransparent:true,colorTheme:"dark",locale:"ja"});c.appendChild(sc);box.appendChild(c)});
