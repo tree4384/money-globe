@@ -4,6 +4,7 @@ on:
     inputs:
       y0: {default: "2000"}
       y1: {default: "2026"}
+      py1: {default: "2014"}
 permissions:
   contents: write
 jobs:
@@ -12,8 +13,9 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-      - run: Y0=${{ inputs.y0 }} Y1=${{ inputs.y1 }} python3 tools/comtrade_fetch.py
-      - run: |
+      - run: Y0=${{ inputs.y0 }} Y1=${{ inputs.y1 }} PY1=${{ inputs.py1 }} python3 -u tools/comtrade_fetch.py
+      - if: always()
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898+github-actions[bot]@users.noreply.github.com"
           git checkout -B comtrade-raw
