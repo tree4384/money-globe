@@ -51,7 +51,7 @@ main{max-width:760px;margin:auto;padding:4px 14px calc(env(safe-area-inset-botto
 .kc small{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kc b{display:block;font-size:16px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kc.o b{color:var(--out)}.kc.i b{color:var(--in)}
 .list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.lh{display:flex;justify-content:space-between;padding:9px 12px;font-size:12px;color:var(--sub);border-bottom:1px solid var(--line)}
+.lh{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 12px;font-size:12px;color:var(--sub);border-bottom:1px solid var(--line)}.lhr{display:flex;align-items:center;gap:10px}.lx{min-height:28px;padding:0 10px;border-radius:8px;background:var(--card2);border:1px solid var(--line);color:var(--acc);font-size:12px}
 .row{display:block;width:100%;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}.row.on{background:var(--card2)}
 .rt{display:flex;align-items:baseline;gap:8px}.rt .n{font-weight:600}.rt .rk{width:20px;color:var(--sub);font-size:12px}.rt .dot{width:9px;height:9px;border-radius:50%;flex:none;align-self:center;box-shadow:0 0 6px currentColor}.rt .v{margin-left:auto;font-weight:700;white-space:nowrap}
@@ -413,21 +413,25 @@ h+=cards([["報告国の輸出総額",oku(allx),"o"],["最大貿易額",oku(top.
 h+='<!--SPLIT-->';
 h+='<p class="st'+(LIVEV.err?' err':'')+'">'+(LIVEV.err?esc(LIVEV.err):LIVEV.fx?'為替レート: '+esc(LIVEV.fx.date)+' 欧州中央銀行の参照レート':'')+'</p>';
 h+='<p class="st">国の色は貿易額(輸出入計)の大きさ、線は主要国間の貿易額(双方向の合計)を示します。国を選択すると情報を表示し、その国の輸出(橙)と輸入(緑)の線に切り替わります。年は上部のゲージで切り替えます。</p>';
-if(!SEL){h+='<div class="list" style="margin-bottom:12px"><div class="lh"><span>二国間貿易額 上位('+YR+'年)</span><span>輸出入計</span></div>';PL.slice(0,10).forEach(function(q,i){var hc=hcol(.25+.75*Math.sqrt(q.v/PL[0].v));h+='<button type="button" class="row" data-k="'+esc(q.a)+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="dot" style="background:'+hc+';color:'+hc+'"></span><span class="n">'+esc(sn(q.a))+' ⇄ '+esc(sn(q.b))+'</span><span class="v">'+oku(q.v)+'</span></div></button>'});h+='</div>'}
+if(!SEL){h+='<div class="list" style="margin-bottom:12px">'+lh("pairs",'二国間貿易額 上位('+YR+'年)','輸出入計');if(!COL.pairs)PL.slice(0,10).forEach(function(q,i){var hc=hcol(.25+.75*Math.sqrt(q.v/PL[0].v));h+='<button type="button" class="row" data-k="'+esc(q.a)+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="dot" style="background:'+hc+';color:'+hc+'"></span><span class="n">'+esc(sn(q.a))+' ⇄ '+esc(sn(q.b))+'</span><span class="v">'+oku(q.v)+'</span></div></button>'});h+='</div>'}
 var shown=ALLC?cs:cs.slice(0,20);
-h+='<div class="list"><div class="lh"><span>国・地域別 貿易額('+YR+'年)</span><span>輸出入計</span></div>';
+h+='<div class="list">'+lh("ctry",'国・地域別 貿易額('+YR+'年)','輸出入計');
+if(COL.ctry)shown=[];
 shown.forEach(function(k,i){var on=SEL===k,hc=hcol(Math.sqrt(tot[k]/smax));
 h+='<button type="button" class="row'+(on?' on':'')+'" data-k="'+esc(k)+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="dot" style="background:'+hc+';color:'+hc+'"></span><span class="n">'+esc(k)+'</span><span class="v">'+oku(tot[k])+'</span></div><div class="bars"><div class="bar"><i style="width:'+(100*(xs[k]||0)/smax).toFixed(1)+'%;background:var(--out)"></i></div><div class="bar"><i style="width:'+(100*(ms[k]||0)/smax).toFixed(1)+'%;background:var(--in)"></i></div></div></button>'});
 h+='</div>';
-if(cs.length>20)h+='<button type="button" class="more" id="allc">'+(ALLC?'上位20か国に戻す':'すべての国を表示('+cs.length+'か国)')+'</button>';
-h+='<div class="list" style="margin-top:12px"><div class="lh"><span>対内直接投資(2025年)</span><span>金額</span></div>';
-d2.rows.forEach(function(r,i){h+='<button type="button" class="row" data-k="'+esc(r[0])+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="n">'+esc(r[0])+'</span><span class="v">'+usdM(r[1])+'</span></div><div class="bars"><div class="bar"><i style="width:'+(100*r[1]/mx2).toFixed(1)+'%;background:rgb(150,220,255)"></i></div></div></button>'});
+if(cs.length>20&&!COL.ctry)h+='<button type="button" class="more" id="allc">'+(ALLC?'上位20か国に戻す':'すべての国を表示('+cs.length+'か国)')+'</button>';
+h+='<div class="list" style="margin-top:12px">'+lh("fdi",'対内直接投資(2025年)','金額');
+if(!COL.fdi)d2.rows.forEach(function(r,i){h+='<button type="button" class="row" data-k="'+esc(r[0])+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="n">'+esc(r[0])+'</span><span class="v">'+usdM(r[1])+'</span></div><div class="bars"><div class="bar"><i style="width:'+(100*r[1]/mx2).toFixed(1)+'%;background:rgb(150,220,255)"></i></div></div></button>'});
 h+='</div>';
 h+=srcHTML(T,esc(T.note));
 h+=srcHTML(d,esc(d.note)+'線は二国間貿易額の上位45組を表示(国を選択した場合は、その国の全取引を表示)。');
 h+=srcHTML(d2,'柱は対内直接投資(企業買収・工場新設などによる海外からの資本流入)。投資元の国別内訳は公表されていないため、線ではなく柱で表示。'+esc(d2.note));
 h+='<p class="src">相場の出典: '+esc(LIVE.fx.src)+' / '+esc(LIVE.rt.src)+' / '+esc(LIVE.crypto.src)+'。表示は価格のみで、実際の資金移動量はリアルタイムでは公表されていません。</p>';
 return h}
+/* 一覧の見出し(右に「閉じる/開く」。閉じた状態は端末に覚える) */
+var COL={};try{COL=JSON.parse(localStorage.getItem("mg-col")||"{}")||{}}catch(e){}
+function lh(id,title,unit){var c=COL[id];return '<div class="lh"><span>'+title+'</span><span class="lhr">'+(c?'':unit)+'<button type="button" class="lx" data-col="'+id+'" aria-expanded="'+!c+'">'+(c?'開く':'閉じる')+'</button></span></div>'}
 /* 選んだ国の情報カード(地球儀の上) */
 var ALLC=false;
 function pct(a,b){return (a!=null&&b)?((a/b-1)*100):null}
@@ -457,7 +461,7 @@ var p=P(k)||(LIVE.fx.at[k]||[]).slice(1,3);
 var f=MODE!=="dom"&&MODE!=="live"&&COUNTRIES&&EN[k]?COUNTRIES.filter(function(x){return x.properties.n===EN[k]})[0]:null;
 if(!noView){if(MODE==="all"&&p&&p.length)view(p[0],p[1],2.2);else if(MODE==="world"&&SUB.world==="trade"&&p&&p.length)view(p[0],p[1],2.2);else if(f){var c=center(f);view(c.lat,c.lng,Math.max(c.alt,1.1))}else if(p&&p.length)view(p[0],p[1],MODE==="dom"?.45:.9)}stopSpin();}
 $("panel1").addEventListener("click",function(e){var r=e.target.closest(".row");if(r)pick(r.getAttribute("data-k"))});
-$("panel").addEventListener("click",function(e){if(e.target.closest("#allc")){ALLC=!ALLC;render();return}var b=e.target.closest("[data-sub]");if(b){var p=b.getAttribute("data-sub").split(":");SUB[p[0]]=p[1];SEL=null;try{localStorage.setItem("mg-sub",JSON.stringify(SUB))}catch(x){}render();if(p[0]==="world")home();return}
+$("panel").addEventListener("click",function(e){var cx=e.target.closest("[data-col]");if(cx){var id=cx.getAttribute("data-col");COL[id]=!COL[id];try{localStorage.setItem("mg-col",JSON.stringify(COL))}catch(x){}render();return}if(e.target.closest("#allc")){ALLC=!ALLC;render();return}var b=e.target.closest("[data-sub]");if(b){var p=b.getAttribute("data-sub").split(":");SUB[p[0]]=p[1];SEL=null;try{localStorage.setItem("mg-sub",JSON.stringify(SUB))}catch(x){}render();if(p[0]==="world")home();return}
 var r=e.target.closest(".row");if(r)pick(r.getAttribute("data-k"))});
 $("cinfo").addEventListener("click",function(e){if(e.target.closest("#cix")){SEL=null;render()}});
 $("home").addEventListener("click",function(){SEL=null;render();home()});

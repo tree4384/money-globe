@@ -26,6 +26,10 @@
 - 地球儀に国名・金額の札を常に出すのはやめた(タイチ: 文字が全部出ていて見づらい)。国の形(countries.json の properties.i=ISO番号)や一覧をタップすると、地球儀の下に情報カード(#cinfo・cinfo())が出る: 輸出・輸入(前年比)・貿易収支・主な輸出先/輸入元(主要16か国の分)・対内直接投資・為替。×で閉じる。国の色は全世界の貿易額(輸出入計)。国の一覧は上位20か国+「すべての国を表示」。
 - 「今の動き」はキー不要の API: Frankfurter(欧州中央銀行の参照レート、1日1回)・CoinGecko(約1分ごとに取り直し)。
 
+## 一覧の「閉じる/開く」(2026-12-19)
+- 一覧の見出しの右に「閉じる/開く」(lh(id,題,単位)。id: pairs・ctry・fdi)。閉じた状態は localStorage の mg-col。
+- 対内直接投資を年ごとにする予定(世界銀行 API BX.KLT.DINV.CD.WD、tools/wb_fetch.py・.github/workflows/worldbank.yml、生データは wb-raw ブランチ)。2026-12-19 は世界銀行の API が 502 で取れず保留。
+
 ## 毎月の自動更新(2026-12-19〜)
 - タイチの希望で月1回。GitHub Actions「貿易データの毎月の更新」(.github/workflows/trade-monthly.yml、毎月3日 日本時間4:23)が、国連 UN Comtrade から直近3年分を取り直し(tools/comtrade_fetch.py)、tools/build_data.py で data.js の WORLD_TOT・WORLD_TRADE.years に足す。
 - チェック: 0以下の数字・前の値と2倍以上ちがう数字は取り込まない(前の値のまま)。年の輸出合計が1割以上減ったら止める。おかしい数字が20を超えたら data.js を書きかえない。報告のない国は前の値のまま(取りそこねで消さない)。今年(年の途中)は入れない。新しい年は報告国100か国以上・主要16か国のうち14か国以上で足す。
