@@ -1,0 +1,28 @@
+name: 渡航の危険レベル(外務省)の更新
+# 外務省 海外安全情報オープンデータから国ごとの危険レベル・感染症危険レベルを取り、risk.json が変わったときだけ main に入れる。
+# 1日1回(日本時間 7:41)。手動でも動かせる。
+on:
+  schedule:
+    - cron: "41 22 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: risk
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 危険レベルを取る
+        run: python3 -u tools/risk.py risk.json
+      - name: 変わったときだけ main に入れる
+        run: |
+          git add -N risk.json
+          if git diff --quiet -- risk.json; then echo "変化なし"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add risk.json && git commit -q -m "渡航の危険レベル(外務省)を更新"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 10; done

@@ -33,9 +33,11 @@ const VI={data:null,st:"idle",at:0};
 try{const c=JSON.parse(LS.get("mg-vi")||"null");if(c&&c.now)VI.data=c}catch(e){}
 
 document.head.insertAdjacentHTML("beforeend",`<style id="nw-css">
-#nw{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+/* iPhone のホーム画面アプリは画面の上(時計の所とその少し下)がぼける。そこに文字が入らないよう、ぼける分(安全領域の約1.8倍)を何も置かない余白にする */
+:root{--st:calc(env(safe-area-inset-top,0px)*1.8)}
+#nw{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding-top:var(--st)}
 #nw[hidden]{display:none}
-#nwb{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 10px) 14px 20px}
+#nwb{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 14px 20px}
 #nwb>*{max-width:1040px;margin-left:auto;margin-right:auto}
 #nw h2.t{margin:0;font-size:24px;line-height:1.2;font-weight:900}
 #nw .up{margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px}
@@ -323,7 +325,7 @@ const HCATS=[["top-picks","主要"],["domestic","国内"],["world","国際"],["b
 const H={data:null,cat:HKEYS.includes(LS.get("mg-hl-c"))?LS.get("mg-hl-c"):"top-picks",open:false,st:"idle",at:0};
 try{const c=JSON.parse(LS.get("mg-hl")||"null");if(c&&c.cats)H.data=c}catch(e){}
 document.head.insertAdjacentHTML("beforeend",`<style id="hl-css">
-.hlt{position:sticky;top:env(safe-area-inset-top);z-index:2;background:var(--bg);display:flex;gap:6px;margin:12px -14px 0;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.hlt::-webkit-scrollbar{display:none}
+.hlt{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:6px;margin:12px -14px 0;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.hlt::-webkit-scrollbar{display:none}
 /* 分類の列が上に止まっているときだけ、その上(時計の所)を背景でかくす(.stk) */
 #hlbd>.hlt.stk{box-shadow:0 -24px 0 0 var(--bg),0 -48px 0 0 var(--bg),0 1px 0 var(--line)}
 .hlt button{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700}
@@ -339,7 +341,7 @@ a.hlr .ph img{width:100%;height:100%;object-fit:cover;display:block}
 a.hll:active,a.hlr:active{background:var(--card)}
 @media(min-width:760px){.hlg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}}
 </style>`);
-document.body.insertAdjacentHTML("beforeend",`<div id="hl" role="dialog" aria-modal="true" aria-labelledby="hlt" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);flex-direction:column"><div id="hlbd" style="flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 10px) 14px 20px"></div><div id="hlbar" class="nwbar2"><button type="button" class="hubn" data-v="wk">AI・ガジェット</button><button type="button" class="pri" id="hlx">閉じる</button></div></div>`);
+document.body.insertAdjacentHTML("beforeend",`<div id="hl" role="dialog" aria-modal="true" aria-labelledby="hlt" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);flex-direction:column;padding-top:var(--st)"><div id="hlbd" style="flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:10px 14px 20px"></div><div id="hlbar" class="nwbar2"><button type="button" class="hubn" data-v="wk">AI・ガジェット</button><button type="button" class="pri" id="hlx">閉じる</button></div></div>`);
 $("hlbar").style.cssText="display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)";
 for(const b of $("hlbar").querySelectorAll(":scope>button"))b.style.cssText="position:relative;flex:1;max-width:520px;margin:0 auto;min-height:42px;border-radius:11px;border:1px solid "+(b.classList.contains("pri")?"var(--acc)":"var(--line)")+";background:"+(b.classList.contains("pri")?"var(--acc)":"var(--card)")+";color:"+(b.classList.contains("pri")?"#04121f":"var(--ink)")+";font-size:14px;font-weight:600";
 const hb=$("hlbd"), hbtn=$("twl");

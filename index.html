@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0d131c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="一は全なり">
+<meta name="apple-mobile-web-app-title" content="一は全、全は一">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -98,7 +98,7 @@ main{max-width:760px;margin:auto;padding:4px 14px 28px}
 /* 下のバー(よく使う操作を親指の届くところに。不透明: すりガラスは iPhone で文字がぼやけた) */
 #dock{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)}
 #dock>*{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 8px;border-radius:11px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-#dock>*:active{background:var(--card2)}
+#dock>*:active{background:var(--card2)}#dock>#ybq{flex:0 0 auto;padding:0 14px;font-size:13px;font-weight:500;color:var(--sub)}
 #dock .pri{flex:1.6 1 0;background:var(--acc);border-color:var(--acc);color:#04121f}
 #dock .pri:active{filter:brightness(.9);background:var(--acc)}
 #dock .pri::after{content:"";width:7px;height:7px;border-top:1.8px solid currentColor;border-right:1.8px solid currentColor;transform:rotate(45deg);margin-left:1px}
@@ -127,7 +127,7 @@ body:not(.mfull) #yrbar{display:none!important}body:not(.mfull) #gbtn .z{display
 #cisw>.cipg{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
 #cidots{display:flex;justify-content:flex-end;gap:6px;padding:4px 2px 0}#cidots i{width:7px;height:7px;border-radius:50%;background:var(--line)}#cidots i.on{background:var(--acc)}
 .cwp{padding:6px 2px 0 8px;font-size:13px;line-height:1.55;color:var(--ink)}.cwp p{margin:0}
-.cwp .cwt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:11;overflow:hidden}
+.rk{margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid var(--line)}.rk .rkt{font-size:11px;color:var(--sub);margin-bottom:4px}.rk .rkt small{margin-left:6px}.rk .rkn{font-size:12px;color:var(--sub)}.rk .rkl{display:flex;gap:8px;align-items:flex-start;margin:3px 0;font-size:13px;line-height:1.4}.rk .rkl small{display:block;font-size:11px;color:var(--sub)}.rkb{flex:none;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;color:#1a1300;white-space:nowrap}.rkb.l0{background:var(--card2);color:var(--ink)}.rkb.l1{background:#ffe45c}.rkb.l2{background:#ffc04d}.rkb.l3{background:#ff8a3c}.rkb.l4{background:#ff5a52;color:#fff}#citb .cwt{-webkit-line-clamp:5}.cwp .cwt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:11;overflow:hidden}
 .cwp .cws{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;margin-top:5px;font-size:11px;color:var(--sub)}.cwp .cws a{color:var(--acc);font-size:12px;font-weight:600;padding:4px 0}
 body.mfull #mfo{display:none}
 body.mfull #home{display:block}
@@ -183,11 +183,11 @@ body.mfull #mbar{padding-bottom:8px}
 </head>
 <body>
 <header>
-<h1>一は全なり</h1>
+<h1>一は全、全は一</h1>
 </header>
 <div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="mfo" aria-label="地図を全画面で見る">全画面</button><button type="button" id="home">全体</button><button type="button" id="mfx">閉じる</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
 <main><section id="tv" hidden aria-label="相場"><div id="tvw"></div></section><div id="panel1"></div><div id="panel"></div></main>
-<nav id="dock" aria-label="よく使う操作"><button type="button" class="pri" id="twl">ニュース</button></nav>
+<nav id="dock" aria-label="よく使う操作"><button type="button" class="pri" id="twl">ニュース</button><button type="button" id="ybq">要望</button></nav>
 <script src="vendor/d3.min.js"></script>
 <script src="data.js"></script>
 <script src="stats.js"></script>
@@ -554,12 +554,24 @@ function sumLoad(st,k,host,c,show){var w=st[k];if(w&&w.st!==3)return;st[k]={st:0
  .catch(function(){clearTimeout(tm);st[k]={st:3};show(k)})})(0)}
 function wkLoad(k){var s=k.replace(/[（(].*?[）)]/g,""),c=[WKT[k]||k];if(c.indexOf(k)<0)c.push(k);if(c.indexOf(s)<0)c.push(s);c.push(s+" (国)");sumLoad(WK,k,"ja.wikipedia.org",c,wkShow)}
 /* 旅行(2026-12-20 持ち主の希望): 3ページ目。旅行ガイド Wikivoyage 日本語版のその国の記事の冒頭と、外務省 海外安全ホームページへのリンク。開いたときだけ読む(国名だけを送る) */
-function gdLoad(k){var s=k.replace(/[（(].*?[）)]/g,""),c=[k];if(c.indexOf(s)<0)c.push(s);sumLoad(GD,k,"ja.wikivoyage.org",c,gdShow)}
+function gdLoad(k){rkLoad();var s=k.replace(/[（(].*?[）)]/g,""),c=[k];if(c.indexOf(s)<0)c.push(s);sumLoad(GD,k,"ja.wikivoyage.org",c,gdShow)}
 function gdShow(k){if(SEL!==k)return;var b=$("citb");if(b)b.innerHTML=gdHTML(k)}
-function gdHTML(k){var w=GD[k],lk=function(u,t){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+t+' ›</a>'},mo=k==="日本"?"":lk("https://www.anzen.mofa.go.jp/","外務省 海外安全情報");
-if(!w)return '';if(w.st===0)return '<p class="cwt">読み込み中…</p>';
-if(w.st===1)return '<p class="cwt">'+esc(w.x)+'</p><p class="cws">'+lk("https://ja.wikivoyage.org/wiki/"+encodeURIComponent(w.t.replace(/ /g,"_")),"旅行ガイドの続きを読む")+mo+'<span>出典: Wikivoyage「'+esc(w.t)+'」(CC BY-SA 4.0)</span></p>';
-return '<p class="cwt">'+(w.st===3?"読み込めませんでした。通信の状態を確かめてください。":"この国・地域の旅行ガイドはまだありません。")+'</p><p class="cws">'+lk("https://ja.wikivoyage.org/w/index.php?search="+encodeURIComponent(k),"Wikivoyage で探す")+mo+'</p>'}
+/* 渡航の危険レベル(2026-12-20 持ち主の希望): risk.json(外務省 海外安全情報オープンデータを GitHub Actions が1日1回取る。tools/risk.py)。旅行のページを開いたときに読む */
+var RK={st:-1,c:null,got:""},RKN=["","十分注意してください","不要不急の渡航は止めてください","渡航は止めてください(渡航中止勧告)","退避してください(退避勧告)"];
+function rkLoad(){if(RK.st===0||RK.st===1)return;RK.st=0;fetch("risk.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j||!j.c)throw 0;RK={st:1,c:j.c,got:String(j.got||"")};if(SEL)gdShow(SEL)}).catch(function(){RK.st=3;if(SEL)gdShow(SEL)})}
+function rkHTML(k,lk){if(k==="日本")return '';var top=lk("https://www.anzen.mofa.go.jp/","外務省 海外安全情報");
+if(RK.st===0||RK.st===-1)return '<div class="rk"><p class="rkt">渡航の危険レベル</p><p class="rkn">読み込み中…</p></div>';
+if(RK.st!==1)return '<div class="rk"><p class="rkt">渡航の危険レベル</p><p class="rkn">読み込めませんでした。</p><p class="cws">'+top+'</p></div>';
+var v=RK.c[k];if(!v)return '<div class="rk"><p class="rkt">渡航の危険レベル</p><p class="rkn">この国・地域のデータはありません。</p><p class="cws">'+top+'</p></div>';
+var ok=function(a){return Array.isArray(a)?a.filter(function(n){return n>=1&&n<=4}).sort():[]},lv=ok(v.lv),inf=ok(v.inf),
+row=function(nm,a,tx){if(!a.length)return '';var mx=a[a.length-1];return '<p class="rkl"><span class="rkb l'+mx+'">'+nm+' レベル'+mx+'</span><span>'+tx[mx]+(a.length>1?'<small>(地域によりレベル'+a[0]+'〜'+mx+')</small>':'')+'</span></p>'},
+h='<div class="rk"><p class="rkt">渡航の危険レベル<small>外務省</small></p>'+(lv.length||inf.length?row("危険",lv,RKN)+row("感染症",inf,RKN):'<p class="rkl"><span class="rkb l0">危険情報なし</span><span>危険情報は出ていません。</span></p>'),
+d=/^\d{4}-\d\d-\d\d$/.test(v.d||"")?v.d.split("-"):null,u=typeof v.u==="string"&&v.u.indexOf("https://www.anzen.mofa.go.jp/")===0?v.u:"";
+return h+'<p class="cws">'+(u?lk(u,"外務省の危険情報を読む"):top)+'<span>'+(d&&lv.length?+d[0]+'年'+(+d[1])+'月'+(+d[2])+'日 発出。':'')+'出典: 外務省 海外安全情報オープンデータを加工して作成'+(RK.got?'('+esc(RK.got.replace(/^(\d{4})-0?(\d+)-0?(\d+)$/,"$2/$3"))+' 確認)':'')+'</span></p></div>'}
+function gdHTML(k){var w=GD[k],lk=function(u,t){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+t+' ›</a>'},rk=rkHTML(k,lk);
+if(!w)return '';if(w.st===0)return rk+'<p class="cwt">読み込み中…</p>';
+if(w.st===1)return rk+'<p class="cwt">'+esc(w.x)+'</p><p class="cws">'+lk("https://ja.wikivoyage.org/wiki/"+encodeURIComponent(w.t.replace(/ /g,"_")),"旅行ガイドの続きを読む")+'<span>出典: Wikivoyage「'+esc(w.t)+'」(CC BY-SA 4.0)</span></p>';
+return rk+'<p class="cwt">'+(w.st===3?"旅行ガイドを読み込めませんでした。":"この国・地域の旅行ガイドはまだありません。")+'</p><p class="cws">'+lk("https://ja.wikivoyage.org/w/index.php?search="+encodeURIComponent(k),"Wikivoyage で探す")+'</p>'}
 /* 地図の下の情報カードが出たり消えたりしても、下の一覧を見ているときは見ている所がずれないようにする */
 function render(){$("yrbar").hidden=false;var y=window.scrollY,off=$("gwrap").getBoundingClientRect().bottom<($("yrbar").getBoundingClientRect().bottom||0),a=$("panel").getBoundingClientRect().top,hh=rAll().split("<!--SPLIT-->");$("panel1").innerHTML=hh[0];$("panel").innerHTML=hh[1]||"";if(window.scrollY!==y)window.scrollTo(0,y);
 if(off){var d=$("panel").getBoundingClientRect().top-a;if(d)window.scrollBy(0,d)}}
@@ -601,6 +613,7 @@ mkGlobe();yrInit();fxLoad();$("tv").hidden=false;requestAnimationFrame(function(
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
 </script>
+<script>document.getElementById("ybq").addEventListener("click",function(){var b=document.querySelector(".yb-open");if(b)b.click()});</script>
 <script>window.YB_APP='お金の流れ'</script>
 <script id="ds-yb">
 /* 開発者への要望(5つのアプリで同じ中身。アプリ名は前の行の window.YB_APP)
