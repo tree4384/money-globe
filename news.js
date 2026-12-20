@@ -1,7 +1,6 @@
 /* 先端技術ウォッチ(アプリの中のニュース画面)。
-   news.json(毎朝の定期チェックが更新)を読み、新聞の一面のように出す。下のバーの「ニュース」(#hlo)で開くニュースの画面と、画面の下のボタン(#hltw / #nwsw)で切り替える。下の「閉じる」で閉じる。
-   下のバーの「今週のAI・ガジェット」(#twl)は同じ画面を週のまとめで開く。
-   まだ見ていない日の記事があれば #hlo と #hltw に点(localStorage mg-nw-seen = 見た最新の日付)。 */
+   news.json(毎朝の定期チェックが更新)を読み、新聞の一面のように出す。最初の画面の下のボタン(#twl)で、最後に見た画面(ニュース・先端技術・週のまとめ。localStorage mg-hub)を開き、画面の下の3つの切り替え(.hub)で切り替える。下の「閉じる」で閉じる。
+   まだ見ていない日の記事があれば #twl と切り替えの「先端技術」に点(localStorage mg-nw-seen = 見た最新の日付)。 */
 (() => {
 const FIELDS=[["space","宇宙"],["defense","防衛"],["energy","エネルギー・電力網"],["ai","AI・エージェント"],["robotics","フィジカルAI・ロボット"],["datacenter","データセンター"],["semi","半導体・光電融合"],["quantum","量子"],["network","通信・IOWN・6G"],["xr","AR/AIグラス"],["security","サイバーセキュリティ"],["fintech","金融IT・決済・ID・暗号"],["digital","デジタル基盤・分散処理"],["emerging","新興技術"]];
 const FL=Object.fromEntries(FIELDS), STAGES=["研究","試作・実証","商用化準備","商用化"], WD="日月火水木金土";
@@ -109,14 +108,21 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 .nwmsg{padding:30px 0;color:var(--sub)}.nwmsg b{display:block;color:var(--ink)}
 .nwft{margin:22px 0 0;font-size:12px;color:var(--sub)}
 #nwbar{display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)}
-#nwbar button{flex:1;min-height:42px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600}
-#nwbar .pri{flex:1;max-width:520px;margin:0 auto;background:var(--acc);border-color:var(--acc);color:#04121f}
+#nwbar>button{flex:1;min-height:42px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600}
+#nwbar .pri{background:var(--acc);border-color:var(--acc);color:#04121f}
 .ptr{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub);gap:8px;opacity:0;pointer-events:none;z-index:1}
 .ptr i{width:16px;height:16px;border:2px solid var(--sub);border-top-color:transparent;border-radius:50%}
 .ptr.go i{border-color:var(--acc);border-top-color:transparent}.ptr.run i{animation:ptrs .8s linear infinite}
 @keyframes ptrs{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.ptr.run i{animation:none}}
-#hlo{position:relative}#hlo.new::before,#hltw.new::before{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#ffd84a}
+/* 下のバーの3つの切り替え(2026-12-20 持ち主の希望: ニュース・先端技術・AI・ガジェット)。右は「閉じる」 */
+#nwbar>.pri,#hlbar>.pri{flex:0 0 74px!important;max-width:none!important;margin:0!important}
+.hub{flex:1;min-width:0;display:flex;gap:2px;padding:3px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.hub button{position:relative;flex:1 1 auto;min-width:0;min-height:36px;padding:0 4px;border:0;border-radius:9px;background:none;color:var(--sub);font-size:13.5px;font-weight:700;white-space:nowrap}
+.hub button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hub button.new::before{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#ffd84a}
+@media(max-width:359px){.hub button{font-size:12px;padding:0 2px}#nwbar>.pri,#hlbar>.pri{flex-basis:60px!important}}
+@media(min-width:760px){#nwbar,#hlbar{justify-content:center}.hub{flex:0 1 420px}}
 .wkw{display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;padding-bottom:2px}.wkw button{flex:none;min-height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:12px}.wkw button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
 .wki{margin:10px 0 0;font-size:14px;color:var(--ink)}.wkn{margin:8px 0 0;font-size:13px;color:var(--sub)}
 .wkb{margin-top:10px}.wkb h4{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:0;font-size:13px}.wkb h4 small{font-weight:400;color:var(--sub);font-size:11px;white-space:nowrap}
@@ -128,11 +134,14 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 .wkgi{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:start}.wkgi>div>b,.wkgi>div>small{display:block}.wkp{width:96px;height:72px;margin-top:4px;border-radius:8px;overflow:hidden;position:relative;background:#1a2531 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 72'%3E%3Crect x='30' y='14' width='22' height='40' rx='4' fill='none' stroke='%235aa2ff' stroke-width='2.4'/%3E%3Ccircle cx='41' cy='48' r='2' fill='%235aa2ff'/%3E%3Crect x='56' y='30' width='14' height='20' rx='3' fill='none' stroke='%238fa6c4' stroke-width='2'/%3E%3C/svg%3E") center/100% no-repeat}.wkp img{width:100%;height:100%;object-fit:cover;display:block;position:relative;background:#fff}
 .wkeg{display:flex;align-items:center;gap:6px}.wkeg:empty{display:none}.wke small.wkgn{font-size:11.5px;font-weight:700;color:var(--sub)}
 #twl{position:relative}#twl.new::before{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#ffd84a;box-shadow:0 0 0 2px var(--acc)}
-@media(min-width:760px){#nwbar button{flex:0 1 520px}.nwl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}.nwl .nwa{aspect-ratio:4/3;max-height:none}.nwl .nwk{margin-top:0}#nwbar{justify-content:center}#nwbar button{flex:0 1 240px}}
+@media(min-width:760px){.nwl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}.nwl .nwa{aspect-ratio:4/3;max-height:none}.nwl .nwk{margin-top:0}#nwbar{justify-content:center}}
 @media(max-width:480px){#nw dl{grid-template-columns:minmax(0,1fr);gap:0}#nw dd{margin-bottom:6px}}
 </style>`);
-document.body.insertAdjacentHTML("beforeend",`<div id="nw" role="dialog" aria-modal="true" aria-labelledby="nwt" hidden><div id="nwb"></div><div id="nwbar"><button type="button" id="nwsw">ニュース</button><button type="button" class="pri" id="nwx">閉じる</button></div></div>`);
-const $=i=>document.getElementById(i), body=$("nwb"), btn=$("hlo"), wdock=$("twl");
+document.body.insertAdjacentHTML("beforeend",`<div id="nw" role="dialog" aria-modal="true" aria-labelledby="nwt" hidden><div id="nwb"></div><div id="nwbar"><div class="hub" role="group" aria-label="画面の切り替え"><button type="button" data-v="hl">ニュース</button><button type="button" data-v="tw">先端技術</button><button type="button" data-v="wk">AI・ガジェット</button></div><button type="button" class="pri" id="nwx">閉じる</button></div></div>`);
+const $=i=>document.getElementById(i), body=$("nwb"), btn=$("twl"), wdock=$("twl");
+let TWN=false,WKN=false;
+// 下のボタン(#twl)の点: 先端技術か週のまとめに、まだ見ていないものがあれば
+function dockDot(){wdock.classList.toggle("new",TWN||WKN);wdock.setAttribute("aria-label","ニュース・AI・技術"+(TWN||WKN?"(新しいものあり)":""))}
 /* 引っ張って更新: いちばん上で下に引っ張り、離すと fn()(Promise)を呼ぶ。72px 以上で「離して更新」 */
 function ptr(sc,fn){
  const el=document.createElement("div");el.className="ptr";el.setAttribute("aria-live","polite");el.innerHTML="<i></i><span></span>";sc.before(el);
@@ -215,7 +224,7 @@ function render(){
  h+=`<div class="nwf"><div class="nwch" role="group" aria-label="分野で絞り込む">${chipsH()}</div><input type="search" id="nwq" placeholder="企業名・技術名で検索" aria-label="企業名・技術名で検索" value="${esc(N.q)}"></div><div id="nwback">${backH()}</div><p class="nwft">記事は毎朝の定期チェックが重要な新情報のあった日だけ追加します。写真と出典は掲載元のものです。</p>`;
  body.innerHTML=h;
 }
-function badge(){const d=N.items[0]?.date||"",nw=!!d&&d>(LS.get("mg-nw-seen")||"");btn.classList.toggle("new",nw);btn.setAttribute("aria-label","ニュース"+(nw?"(先端技術ウォッチに新しい記事あり)":""));const t=$("hltw");if(t){t.classList.toggle("new",nw);t.setAttribute("aria-label","先端技術ウォッチ"+(nw?"(新しい記事あり)":""))}}
+function badge(){const d=N.items[0]?.date||"",nw=!!d&&d>(LS.get("mg-nw-seen")||"");TWN=nw;for(const t of document.querySelectorAll('.hub [data-v="tw"]')){t.classList.toggle("new",nw);t.setAttribute("aria-label","先端技術ウォッチ"+(nw?"(新しい記事あり)":""))}dockDot()}
 let loading=null;
 function load(){
  if(loading)return loading;
@@ -227,7 +236,7 @@ let lastY=0,from=btn;
 // wk=true: 週のまとめで開く。sw: ニュースの画面から切り替えたとき {y}(履歴は増やさず、閉じたら最初の画面の元の位置へ)
 function open(wk,sw){
  wkMode(!!wk);wkLoad();
- N.open=true;if(sw){lastY=sw.y;from=btn}else{lastY=scrollY;from=wk?wdock:btn}
+ N.open=true;if(sw){lastY=sw.y}else{lastY=scrollY}from=wdock;hubSet(wk?"wk":"tw");
  $("nw").hidden=false;document.documentElement.style.overflow="hidden";render();body.scrollTop=0;
  const seen=()=>{if(!W.on&&N.items[0]){LS.set("mg-nw-seen",N.items[0].date);badge()}};seen();
  load().then(seen);
@@ -236,14 +245,22 @@ function open(wk,sw){
  $("nwt")?.focus?.({preventScroll:true});
 }
 function close(fromPop){if(!N.open)return;N.open=false;$("nw").hidden=true;document.documentElement.style.overflow="";scrollTo(0,lastY);from.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.nw)try{history.back()}catch(e){}}
-wdock.addEventListener("click",e=>{e.preventDefault();open(true)});
+wdock.addEventListener("click",e=>{e.preventDefault();const v=LS.get("mg-hub");v==="tw"||v==="wk"?open(v==="wk"):hlOpen()});
+// 3つの切り替え: 押した画面へ(履歴は増やさない。閉じたら最初の画面の元の位置へ)。最後に見た画面を覚え、下のボタンで次もそこから開く
+function hubSet(v){LS.set("mg-hub",v);for(const b of document.querySelectorAll(".hub button"))b.setAttribute("aria-pressed",String(b.dataset.v===v))}
+function hubGo(v){
+ if(v==="hl"){if(H.open)return;if(N.open){N.open=false;$("nw").hidden=true;hlOpen({y:lastY})}return}
+ if(H.open){H.open=false;$("hl").hidden=true;$("hl").style.display="none";open(v==="wk",{y:hlY});return}
+ if(N.open&&W.on!==(v==="wk")){hubSet(v);wkMode(v==="wk")}
+}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".hub button");if(b)hubGo(b.dataset.v)});
 /* 週1回(月曜の朝)の「AI性能ランキング・最新ガジェット・展示会」。weekly.json(月曜の定期チェックが更新)を読み、
    最初の画面の下のバーの #twl で開く。まだ見ていない週があれば #twl に点(localStorage mg-wk-seen)。 */
 const W={on:false,st:"",weeks:[],i:0,loading:null};
-const wbtn=wdock, sbtn=$("nwsw");
+const wbtn=wdock;
 function wkDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");if(!m)return esc(d);const t=new Date(+m[1],m[2]-1,+m[3]);return `${+m[2]}/${+m[3]}(${WD[t.getDay()]})`}
 function wkA(t,u){const h=url(u);return h?`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}
-function wkBadge(){const d=W.weeks[0]?.date||"";wbtn.classList.toggle("new",!!d&&d>(LS.get("mg-wk-seen")||""))}
+function wkBadge(){const d=W.weeks[0]?.date||"";WKN=!!d&&d>(LS.get("mg-wk-seen")||"");for(const t of document.querySelectorAll('.hub [data-v="wk"]'))t.classList.toggle("new",WKN);dockDot()}
 function wkSeen(){if(W.on&&W.weeks[0]){LS.set("mg-wk-seen",W.weeks[0].date);wkBadge()}}
 function wkLoad(){
  if(W.loading)return W.loading;
@@ -251,7 +268,7 @@ function wkLoad(){
  W.loading=fetch("weekly.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{W.weeks=arr(j.weeks).filter(x=>x&&x.date).sort((a,b)=>a.date<b.date?1:-1);if(W.i>=W.weeks.length)W.i=0;W.st="ok"}).catch(()=>{W.st=W.weeks.length?"ok":"err"}).finally(()=>{W.loading=null;wkBadge();wkSeen();if(N.open&&W.on)render()});
  return W.loading;
 }
-function wkMode(on){W.on=on;sbtn.hidden=on;if(N.open){render();body.scrollTop=0;$("nwt")?.focus?.({preventScroll:true})}wkSeen()}
+function wkMode(on){W.on=on;if(N.open){render();body.scrollTop=0;$("nwt")?.focus?.({preventScroll:true})}wkSeen()}
 function wkH(){
  let h=`<h2 class="t" id="nwt" tabindex="-1">今週のAI・ガジェット・展示会</h2>`;
  const w=W.weeks[W.i];
@@ -276,7 +293,6 @@ function wkH(){
  h+=`<p class="nwft">毎週月曜の朝に、主要なランキングサイト・ニュース・展示会の公式サイトを調べて更新しています。</p>`;
  return h;
 }
-sbtn.addEventListener("click",()=>{N.open=false;$("nw").hidden=true;hlOpen({y:lastY})});
 body.addEventListener("click",e=>{const b=e.target.closest(".wkw button");if(!b)return;W.i=+b.dataset.wk||0;render();body.scrollTop=0});
 ptr(body,()=>W.on?wkLoad():Promise.all([load(),viLoad()]));
 $("nwx").addEventListener("click",()=>close());
@@ -315,10 +331,10 @@ a.hlr .ph img{width:100%;height:100%;object-fit:cover;display:block}
 a.hll:active,a.hlr:active{background:var(--card)}
 @media(min-width:760px){.hlg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}}
 </style>`);
-document.body.insertAdjacentHTML("beforeend",`<div id="hl" role="dialog" aria-modal="true" aria-labelledby="hlt" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);flex-direction:column"><div id="hlbd" style="flex:1;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 10px) 14px 20px"></div><div id="hlbar" class="nwbar2"><button type="button" id="hltw">先端技術ウォッチ</button><button type="button" class="pri" id="hlx">閉じる</button></div></div>`);
+document.body.insertAdjacentHTML("beforeend",`<div id="hl" role="dialog" aria-modal="true" aria-labelledby="hlt" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);flex-direction:column"><div id="hlbd" style="flex:1;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 10px) 14px 20px"></div><div id="hlbar" class="nwbar2"><div class="hub" role="group" aria-label="画面の切り替え"><button type="button" data-v="hl">ニュース</button><button type="button" data-v="tw">先端技術</button><button type="button" data-v="wk">AI・ガジェット</button></div><button type="button" class="pri" id="hlx">閉じる</button></div></div>`);
 $("hlbar").style.cssText="display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)";
-for(const b of $("hlbar").children)b.style.cssText="position:relative;flex:1;max-width:520px;margin:0 auto;min-height:42px;border-radius:11px;border:1px solid "+(b.classList.contains("pri")?"var(--acc)":"var(--line)")+";background:"+(b.classList.contains("pri")?"var(--acc)":"var(--card)")+";color:"+(b.classList.contains("pri")?"#04121f":"var(--ink)")+";font-size:14px;font-weight:600";
-const hb=$("hlbd"), hbtn=$("hlo");
+for(const b of $("hlbar").querySelectorAll(":scope>button"))b.style.cssText="position:relative;flex:1;max-width:520px;margin:0 auto;min-height:42px;border-radius:11px;border:1px solid "+(b.classList.contains("pri")?"var(--acc)":"var(--line)")+";background:"+(b.classList.contains("pri")?"var(--acc)":"var(--card)")+";color:"+(b.classList.contains("pri")?"#04121f":"var(--ink)")+";font-size:14px;font-weight:600";
+const hb=$("hlbd"), hbtn=$("twl");
 const ago=d=>{const t=new Date(d);if(isNaN(t))return"";const m=Math.round((Date.now()-t)/60000);return m<1?"たった今":m<60?m+"分前":m<1440?Math.floor(m/60)+"時間前":`${t.getMonth()+1}/${t.getDate()}`};
 const hm2=d=>{const t=new Date(d);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
 function hlList(){
@@ -379,14 +395,13 @@ let hlY=0;
 // sw: 先端技術ウォッチの画面から切り替えたとき {y}(履歴は増やさない)
 function hlOpen(sw){
  sw=sw&&typeof sw.y==="number"?sw:null;
- H.open=true;hlY=sw?sw.y:scrollY;$("hl").hidden=false;$("hl").style.display="flex";document.documentElement.style.overflow="hidden";hlRender();hb.scrollTop=0;
+ H.open=true;hubSet("hl");hlY=sw?sw.y:scrollY;$("hl").hidden=false;$("hl").style.display="flex";document.documentElement.style.overflow="hidden";hlRender();hb.scrollTop=0;
  if(Date.now()-H.at>300000)hlLoad();
  try{sw?history.replaceState({hl:1},""):history.pushState({hl:1},"")}catch(e){}
  $("hlt")?.focus?.({preventScroll:true});
 }
 function hlClose(fromPop){if(!H.open)return;H.open=false;$("hl").hidden=true;$("hl").style.display="none";document.documentElement.style.overflow="";scrollTo(0,hlY);hbtn.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.hl)try{history.back()}catch(e){}}
-hbtn.addEventListener("click",()=>hlOpen());
-$("hltw").addEventListener("click",()=>{H.open=false;$("hl").hidden=true;$("hl").style.display="none";open(false,{y:hlY})});badge();
+badge();
 ptr(hb,()=>{H.at=0;return hlLoad()});
 $("hlx").addEventListener("click",()=>hlClose());
 addEventListener("popstate",()=>hlClose(true));
