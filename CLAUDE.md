@@ -424,3 +424,4 @@
 - 世界: Dani・Code Bullet・Blackthornprod・Pezzza's Work・carykh・Sebastian Lague(作る人)/Let's Game It Out・Call Me Kevin・SmallAnt・WirtualTV・Summoning Salt・Alan Becker(実況・ゲーム)/Stuff Made Here・Basically Homeless・Mark Rober・Mrwhosetheboss(発明・ガジェット)。
 - 外したもの: 口の悪さが強い(Michael Reeves・videogamedunkey)、あおり・もめごとの話が多い、ショート動画ばかり、更新が止まっている、ホラーばかりのチャンネル。
 - 入れかえは Claude に任されている: 動画を出さなくなった・内容が合わなくなったチャンネルは外して別のを足し、入れかえたら持ち主に知らせる。src を直して `python3 -I tools/jikkyo.py jikkyo.json`。
+- (同じ日の追記)持ち主「X の行をタップすると X アプリに行くのが嫌。消す」: 主要・先端技術の「X で今話題のこと」の行と、その下の Yahoo!リアルタイム検索のリンクをなくした(news.js の XROW は空)。毎朝の「けさ X で話題」(xtopics.json)の欄は残している。

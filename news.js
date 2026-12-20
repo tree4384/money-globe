@@ -240,7 +240,7 @@ function xtH(){const t=Date.parse(XT.at);if(!XT.items.length||!(t>0)||Date.now()
 /* X の行は X そのものを開く(持ち主「話題を開くと Yahoo に行くんかい」2026-12-20)。
    持ち主「アプリを変えないで行ける? ウェブ版とか」→ data-app を付けず、ほかの外のリンクと同じく、ホーム画面のアプリでは上に重なる画面でウェブ版の X を開く(X のアプリへは移らない。初めの1回はその画面で X にログイン)。
    ログインなしで見たい人のために、下に小さく Yahoo!リアルタイム検索も残す */
-const XROW=`<a class="hlx" href="https://x.com/explore/tabs/trending" target="_blank" rel="noopener"><b>X</b><span><span class="h">X(旧Twitter)で今話題のこと</span><br><span class="hlm" style="color:var(--sub);font-size:12px">X のトレンドを開く(ウェブ版・アプリの上に重ねて)</span></span><i>›</i></a><p class="hlx2"><a href="https://search.yahoo.co.jp/realtime" target="_blank" rel="noopener">X にログインしないで見る(Yahoo!リアルタイム検索) ›</a></p>`;
+const XROW="";
 function badge(){const d=N.items[0]?.date||"",nw=!!d&&d>(LS.get("mg-nw-seen")||"");TWN=nw;hubDot()}
 let loading=null;
 function load(){
