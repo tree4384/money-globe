@@ -396,6 +396,18 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&H.open)hlClose()});
 setInterval(()=>{if(H.open&&!document.hidden&&Date.now()-H.at>=300000)hlLoad()},30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&H.open&&Date.now()-H.at>=300000)hlLoad()});
 hb.addEventListener("click",e=>{const b=e.target.closest(".hlt button");if(!b)return;H.cat=b.dataset.c;LS.set("mg-hl-c",H.cat);hlRender()});
+// 記事の一覧を左右にスワイプして、となりの分類へ(2026-12-20 持ち主の希望。ヤフーニュースのアプリと同じ)。分類ボタンの列の上では動かさない(列を横に流すため)
+{let sx=null,sy=0,lock=0;const rm=matchMedia("(prefers-reduced-motion: reduce)");
+ const L=()=>hb.querySelector(".hlt")?[...hb.children].filter(el=>el.classList&&!el.classList.contains("hlt")&&el.tagName!=="H2"&&!el.classList.contains("up")&&el.compareDocumentPosition(hb.querySelector(".hlt"))&Node.DOCUMENT_POSITION_PRECEDING):[];
+ hb.addEventListener("touchstart",e=>{if(e.touches.length!==1||e.target.closest(".hlt")){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;lock=0},{passive:true});
+ hb.addEventListener("touchmove",e=>{if(sx==null)return;const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;if(!lock&&(Math.abs(dx)>10||Math.abs(dy)>10))lock=Math.abs(dx)>Math.abs(dy)*1.3?1:2;if(lock===1&&!rm.matches)for(const el of L()){el.style.transition="none";el.style.transform=`translateX(${dx*.5}px)`;el.style.opacity=String(1-Math.min(.5,Math.abs(dx)/600))}},{passive:true});
+ const end=e=>{if(sx==null)return;const t=e.changedTouches&&e.changedTouches[0],dx=t?t.clientX-sx:0;sx=null;const els=L();
+  const back=()=>{for(const el of els){el.style.transition="transform .18s,opacity .18s";el.style.transform="";el.style.opacity=""}};
+  if(lock!==1||Math.abs(dx)<60){back();return}
+  const i=HKEYS.indexOf(H.cat),j=i+(dx<0?1:-1);if(j<0||j>=HKEYS.length){back();return}
+  H.cat=HKEYS[j];LS.set("mg-hl-c",H.cat);hlRender();hb.scrollTop=0;
+  if(!rm.matches)for(const el of L()){el.style.transition="none";el.style.transform=`translateX(${dx<0?40:-40}px)`;el.style.opacity=".4";requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition="transform .2s,opacity .2s";el.style.transform="";el.style.opacity=""}))}};
+ hb.addEventListener("touchend",end);hb.addEventListener("touchcancel",()=>{sx=null;for(const el of L()){el.style.transform="";el.style.opacity=""}});}
 /* ホーム画面のアプリ(standalone)では、外のリンクを「新しい窓」でなく同じ窓で開く(持ち主の希望 2026-12-20)。
    iPhone はアプリの上に重なる画面(左上の「完了」で戻る)で開くので、Safari やヤフーのアプリへ移らない。
    戻ったときにアプリが最初から読み直されても、開いていた画面(ニュース・先端技術ウォッチ・週のまとめ)と位置に戻す(sessionStorage mg-ret、30分まで)。 */
