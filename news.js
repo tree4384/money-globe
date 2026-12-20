@@ -126,6 +126,7 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 .wkb a,.wkg a,.wke a,.wks a{color:var(--acc);text-decoration:none}.wkb a:active,.wkg a:active,.wke a:active{opacity:.6}
 .wks{margin-top:14px;font-size:12px;color:var(--sub)}.wks ul{margin:6px 0 0;padding-left:18px}.wks li{margin:3px 0;overflow-wrap:anywhere}
 .wkgi{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:start}.wkgi>div>b,.wkgi>div>small{display:block}.wkp{width:96px;height:72px;margin-top:4px;border-radius:8px;overflow:hidden;position:relative;background:#1a2531 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 72'%3E%3Crect x='30' y='14' width='22' height='40' rx='4' fill='none' stroke='%235aa2ff' stroke-width='2.4'/%3E%3Ccircle cx='41' cy='48' r='2' fill='%235aa2ff'/%3E%3Crect x='56' y='30' width='14' height='20' rx='3' fill='none' stroke='%238fa6c4' stroke-width='2'/%3E%3C/svg%3E") center/100% no-repeat}.wkp img{width:100%;height:100%;object-fit:cover;display:block;position:relative;background:#fff}
+.wkeg{display:flex;align-items:center;gap:6px}.wkeg:empty{display:none}.wke small.wkgn{font-size:11.5px;font-weight:700;color:var(--sub)}
 #twl{position:relative}#twl.new::before{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#ffd84a;box-shadow:0 0 0 2px var(--acc)}
 @media(min-width:760px){#nwbar button{flex:0 1 520px}.nwl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}.nwl .nwa{aspect-ratio:4/3;max-height:none}.nwl .nwk{margin-top:0}#nwbar{justify-content:center}#nwbar button{flex:0 1 240px}}
 @media(max-width:480px){#nw dl{grid-template-columns:minmax(0,1fr);gap:0}#nw dd{margin-bottom:6px}}
@@ -267,10 +268,12 @@ function wkH(){
  h+=arr(w.gadgets).map(g=>`<div class="wkg wkgi"><div><b>${wkA(g.name,g.url)}</b><small>${[g.maker,g.price,g.jp].filter(Boolean).map(esc).join(" ・ ")}</small>${g.point?`<p>${esc(g.point)}</p>`:""}</div><span class="wkp">${url(g.img)?`<img src="${esc(url(g.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></div>`).join("")||`<p class="wkn">今週はありません。</p>`;
  if(w.trend)h+=`<p class="wkn">傾向: ${esc(w.trend)}</p>`;
  h+=`<h3 class="sec">展示会<small>約2か月以内</small></h3>`;
- const G=["電気・建設","AI・IT","最新技術"],ex=arr(w.expos);
- G.concat([...new Set(ex.map(e=>e.genre).filter(g=>!G.includes(g)))]).forEach(g=>{const l=ex.filter(e=>(e.genre||"")===g);if(!l.length&&!G.includes(g))return;h+=`<h4 class="wkh">${esc(g||"その他")}</h4>`+(l.length?l.map(e=>`<div class="wke">${e.tag?`<span class="tg">${esc(e.tag)}</span>`:""}<b>${wkA(e.name,e.url)}</b><small>${[e.dates,e.venue].filter(Boolean).map(esc).join(" ・ ")}</small>${e.entry?`<small>${esc(e.entry)}</small>`:""}</div>`).join(""):`<p class="wkn">なし</p>`)});
+ // 展示会は開催の早い順に1列で(2026-12-20 持ち主の希望)。ジャンルは各行の小さい札。会期の先頭の「月/日」を週の日付から見た年に読みかえて並べる
+ const w0=new Date((w.date||"")+"T00:00:00"),exT=e=>{const m=/(\d{1,2})\/(\d{1,2})/.exec(e.dates||"");if(!m||isNaN(w0))return 9e15;let d=new Date(w0.getFullYear(),m[1]-1,+m[2]);if(d<w0-60*864e5)d=new Date(w0.getFullYear()+1,m[1]-1,+m[2]);return +d};
+ const ex=arr(w.expos).map((e,k)=>({e,k,t:exT(e)})).sort((a,b)=>a.t-b.t||a.k-b.k).map(x=>x.e);
+ h+=ex.length?ex.map(e=>`<div class="wke"><span class="wkeg">${e.tag?`<span class="tg">${esc(e.tag)}</span>`:""}${e.genre?`<small class="wkgn">${esc(e.genre)}</small>`:""}</span><b>${wkA(e.name,e.url)}</b><small>${[e.dates,e.venue].filter(Boolean).map(esc).join(" ・ ")}</small>${e.entry?`<small>${esc(e.entry)}</small>`:""}</div>`).join(""):`<p class="wkn">なし</p>`;
  if(arr(w.sources).length)h+=`<details class="wks"><summary>出典</summary><ul>${arr(w.sources).map(x=>`<li>${wkA(x.title||x.url,x.url)}</li>`).join("")}</ul></details>`;
- h+=`<p class="nwft">毎週月曜の朝の定期チェックが、主要なランキングサイト・ニュース・展示会の公式サイトを調べて入れています。</p>`;
+ h+=`<p class="nwft">毎週月曜の朝に、主要なランキングサイト・ニュース・展示会の公式サイトを調べて更新しています。</p>`;
  return h;
 }
 sbtn.addEventListener("click",()=>{N.open=false;$("nw").hidden=true;hlOpen({y:lastY})});
