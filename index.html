@@ -132,9 +132,9 @@ main{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:4px 0
 #mfx,#home{display:none}
 /* 2026-12-20 持ち主の希望: 最初の画面の地図は動かさない(＋ − なし・年のゲージなし。さわると全画面)。操作は全画面で */
 body:not(.mfull) #yrbar{display:none!important}body:not(.mfull) #gbtn .z{display:none}body:not(.mfull) #globe{touch-action:manipulation;cursor:pointer}
-/* 動かしている間(.mv)は軽くする: 国は間引いた形(.lo)、走る光とにじみは止める */
+/* 動かしている間(.mv)は軽くする: 国は間引いた形(.lo)、にじみは隠す。走る光・箱・札束は止めない(持ち主の希望) */
 #globe .lo{cursor:pointer;stroke:#9fb6d4;stroke-width:.4;vector-effect:non-scaling-stroke}#globe .lo.on{stroke:#fff;stroke-width:1.4}
-#globe g.glo{display:none}#globe .mv g.glo{display:inline}#globe .mv g.ghi{display:none}#globe .mv .ap,#globe .mv .glow{display:none}
+#globe g.glo{display:none}#globe .mv g.glo{display:inline}#globe .mv g.ghi{display:none}#globe .mv .glow{display:none}
 /* ウィキペディア(国のカード) */
 #ciw,#cit{flex:none;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--ink);font-size:12px;line-height:1.2;white-space:nowrap}#ciw{margin-left:auto}#ciw[aria-expanded="true"],#cit[aria-expanded="true"]{color:var(--acc)}#cit+#cix{margin-left:0;flex:none}#cinfo .ch b{min-width:0}
 /* カードの中身は横に2ページ(指標 ⇄ Wikipedia)。指で横にすべらせるか「Wikipedia」で切り替え、右下の点が今のページ */
@@ -160,7 +160,7 @@ body.mfull #mbar{padding-bottom:8px}
 #globe .ac{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;pointer-events:none}#globe .ap{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:6 90;animation:apulse 2.4s linear infinite;pointer-events:none}
 /* 線のタップは国のタップを横取りするので受けない。マウスのパソコンだけ、細い芯に重ねると金額が出る */
 @media(hover:hover) and (pointer:fine){#globe .ac.core{pointer-events:stroke}}
-body:not(.mfull) #globe .mk,#globe .mv .mk{display:none}#globe .mk use{pointer-events:none}
+body:not(.mfull) #globe .mk{display:none}#globe .mk use{pointer-events:none}
 #legend .mki{display:none;gap:3px}body.mfull #legend .mki{display:inline-flex}#legend .mki svg{width:14px;height:11px;flex:none}
 @media(prefers-reduced-motion:reduce){body.mfull #legend .mki{display:none}}
 @keyframes apulse{from{stroke-dashoffset:96}to{stroke-dashoffset:0}}
@@ -296,7 +296,7 @@ return LOD.d[b]=LOD.pts.map(function(rs){var o="";rs.forEach(function(a){var n=a
  o+="M"+k.map(function(p){return p[0].toFixed(nd)+","+p[1].toFixed(nd)}).join("L")+"Z"});return o})}
 function lodFit(){var b=lodBand(MAP.k);if(b!==LOD.band){var D=lodD(b);MAP.lo.attr("d",function(f,i){return D[i]||null});LOD.band=b}}
 function lodShow(){lodFit();
-MAP.lo.attr("fill",capCol).classed("on",function(f){return SEL&&JA[f.properties.n]===SEL});MAP.root.classed("mv",true);LOD.on=true}
+MAP.lo.attr("fill",capCol).classed("on",function(f){return SEL&&JA[f.properties.n]===SEL});MAP.root.classed("mv",true);LOD.on=true;mkKick()}
 function lod(why,on){if(!MAP||!MAP.lo)return;clearTimeout(LOD.t);if(on){LOD.why[why]=1;if(!LOD.on)lodShow();return}
 delete LOD.why[why];if(Object.keys(LOD.why).length)return;LOD.t=setTimeout(function(){if(Object.keys(LOD.why).length)return;LOD.on=false;MAP.root.classed("mv",false);mkKick()},160)}
 /* 線: 2つの点を上にふくらんだ曲線で結ぶ。にじみ+芯+走る光の3本 */
@@ -318,7 +318,7 @@ var MK=[],MKR=0,MKT=0;
 function mkSet(list){if(!MAP||!MAP.gM)return;var L=SEL?list:list.slice(0,25),D=[];
 L.forEach(function(o){if(!o.cp)return;D.push({k:o.key+"#b",o:o,bill:false},{k:o.key+"#m",o:o,bill:true})});
 MK=MAP.gM.selectAll("use").data(D,function(d){return d.k}).join(function(en){return en.append("use").attr("href",function(d){return d.bill?"#mkBill":"#mkBox"})}).nodes().map(function(n){return n.__data__.el=n,n.__data__});mkKick()}
-function mkOn(){return FULL&&MAP&&!LOD.on&&!document.hidden&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
+function mkOn(){return FULL&&MAP&&!document.hidden&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
 function mkKick(){if(!MKR&&mkOn()&&MK.length)MKR=requestAnimationFrame(mkTick)}
 function mkTick(ts){MKR=0;if(!mkOn())return;MKR=requestAnimationFrame(mkTick);if(ts-MKT<33)return;MKT=ts;
 var el=$("globe"),r=Math.max((el.clientWidth||390)/MAP.W,(el.clientHeight||390)/MAP.H),s=(1/(MAP.k*r)).toFixed(4);
