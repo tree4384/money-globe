@@ -401,14 +401,21 @@ var EUROA={"ドイツ":1999,"フランス":1999,"イタリア":1999,"スペイ�
 /* 見ている年の値(無ければそれより前の最新の値)と年 */
 function cat(a){var yi=+YR-CSTAT.y0;if(!a||yi<0)return null;for(var i=Math.min(yi,a.length-1);i>=0;i--)if(a[i]!=null)return[a[i],CSTAT.y0+i];return null}
 /* 政策金利: 最新の年を見ていて BIS の最新値(rl)があればその値と日付、無ければ年ごとの値。{v:[値,年],d:日付 or null} */
-function rval(s){if(YR===YEARS[YEARS.length-1]&&s.rl){var d=s.rl.d.split("-");return{v:[s.rl.v,+d[0]],d:d}}return{v:cat(s.r),d:null}}
+/* 中央銀行の発表から入れた最新の政策金利(policy.json。毎朝の予定タスクが更新。持ち主の希望 2026-12-20: BIS は数日〜1週間おくれるので最新を出したい)。
+   {rates:{国名 または "ユーロ圏":{v:値,dec:決定日,eff:実施日,bank,src,range}}}。最新の年を見ていて、実施日が BIS の日付以降ならこちらを出す */
+var PLCY=null,TODAY=new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Tokyo"});
+function pol(k){if(!PLCY)return null;var e=EUROA[k],p=PLCY[k]||(e&&+YR>=e?PLCY["ユーロ圏"]:null),re=/^\d{4}-\d\d-\d\d$/;return p&&typeof p.v==="number"&&isFinite(p.v)&&re.test(p.eff||"")&&re.test(p.dec||"")?p:null}
+function rval(s,k){if(YR===YEARS[YEARS.length-1]){var p=pol(k);if(p&&(!s.rl||p.eff>=s.rl.d)){var e=p.eff.split("-");return{v:[p.v,+e[0]],d:e,p:p}}if(s.rl){var d=s.rl.d.split("-");return{v:[s.rl.v,+d[0]],d:d}}}return{v:cat(s.r),d:null}}
+fetch("policy.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(j&&j.rates&&typeof j.rates==="object"){PLCY=j.rates;if(SEL)render()}}).catch(function(){});
 /* マスの説明。政策金利は、その値の中身(BIS の COMPILATION 欄)と時点を足す。ユーロ圏は 2024年9月から中銀預金金利、それより前は主要リファイナンス金利。
    米国は 2008年12月から誘導目標の範囲の中央値。中国は 2019年8月から1年物LPR(それより前は1年物の貸出基準金利)。320px でも3行に収まる長さにする */
-function chint(k,h){var t=CHINT[h]||"";if(h!=="r")return t;var s=window.CSTAT&&CSTAT.c[k],q=s&&rval(s),y=q&&q.v?q.v[1]:+YR,e=EUROA[k];
+function chint(k,h){var t=CHINT[h]||"";if(h!=="r")return t;var s=window.CSTAT&&CSTAT.c[k],q=s&&rval(s,k),y=q&&q.v?q.v[1]:+YR,e=EUROA[k];
 if(k==="米国")t+=y>=2008?"米国はFRBの誘導目標の範囲の中央値です。":"米国はFRBの誘導目標です。";
 else if(e&&y>=e)t+=y>=2024?"ユーロ圏はECBの中銀預金金利です。":"ユーロ圏はECBの主要リファイナンス金利です。";
 else if(k==="中国")t+=y>=2019?"中国は貸出の基準となる1年物LPRです。":"中国は1年物の貸出基準金利です。";
-if(q&&q.d)t+=q.d[0]+"年"+(+q.d[1])+"月"+(q.d[2]?(+q.d[2])+"日":"末")+"時点。";
+var md=function(x){x=x.split("-");return(+x[1])+"/"+(+x[2])};
+if(q&&q.p)t+=esc(q.p.bank||"中央銀行")+"の発表("+md(q.p.dec)+"決定"+(q.p.eff!==q.p.dec?"・"+md(q.p.eff)+(q.p.eff>TODAY?"から実施":"実施"):"")+(q.p.range?"、範囲 "+esc(q.p.range)+"%":"")+")。";
+else if(q&&q.d)t+=q.d[0]+"年"+(+q.d[1])+"月"+(q.d[2]?(+q.d[2])+"日":"末")+"時点。";
 else if(q&&q.v)t+=q.v[1]+"年末時点。";
 return t}
 function rtxt(v){return(v<0?"−":"")+String(+Math.abs(v).toFixed(3))+"%"}
@@ -420,14 +427,14 @@ function pct1(v){return v.toFixed(1)+"%"}
 function sg(v){return(v>=0?"+":"−")+Math.abs(v).toFixed(1)+"%"}
 /* 政策金利: 最新の年なら最新日の値(「最新 12/15」。月次しか無いときは「最新 11月末」。年と出典はマスを押した説明に出す)。
    中国は政策金利ではなく1年物LPR なので「LPR」と付ける */
-var q=rval(s),r=q.v,rn=null,cn=k==="中国"&&r&&r[1]>=2019;
-if(q.d){r=[r[0],+YR];rn=(cn?"LPR ":"最新 ")+(q.d[2]?(+q.d[1])+"/"+(+q.d[2]):(+q.d[1])+"月末")}
+var q=rval(s,k),r=q.v,rn=null,cn=k==="中国"&&r&&r[1]>=2019;
+if(q.d){r=[r[0],+YR];rn=q.p&&q.p.eff>TODAY?(cn?"LPR ":"")+(+q.d[1])+"/"+(+q.d[2])+"から":(cn?"LPR ":"最新 ")+(q.d[2]?(+q.d[1])+"/"+(+q.d[2]):(+q.d[1])+"月末")}
 else if(cn)rn="LPR"+(r[1]!==+YR?"("+r[1]+"年)":"");
 return '<div class="cg cg4">'+cell("r","政策金利",r,rtxt,null,rn)+cell("cp","物価上昇率",at(s.cp),pct1,function(v){return v<0||v>3?"wn":""})+cell("ue","失業率",at(s.ue),pct1)+cell("gr","経済成長率",at(s.gr),sg,function(v){return v>=0?"up":"dn"})+
  cell("g","GDP",at(s.g),usdM)+cell("pc",'1人<span class="ab">あたり</span>GDP',at(s.pc),pc)+cell("p","人口",at(s.p),pop)+cell("db","政府債務",at(s.db),function(v){return v.toFixed(0)+"%"})+'</div><p class="cih"></p>'}
 /* 指標の出典(1行) */
 function csrc(k){var s=window.CSTAT&&CSTAT.c[k];if(!s)return"";var a=[],tw=CSTAT.src.imf.indexOf(k)>=0;
-if(!tw&&(s.p||s.g||s.pc||s.gr))a.push("世界銀行");if(tw||s.cp||s.ue||s.db)a.push("IMF(直近は推計を含む)");if(s.r)a.push("BIS");return a.length?"指標: "+a.join("・"):""}
+if(!tw&&(s.p||s.g||s.pc||s.gr))a.push("世界銀行");if(tw||s.cp||s.ue||s.db)a.push("IMF(直近は推計を含む)");if(s.r)a.push(rval(s,k).p?"各国中央銀行・BIS":"BIS");return a.length?"指標: "+a.join("・"):""}
 /* 選んだ国の情報カード(地図のすぐ下) */
 function cinfo(D){var e=$("cinfo"),k=SEL;mapFill();if(!k){e.hidden=true;return}
 e.innerHTML='<div class="ch"><b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="cix" aria-label="閉じる">×</button></div>'+ciBody(k,D);e.hidden=false}

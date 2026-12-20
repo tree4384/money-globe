@@ -3,7 +3,7 @@ name: 国の基本データ(人口・GDP・物価・金利など)の更新
 # stats.js が変わったときだけ main に入れる。政策金利は動くので週に1回(毎週月曜 日本時間 12:17)。手動でも動かせる。
 on:
   schedule:
-    - cron: "17 3 * * 1"
+    - cron: "17 3 * * *"
   workflow_dispatch:
 permissions:
   contents: write

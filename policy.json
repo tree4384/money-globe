@@ -1,0 +1,258 @@
+{
+ "updated": "2026-12-20T11:13+09:00",
+ "rates": {
+  "アイスランド": {
+   "v": 8,
+   "dec": "2026-11-18",
+   "eff": "2026-11-18",
+   "bank": "アイスランド中央銀行",
+   "src": "https://www.cb.is/news-and-publications/article/statement-of-the-monetary-policy-committee-18-november-2026"
+  },
+  "イスラエル": {
+   "v": 3.25,
+   "dec": "2026-11-23",
+   "eff": "2026-11-23",
+   "bank": "イスラエル銀行",
+   "src": "https://www.boi.org.il/en/communication-and-publications/press-releases/the-monetary-committee-decides-on-november-23-2026-to-keep-the-interest-rate-unchanged-at-325-percent/"
+  },
+  "インド": {
+   "v": 6,
+   "dec": "2026-12-04",
+   "eff": "2026-12-04",
+   "bank": "インド準備銀行",
+   "src": "https://rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=64116"
+  },
+  "インドネシア": {
+   "v": 6.25,
+   "dec": "2026-12-16",
+   "eff": "2026-12-16",
+   "bank": "インドネシア銀行",
+   "src": "https://www.bi.go.id/en/publikasi/ruang-media/news-release/Pages/sp_2827126.aspx"
+  },
+  "オーストラリア": {
+   "v": 4.85,
+   "dec": "2026-12-08",
+   "eff": "2026-12-08",
+   "bank": "オーストラリア準備銀行",
+   "src": "https://www.rba.gov.au/media-releases/2026/mr-26-33.html"
+  },
+  "カナダ": {
+   "v": 2.75,
+   "dec": "2026-12-09",
+   "eff": "2026-12-09",
+   "bank": "カナダ銀行",
+   "src": "https://www.bankofcanada.ca/2026/12/fad-press-release-2026-12-09/"
+  },
+  "クウェート": {
+   "v": 4,
+   "dec": "2026-12-09",
+   "eff": "2026-12-10",
+   "bank": "クウェート中央銀行",
+   "src": "https://www.cbk.gov.kw/en/cbk-news/announcements-and-press-releases/press-releases/2026/12/202612091900-cbk-raises-the-discount-rate-by-50-basis-points-to-400"
+  },
+  "コロンビア": {
+   "v": 12.5,
+   "dec": "2026-12-18",
+   "eff": "2026-12-21",
+   "bank": "コロンビア共和国銀行",
+   "src": "https://www.banrep.gov.co/es/noticias/calendario-actividades-junta-directiva/reunion-diciembre-2026"
+  },
+  "サウジアラビア": {
+   "v": 4.75,
+   "dec": "2026-12-09",
+   "eff": "2026-12-09",
+   "bank": "サウジ中央銀行",
+   "src": "https://www.sama.gov.sa/en-US/MediaCenter/News/Pages/news-1180.aspx"
+  },
+  "スイス": {
+   "v": 0,
+   "dec": "2026-12-10",
+   "eff": "2026-12-10",
+   "bank": "スイス国立銀行",
+   "src": "https://www.snb.ch/en/publications/communication/press-releases-restricted/pre_20261210"
+  },
+  "スウェーデン": {
+   "v": 2,
+   "dec": "2026-12-16",
+   "eff": "2026-12-23",
+   "bank": "スウェーデン国立銀行",
+   "src": "https://www.riksbank.se/en-gb/press-and-published/notices-and-press-releases/press-releases/2026/policy-rate-unchanged-at-2-per-cent/"
+  },
+  "セルビア": {
+   "v": 6,
+   "dec": "2026-12-10",
+   "eff": "2026-12-10",
+   "bank": "セルビア国立銀行",
+   "src": "https://www.nbs.rs/en/ciljevi-i-funkcije/monetarna-politika/kamatne-stope/"
+  },
+  "タイ": {
+   "v": 1,
+   "dec": "2026-10-28",
+   "eff": "2026-10-28",
+   "bank": "タイ銀行",
+   "src": "https://www.bot.or.th/en/news-and-media/news/mpc/news-20261028-5FWvBPSf.html"
+  },
+  "チェコ": {
+   "v": 4,
+   "dec": "2026-12-17",
+   "eff": "2026-12-17",
+   "bank": "チェコ国立銀行",
+   "src": "https://www.cnb.cz/en/monetary-policy/bank-board-decisions/CNB-Board-decisions-1797494400000/?tab=statement"
+  },
+  "チリ": {
+   "v": 4.75,
+   "dec": "2026-12-15",
+   "eff": "2026-12-16",
+   "bank": "チリ中央銀行",
+   "src": "https://www.bcentral.cl/contenido/-/details/prensa/comunicados-rpm/comunicado-rpm-diciembre-2026"
+  },
+  "デンマーク": {
+   "v": 2.35,
+   "dec": "2026-12-17",
+   "eff": "2026-12-18",
+   "bank": "デンマーク国立銀行",
+   "src": "https://www.nationalbanken.dk/en/news-and-knowledge/press/archive/2026/interest-rate-increase-17-12-2026"
+  },
+  "トルコ": {
+   "v": 36,
+   "dec": "2026-12-10",
+   "eff": "2026-12-10",
+   "bank": "トルコ中央銀行",
+   "src": "https://tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/MPC/MPC+Meeting+Decisions"
+  },
+  "ニュージーランド": {
+   "v": 3,
+   "dec": "2026-12-09",
+   "eff": "2026-12-09",
+   "bank": "ニュージーランド準備銀行",
+   "src": "https://www.rbnz.govt.nz/news-and-events/news/2026/12/ocr-increased-by-25-basis-points-to-3-percent"
+  },
+  "ノルウェー": {
+   "v": 4.5,
+   "dec": "2026-12-17",
+   "eff": "2026-12-17",
+   "bank": "ノルウェー銀行",
+   "src": "https://www.norges-bank.no/en/news-events/news/Press-releases/2026/2026-12-17-rate/"
+  },
+  "ハンガリー": {
+   "v": 5.5,
+   "dec": "2026-12-15",
+   "eff": "2026-12-16",
+   "bank": "ハンガリー国立銀行",
+   "src": "https://www.mnb.hu/en/monetary-policy/the-monetary-council/press-releases/2026/press-release-on-the-monetary-council-meeting-of-15-december-2026"
+  },
+  "フィリピン": {
+   "v": 5.75,
+   "dec": "2026-12-17",
+   "eff": "2026-12-18",
+   "bank": "フィリピン中央銀行",
+   "src": "https://www.bsp.gov.ph/SitePages/PriceStability/MonetaryPolicyDecision.aspx"
+  },
+  "ブラジル": {
+   "v": 13.75,
+   "dec": "2026-12-09",
+   "eff": "2026-12-10",
+   "bank": "ブラジル中央銀行",
+   "src": "https://www.bcb.gov.br/content/copom/atascopom/Copom283-not20261209283.pdf"
+  },
+  "ペルー": {
+   "v": 4.5,
+   "dec": "2026-12-10",
+   "eff": "2026-12-10",
+   "bank": "ペルー中央準備銀行",
+   "src": "https://www.bcrp.gob.pe/"
+  },
+  "ポーランド": {
+   "v": 3.75,
+   "dec": "2026-12-02",
+   "eff": "2026-12-02",
+   "bank": "ポーランド国立銀行",
+   "src": "https://nbp.pl/en/mpc-02-12-2026/"
+  },
+  "マレーシア": {
+   "v": 2.75,
+   "dec": "2026-11-05",
+   "eff": "2026-11-05",
+   "bank": "マレーシア中央銀行",
+   "src": "https://www.bnm.gov.my/-/monetary-policy-statement-05112026"
+  },
+  "メキシコ": {
+   "v": 6.25,
+   "dec": "2026-12-17",
+   "eff": "2026-12-18",
+   "bank": "メキシコ銀行",
+   "src": "https://www.banxico.org.mx/publicaciones-y-prensa/anuncios-de-las-decisiones-de-politica-monetaria/{14AC4FB4-390E-3B0C-BA3D-C035E78959FF}.pdf"
+  },
+  "ユーロ圏": {
+   "v": 2.75,
+   "dec": "2026-12-17",
+   "eff": "2026-12-23",
+   "bank": "ECB",
+   "src": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html"
+  },
+  "ルーマニア": {
+   "v": 6.5,
+   "dec": "2026-11-12",
+   "eff": "2026-11-12",
+   "bank": "ルーマニア国立銀行",
+   "src": "https://www.bnr.ro/en/26175-inflation-report-november-2026"
+  },
+  "ロシア": {
+   "v": 14,
+   "dec": "2026-12-18",
+   "eff": "2026-12-18",
+   "bank": "ロシア中央銀行",
+   "src": "https://www.cbr.ru/eng/press/keypr/"
+  },
+  "中国": {
+   "v": 3,
+   "dec": "2026-11-20",
+   "eff": "2026-11-20",
+   "bank": "中国人民銀行",
+   "src": "https://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125440/3876551/2026112008255480718/index.html"
+  },
+  "南アフリカ": {
+   "v": 7.25,
+   "dec": "2026-11-19",
+   "eff": "2026-11-20",
+   "bank": "南アフリカ準備銀行",
+   "src": "https://www.resbank.co.za/en/home/publications/publication-detail-pages/statements/monetary-policy-statements/2026/november"
+  },
+  "日本": {
+   "v": 1.5,
+   "dec": "2026-12-18",
+   "eff": "2026-12-21",
+   "bank": "日本銀行",
+   "src": "https://www.boj.or.jp/mopo/mpmdeci/mpr_2026/k261218a.pdf"
+  },
+  "米国": {
+   "v": 4.125,
+   "dec": "2026-12-09",
+   "eff": "2026-12-10",
+   "bank": "FRB",
+   "src": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+   "range": "4.00-4.25"
+  },
+  "英国": {
+   "v": 4,
+   "dec": "2026-12-17",
+   "eff": "2026-12-17",
+   "bank": "イングランド銀行",
+   "src": "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026"
+  },
+  "韓国": {
+   "v": 3.25,
+   "dec": "2026-11-26",
+   "eff": "2026-11-26",
+   "bank": "韓国銀行",
+   "src": "https://www.bok.or.kr/eng/bbs/E0000627/view.do?menuNo=400022&nttId=11067085"
+  },
+  "香港": {
+   "v": 4.5,
+   "dec": "2026-12-10",
+   "eff": "2026-12-10",
+   "bank": "香港金融管理局",
+   "src": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/12/20261210-3/"
+  }
+ }
+}
