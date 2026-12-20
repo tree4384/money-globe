@@ -1,9 +1,9 @@
 name: 実況(YouTube)の新着の更新
 # 持ち主が選んだ YouTube のチャンネル・再生リスト(jikkyo.json の src)の新着を、YouTube の公式フィードから jikkyo.json に足す。
-# 1日2回(日本時間 6:23・18:23)。手動でも動かせる。
+# 1日2回(日本時間 5:07・18:07)。手動でも動かせる。
 on:
   schedule:
-    - cron: "23 21,9 * * *"
+    - cron: "7 20,9 * * *"
   workflow_dispatch:
 permissions:
   contents: write

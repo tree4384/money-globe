@@ -1,9 +1,9 @@
 name: 渡航の危険レベル(外務省)の更新
 # 外務省 海外安全情報オープンデータから国ごとの危険レベル・感染症危険レベルを取り、risk.json が変わったときだけ main に入れる。
-# 1日1回(日本時間 7:41)。手動でも動かせる。
+# 1日1回(日本時間 5:11)。手動でも動かせる。
 on:
   schedule:
-    - cron: "41 22 * * *"
+    - cron: "11 20 * * *"
   workflow_dispatch:
 permissions:
   contents: write

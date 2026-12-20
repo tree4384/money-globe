@@ -1,9 +1,9 @@
 name: 映像の回(NHK)の更新
 # NHK ONE の公開データから「映像の世紀バタフライエフェクト」「新プロジェクトX」の新しい回を videos.json に足す(放送前の回は「次回」)。
-# 1日1回(日本時間 6:17)。手動でも動かせる。
+# 1日1回(日本時間 4:53)。手動でも動かせる。
 on:
   schedule:
-    - cron: "17 21 * * *"
+    - cron: "53 19 * * *"
   workflow_dispatch:
 permissions:
   contents: write
