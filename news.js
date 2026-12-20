@@ -109,7 +109,7 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 #nwq{width:100%;min-height:42px;font:inherit;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .nwmsg{padding:30px 0;color:var(--sub)}.nwmsg b{display:block;color:var(--ink)}
 .nwft{margin:22px 0 0;font-size:12px;color:var(--sub)}
-#nwbar{display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)}body.vshort #nwbar{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))}
+#nwbar{display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)}body.vshort #nwbar,body.vshort #hlbar{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))!important}
 #nwbar>button{flex:1;min-height:42px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600}
 #nwbar .pri{background:var(--acc);border-color:var(--acc);color:#04121f}
 .ptr{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub);gap:8px;opacity:0;pointer-events:none;z-index:1}
@@ -237,7 +237,9 @@ const XT={items:[],at:"",t:0,loading:null};
 function xtLoad(force){if(XT.loading||(!force&&Date.now()-XT.t<600000))return;XT.loading=fetch("xtopics.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const was=JSON.stringify(XT.items)+XT.at;XT.items=arr(j&&j.items).filter(x=>x&&typeof x.t==="string"&&x.t.trim()&&url(x.u)).slice(0,6);XT.at=typeof(j&&j.at)==="string"?j.at:"";XT.t=Date.now();if(was!==JSON.stringify(XT.items)+XT.at&&H.open&&H.cat==="top-picks")hlRender()}).catch(()=>{}).finally(()=>{XT.loading=null})}
 function xtH(){const t=Date.parse(XT.at);if(!XT.items.length||!(t>0)||Date.now()-t>30*3600e3||t-Date.now()>3600e3)return "";const d=new Date(t+9*3600e3);
  return `<section class="xt" aria-label="けさ X で話題"><h4>けさ X で話題<small>${d.getUTCMonth()+1}/${d.getUTCDate()} の朝に報道の記事で確かめた分</small></h4>${XT.items.map(x=>`<a href="${esc(url(x.u))}" target="_blank" rel="noopener"><span class="h">${esc(x.t)}</span>${x.s?`<span class="s">${esc(x.s)}</span>`:""}<span class="m">${esc(x.src||"")} の記事 ›</span></a>`).join("")}</section>`}
-const XROW=`<a class="hlx" href="https://search.yahoo.co.jp/realtime" target="_blank" rel="noopener"><b>X</b><span><span class="h">X(旧Twitter)で今話題のこと</span><br><span class="hlm" style="color:var(--sub);font-size:12px">リアルタイムのトレンド ・ Yahoo!リアルタイム検索で開く</span></span><i>›</i></a>`;
+/* X の行は X そのものを開く(持ち主「話題を開くと Yahoo に行くんかい」2026-12-20)。X のアプリが入っていれば iPhone がアプリの話題のページを開く。
+   ログインなしで見たい人のために、下に小さく Yahoo!リアルタイム検索も残す */
+const XROW=`<a class="hlx" data-app href="https://x.com/explore/tabs/trending" target="_blank" rel="noopener"><b>X</b><span><span class="h">X(旧Twitter)で今話題のこと</span><br><span class="hlm" style="color:var(--sub);font-size:12px">X のトレンドを開く</span></span><i>›</i></a><p class="hlx2"><a href="https://search.yahoo.co.jp/realtime" target="_blank" rel="noopener">X にログインしないで見る(Yahoo!リアルタイム検索) ›</a></p>`;
 function badge(){const d=N.items[0]?.date||"",nw=!!d&&d>(LS.get("mg-nw-seen")||"");TWN=nw;hubDot()}
 let loading=null;
 function load(){
@@ -356,7 +358,7 @@ a.hll{display:block;color:inherit;text-decoration:none;padding:12px 0 14px;borde
 a.hll h3{margin:8px 0 4px;font-size:22px;line-height:1.35;font-weight:900}
 .hlm{font-size:12.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}.hlm b{color:var(--acc)}
 .hlc{white-space:nowrap}.hlc::before{content:"";display:inline-block;width:11px;height:10px;margin-right:4px;vertical-align:-1px;border:1.6px solid currentColor;border-radius:3px 3px 3px 0}
-.xt{margin:8px 0 4px;padding:10px 12px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.xt h4{margin:0 0 2px;font-size:14px;font-weight:700}.xt h4 small{display:block;font-weight:400;font-size:11px;color:var(--sub)}.xt a{display:block;color:inherit;text-decoration:none;padding:9px 0;border-top:1px solid var(--line)}.xt a:first-of-type{margin-top:8px}.xt .h{display:block;font-weight:700;font-size:15px;overflow-wrap:anywhere}.xt .s{display:block;font-size:13px;margin-top:2px;overflow-wrap:anywhere}.xt .m{display:block;font-size:12px;color:var(--sub);margin-top:3px}a.hlx{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:10px 12px;margin:10px 0 2px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.hlx b{width:40px;height:40px;border-radius:10px;background:#000;color:#fff;display:grid;place-items:center;font:700 20px/1 system-ui,sans-serif}.hlx .h{font-weight:700;font-size:15px}.hlx i{font-style:normal;color:var(--sub);font-size:20px}.hlr{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:11px 0;border-bottom:1px solid var(--line);min-height:76px}
+.xt{margin:8px 0 4px;padding:10px 12px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.xt h4{margin:0 0 2px;font-size:14px;font-weight:700}.xt h4 small{display:block;font-weight:400;font-size:11px;color:var(--sub)}.xt a{display:block;color:inherit;text-decoration:none;padding:9px 0;border-top:1px solid var(--line)}.xt a:first-of-type{margin-top:8px}.xt .h{display:block;font-weight:700;font-size:15px;overflow-wrap:anywhere}.xt .s{display:block;font-size:13px;margin-top:2px;overflow-wrap:anywhere}.xt .m{display:block;font-size:12px;color:var(--sub);margin-top:3px}.hlx2{margin:2px 4px 6px;text-align:right;font-size:12px}.hlx2 a{color:var(--sub);text-decoration:underline;display:inline-block;padding:6px 0}a.hlx{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:10px 12px;margin:10px 0 2px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.hlx b{width:40px;height:40px;border-radius:10px;background:#000;color:#fff;display:grid;place-items:center;font:700 20px/1 system-ui,sans-serif}.hlx .h{font-weight:700;font-size:15px}.hlx i{font-style:normal;color:var(--sub);font-size:20px}.hlr{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:11px 0;border-bottom:1px solid var(--line);min-height:76px}
 a.hlr span.h{font-size:16px;line-height:1.45;font-weight:700}
 a.hlr .ph{width:88px;height:60px;border-radius:6px;overflow:hidden;background:#1a2531;position:relative}
 a.hlr .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -521,7 +523,8 @@ const SA=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)
 const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
 document.addEventListener("click",e=>{
  const a=e.target.closest&&e.target.closest('a[target="_blank"]');
- if(!a||!SA()||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey)return;
+ // data-app のリンク(X)は横取りしない: iPhone がそのアプリを開けるのは、リンクを指で押したときだけ(スクリプトで移ると開かない)
+ if(!a||!SA()||a.hasAttribute("data-app")||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey)return;
  let u;try{u=new URL(a.href,location.href)}catch(x){return}
  if(u.protocol!=="https:"||u.origin===location.origin)return;
  e.preventDefault();
