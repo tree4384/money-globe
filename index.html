@@ -671,13 +671,14 @@ return '<div class="cg cg4">'+cell("r","政策金利",r,rtxt,null,rn)+mc("dep","
 function csrc(k){var s=window.CSTAT&&CSTAT.c[k];if(!s)return"";var a=[],tw=CSTAT.src.imf.indexOf(k)>=0;
 if(!tw&&(s.p||s.g||s.pc||s.gr))a.push("世界銀行");if(tw||s.cp||s.ue||s.db)a.push("IMF(直近は推計を含む)");if(s.r)a.push(rval(s,k).p?"各国中央銀行・BIS":"BIS");var ms=[];["cp","ue","gr","lt","ms","mb","dep"].forEach(function(h){var o=mget(k,h);if(o){var n=o.s.replace(/\(.*\)/,"");if(ms.indexOf(n)<0)ms.push(n)}});return a.length?"指標: "+a.join("・")+(ms.length?"(最新の月・四半期は "+ms.join("・")+")":""):""}
 /* 選んだ国の情報カード(地図のすぐ下) */
-function cinfo(D){var e=$("cinfo"),k=SEL;mapFill();if(!k){e.hidden=true;return}
+function cinfo(D){var e=$("cinfo"),k=SEL;mapFill();if(!k){e.hidden=true;CIMIN=0;return}
 var pg=cpg(k);if(pg===1&&WK[k]&&WK[k].st===3)wkLoad(k);if(pg===2&&GD[k]&&GD[k].st===3)gdLoad(k);
 e.innerHTML='<div class="ch"><b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="ciw" aria-expanded="'+(pg===1)+'" aria-controls="ciwb">Wikipedia</button><button type="button" id="cit" aria-expanded="'+(pg===2)+'" aria-controls="citb">旅行</button><button type="button" id="cix" aria-label="閉じる">×</button></div><div id="cisw"><div class="cipg">'+ciBody(k,D)+'</div><div class="cipg cwp" id="ciwb">'+wkHTML(k)+'</div><div class="cipg cwp" id="citb">'+gdHTML(k)+'</div></div><div id="cidots" aria-hidden="true">'+[0,1,2].map(function(i){return '<i'+(pg===i?' class="on"':'')+'></i>'}).join("")+'</div>';e.hidden=false;
 var sw=$("cisw"),ph=sw.firstElementChild.offsetHeight;ciFit();if(window.ResizeObserver){if(!CIRO)CIRO=new ResizeObserver(function(){ciFit()});CIRO.disconnect();CIRO.observe(sw.firstElementChild)}if(pg)sw.scrollLeft=sw.clientWidth*pg;sw.addEventListener("scroll",ciScr,{passive:true})}
 /* Wikipedia・旅行のページの高さは、指標のページの高さまで(指標が短い国でも 150px は取る)。高さを決めないと、長いページのぶんだけ指標のページが下にむだに動く(持ち主の画面 2026-12-21)。
    カードが見えていないとき(全画面でないとき)は高さが 0 で測れないので、指標のページの大きさが変わるたびに測り直す(CIRO) */
-var CIRO=null;function ciFit(){var sw=$("cisw"),a=$("ciwb"),b=$("citb");if(!sw||!a||!b)return;var ph=sw.firstElementChild.offsetHeight;if(ph>0){var v=Math.max(ph,150)+"px";if(a.style.maxHeight!==v)a.style.maxHeight=b.style.maxHeight=v}}
+/* 国を切り替えるたびにカードの高さが変わると、地図の箱が伸び縮みしてぐらつく(持ち主 2026-12-21)。カードを開いている間は、いちばん高かった高さ(CIMIN)を保ち、のびることはあっても縮めない。閉じたら 0 に戻す */
+var CIRO=null,CIMIN=0;function ciFit(){var sw=$("cisw"),a=$("ciwb"),b=$("citb");if(!sw||!a||!b)return;var ph=sw.firstElementChild.offsetHeight;if(ph>0){if(ph>CIMIN)CIMIN=ph;var h=Math.max(CIMIN,231),v=h+"px";/* 231 = いちばん多い国の高さ。これより低い国でも同じ高さにして、切り替えで動かないようにする */if(sw.style.minHeight!==v)sw.style.minHeight=v;if(a.style.maxHeight!==v)a.style.maxHeight=b.style.maxHeight=v}}
 /* 横にすべらせたとき: 2ページ目に入りかけたら Wikipedia を読み始め、止まったページを覚える(WKO) */
 var CIR=0;
 function ciScr(){if(CIR)return;CIR=requestAnimationFrame(function(){CIR=0;var sw=$("cisw"),k=SEL;if(!sw||!k)return;var w=sw.clientWidth||1,x=sw.scrollLeft;
@@ -829,6 +830,8 @@ function jkMix(ss){if(VD.mix&&VD.mixJ===VD.j)return VD.mix;
  VD.mix=out;VD.mixJ=VD.j;return out}
 /* チャンネルのリクエスト(持ち主 2026-12-21: 要望とは別の枠。「リクエストしたチャンネルは審査により決定されます」と書く)。
    送り先は要望と同じ受け取り口(ds-yb の YB_URL を読むだけ。ds-yb は変えない)。送るのは チャンネル名・お名前(任意)・アプリ名・版・端末の種類。自動では足さない。 */
+/* 前の版の「＋ チャンネル」が要望のダイアログに入れた書き出し(【(実況の)チャンネルのリクエスト】チャンネル名: )が、書きかけ(yb-draft)に残っていたら消す(持ち主 2026-12-21「要望を押すと文字が残ってる」)。何か書き足してあるものは消さない */
+(function(){try{var d=JSON.parse(localStorage.getItem("yb-draft")||"null"),k=String(window.YB_APP||"お金の流れ"),c=false;if(d&&typeof d==="object"){[k,"お金の流れ"].forEach(function(n){var o=d[n];if(o&&typeof o.msg==="string"&&/^【(実況の)?チャンネルのリクエスト】\s*チャンネル名[:：]?\s*$/.test(o.msg)){if(o.name){o.msg=""}else delete d[n];c=true}});if(c){if(Object.keys(d).length)localStorage.setItem("yb-draft",JSON.stringify(d));else localStorage.removeItem("yb-draft")}}}catch(x){}})();
 function rqOpen(){var d=$("rq");if(!d){d=document.createElement("dialog");d.id="rq";d.setAttribute("aria-labelledby","rqH");
  d.innerHTML='<form method="dialog" class="rqb" novalidate><h2 id="rqH" tabindex="-1">チャンネルのリクエスト</h2><p class="rqn">リクエストしたチャンネルは審査により決定されます。</p><input id="rqC" type="text" maxlength="120" autocomplete="off" enterkeyhint="send" aria-label="チャンネル名" placeholder="チャンネル名"><input id="rqN" type="text" maxlength="60" autocomplete="off" aria-label="お名前(任意)" placeholder="お名前(任意)"><input id="rqHp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><p class="rqm" id="rqM" role="status" aria-live="polite"></p><div class="rqf"><button type="button" id="rqX">キャンセル</button><button type="button" id="rqS">送信</button></div></form>';
  document.body.appendChild(d);
