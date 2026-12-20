@@ -115,11 +115,20 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 .ptr.go i{border-color:var(--acc);border-top-color:transparent}.ptr.run i{animation:ptrs .8s linear infinite}
 @keyframes ptrs{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.ptr.run i{animation:none}}
+#nwwk{position:relative}#nwwk.new::before{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#ffd84a}
+.wkw{display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;padding-bottom:2px}.wkw button{flex:none;min-height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:12px}.wkw button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+.wki{margin:10px 0 0;font-size:14px;color:var(--ink)}.wkn{margin:8px 0 0;font-size:13px;color:var(--sub)}
+.wkb{margin-top:10px}.wkb h4{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:0;font-size:13px}.wkb h4 small{font-weight:400;color:var(--sub);font-size:11px;white-space:nowrap}
+.wkb ol{list-style:none;margin:4px 0 0;padding:0}.wkb li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}.wkb .rk{flex:none;width:22px;text-align:right;font-weight:800;color:var(--acc)}.wkb .md{flex:1;min-width:0;display:flex;flex-direction:column}.wkb .md b{overflow-wrap:anywhere}.wkb .md small,.wkg small,.wke small{color:var(--sub);font-size:12px}.wkb .sc{flex:none;color:var(--sub);font-size:12px}
+.wkg,.wke{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.wkg p{margin:2px 0 0;font-size:13px}.wkg b,.wke b{overflow-wrap:anywhere}
+.wkh{margin:10px 0 0;font-size:12px;color:var(--sub)}.wke .tg{align-self:flex-start;padding:1px 7px;border-radius:9px;background:#ffd84a;color:#1a1400;font-size:11px;font-weight:800}
+.wkb a,.wkg a,.wke a,.wks a{color:var(--acc);text-decoration:none}.wkb a:active,.wkg a:active,.wke a:active{opacity:.6}
+.wks{margin-top:14px;font-size:12px;color:var(--sub)}.wks ul{margin:6px 0 0;padding-left:18px}.wks li{margin:3px 0;overflow-wrap:anywhere}
 #twl{position:relative}#twl.new::before{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#ffd84a;box-shadow:0 0 0 2px var(--acc)}
 @media(min-width:760px){#nwbar button{flex:0 1 520px}.nwl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}.nwl .nwa{aspect-ratio:4/3;max-height:none}.nwl .nwk{margin-top:0}#nwbar{justify-content:center}#nwbar button{flex:0 1 240px}}
 @media(max-width:480px){#nw dl{grid-template-columns:minmax(0,1fr);gap:0}#nw dd{margin-bottom:6px}}
 </style>`);
-document.body.insertAdjacentHTML("beforeend",`<div id="nw" role="dialog" aria-modal="true" aria-labelledby="nwt" hidden><div id="nwb"></div><div id="nwbar"><button type="button" class="pri" id="nwx">閉じる</button></div></div>`);
+document.body.insertAdjacentHTML("beforeend",`<div id="nw" role="dialog" aria-modal="true" aria-labelledby="nwt" hidden><div id="nwb"></div><div id="nwbar"><button type="button" id="nwwk" aria-pressed="false">今週のAI・ガジェット</button><button type="button" class="pri" id="nwx">閉じる</button></div></div>`);
 const $=i=>document.getElementById(i), body=$("nwb"), btn=$("twl");
 /* 引っ張って更新: いちばん上で下に引っ張り、離すと fn()(Promise)を呼ぶ。72px 以上で「離して更新」 */
 function ptr(sc,fn){
@@ -193,6 +202,7 @@ function chipsH(){
  return [["all","すべて",N.items.length],...FIELDS.filter(x=>c[x[0]]).map(x=>[x[0],x[1],c[x[0]]])].map(([k,l,n])=>`<button type="button" data-f="${k}" aria-pressed="${N.field===k}">${esc(l)}<span>${n}</span></button>`).join("");
 }
 function render(){
+ if(W.on){body.innerHTML=wkH();return}
  const hm=v=>{const t=new Date(v);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
  const up=N.checked&&hm(N.checked.at)?`最終チェック ${hm(N.checked.at)} ・ ${N.checked.count>0?N.checked.count+"件を追加":"新しい記事なし"}`:N.updated&&hm(N.updated)?`更新 ${hm(N.updated)}`:"";
  let h=`<h2 class="t" id="nwt" tabindex="-1">先端技術ウォッチ</h2><p class="up">${up||"毎朝の定期チェックが記録した先端技術のニュース"}</p>`+viH();
@@ -212,6 +222,7 @@ function load(){
 }
 let lastY=0;
 function open(){
+ wkMode(false);wkLoad();
  N.open=true;lastY=scrollY;$("nw").hidden=false;document.documentElement.style.overflow="hidden";render();body.scrollTop=0;
  if(N.items[0])LS.set("mg-nw-seen",N.items[0].date);badge();
  load().then(()=>{if(N.items[0]){LS.set("mg-nw-seen",N.items[0].date);badge()}});
@@ -221,7 +232,46 @@ function open(){
 }
 function close(fromPop){if(!N.open)return;N.open=false;$("nw").hidden=true;document.documentElement.style.overflow="";scrollTo(0,lastY);btn.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.nw)try{history.back()}catch(e){}}
 btn.addEventListener("click",e=>{e.preventDefault();open()});
-ptr(body,()=>Promise.all([load(),viLoad()]));
+/* 週1回(月曜の朝)の「AI性能ランキング・最新ガジェット・展示会」。weekly.json(月曜の定期チェックが更新)を読み、
+   下のバーの #nwwk で先端技術ウォッチと切り替える。まだ見ていない週があれば #nwwk に点(localStorage mg-wk-seen)。 */
+const W={on:false,st:"",weeks:[],i:0,loading:null};
+const wbtn=$("nwwk");
+function wkDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");if(!m)return esc(d);const t=new Date(+m[1],m[2]-1,+m[3]);return `${+m[2]}/${+m[3]}(${WD[t.getDay()]})`}
+function wkA(t,u){const h=url(u);return h?`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}
+function wkBadge(){const d=W.weeks[0]?.date||"";wbtn.classList.toggle("new",!!d&&d>(LS.get("mg-wk-seen")||""))}
+function wkSeen(){if(W.on&&W.weeks[0]){LS.set("mg-wk-seen",W.weeks[0].date);wkBadge()}}
+function wkLoad(){
+ if(W.loading)return W.loading;
+ if(!W.weeks.length)W.st="load";
+ W.loading=fetch("weekly.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{W.weeks=arr(j.weeks).filter(x=>x&&x.date).sort((a,b)=>a.date<b.date?1:-1);if(W.i>=W.weeks.length)W.i=0;W.st="ok"}).catch(()=>{W.st=W.weeks.length?"ok":"err"}).finally(()=>{W.loading=null;wkBadge();wkSeen();if(N.open&&W.on)render()});
+ return W.loading;
+}
+function wkMode(on){W.on=on;wbtn.textContent=on?"先端技術ウォッチ":"今週のAI・ガジェット";wbtn.setAttribute("aria-pressed",String(on));if(N.open){render();body.scrollTop=0;$("nwt")?.focus?.({preventScroll:true})}wkSeen()}
+function wkH(){
+ let h=`<h2 class="t" id="nwt" tabindex="-1">今週のAI・ガジェット・展示会</h2>`;
+ const w=W.weeks[W.i];
+ if(!w){h+=`<p class="up">毎週月曜の朝に更新</p>`+(W.st==="err"?'<div class="nwmsg"><b>読み込めませんでした</b>電波のある場所で開き直してください。</div>':W.st==="load"?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>まだありません</b>毎週月曜の朝の定期チェックが、ここに入れます。</div>');return h}
+ h+=`<p class="up">${wkDate(w.date)}の週 ・ 毎週月曜の朝に更新</p>`;
+ if(W.weeks.length>1)h+=`<div class="wkw" role="group" aria-label="週を選ぶ">${W.weeks.slice(0,12).map((x,i)=>`<button type="button" data-wk="${i}" aria-pressed="${i===W.i}">${wkDate(x.date)}</button>`).join("")}</div>`;
+ if(w.intro)h+=`<p class="wki">${esc(w.intro)}</p>`;
+ const ai=w.ai||{};
+ h+=`<h3 class="sec">AI性能ランキング</h3>`;
+ if(ai.note)h+=`<p class="wkn">${esc(ai.note)}</p>`;
+ arr(ai.boards).forEach(b=>{h+=`<div class="wkb"><h4>${wkA(b.name,b.url)}${b.asOf?`<small>${esc(b.asOf)}時点</small>`:""}</h4><ol>${arr(b.rows).map(r=>`<li><span class="rk">${esc(r.rank)}</span><span class="md"><b>${esc(r.model)}</b><small>${esc(r.org)}</small></span>${r.score!=null&&r.score!==""?`<span class="sc">${esc(r.score)}</span>`:""}</li>`).join("")}</ol></div>`});
+ if(!arr(ai.boards).length)h+=`<p class="wkn">今週のランキングはありません。</p>`;
+ h+=`<h3 class="sec">最新ガジェット<small>${arr(w.gadgets).length}件</small></h3>`;
+ h+=arr(w.gadgets).map(g=>`<div class="wkg"><b>${wkA(g.name,g.url)}</b><small>${[g.maker,g.price,g.jp].filter(Boolean).map(esc).join(" ・ ")}</small>${g.point?`<p>${esc(g.point)}</p>`:""}</div>`).join("")||`<p class="wkn">今週はありません。</p>`;
+ if(w.trend)h+=`<p class="wkn">傾向: ${esc(w.trend)}</p>`;
+ h+=`<h3 class="sec">展示会<small>約2か月以内</small></h3>`;
+ const G=["電気・建設","AI・IT","最新技術"],ex=arr(w.expos);
+ G.concat([...new Set(ex.map(e=>e.genre).filter(g=>!G.includes(g)))]).forEach(g=>{const l=ex.filter(e=>(e.genre||"")===g);if(!l.length&&!G.includes(g))return;h+=`<h4 class="wkh">${esc(g||"その他")}</h4>`+(l.length?l.map(e=>`<div class="wke">${e.tag?`<span class="tg">${esc(e.tag)}</span>`:""}<b>${wkA(e.name,e.url)}</b><small>${[e.dates,e.venue].filter(Boolean).map(esc).join(" ・ ")}</small>${e.entry?`<small>${esc(e.entry)}</small>`:""}</div>`).join(""):`<p class="wkn">なし</p>`)});
+ if(arr(w.sources).length)h+=`<details class="wks"><summary>出典</summary><ul>${arr(w.sources).map(x=>`<li>${wkA(x.title||x.url,x.url)}</li>`).join("")}</ul></details>`;
+ h+=`<p class="nwft">毎週月曜の朝の定期チェックが、主要なランキングサイト・ニュース・展示会の公式サイトを調べて入れています。</p>`;
+ return h;
+}
+wbtn.addEventListener("click",()=>wkMode(!W.on));
+body.addEventListener("click",e=>{const b=e.target.closest(".wkw button");if(!b)return;W.i=+b.dataset.wk||0;render();body.scrollTop=0});
+ptr(body,()=>W.on?wkLoad():Promise.all([load(),viLoad()]));
 $("nwx").addEventListener("click",()=>close());
 addEventListener("popstate",()=>close(true));
 addEventListener("keydown",e=>{if(e.key==="Escape"&&N.open)close()});
