@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T11:13+09:00",
+ "updated": "2026-12-21T06:42+09:00",
  "rates": {
   "アイスランド": {
    "v": 8,
@@ -182,6 +182,13 @@
    "eff": "2026-12-18",
    "bank": "メキシコ銀行",
    "src": "https://www.banxico.org.mx/publicaciones-y-prensa/anuncios-de-las-decisiones-de-politica-monetaria/{14AC4FB4-390E-3B0C-BA3D-C035E78959FF}.pdf"
+  },
+  "モロッコ": {
+   "v": 2.25,
+   "dec": "2026-12-15",
+   "eff": "2026-12-15",
+   "bank": "モロッコ中央銀行",
+   "src": "https://www.bkam.ma/en/content/download/855615/9217597/EN_CdP_ConseilBAM_Dec2026.pdf"
   },
   "ユーロ圏": {
    "v": 2.75,
