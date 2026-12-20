@@ -165,8 +165,8 @@ main{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:4px 0
 /* パソコン: 下のバーはまん中に小さく */
 @media(min-width:701px){#dock{left:50%;right:auto;transform:translateX(-50%);width:min(520px,100%);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
 /* 横向き(高さが低い): ヘッダーは止めず、地図を画面の高さに合わせ、下のバーを小さく */
-@media(max-height:500px) and (orientation:landscape){:root{--dock:46px}header{position:static}#yrbar{top:0}#globe{aspect-ratio:auto;height:calc(100svh - 104px - var(--dock))}#dock{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}html:has(body.vshort){background:#111925}body.vshort #dock{padding-bottom:max(4px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))}#dock>*{min-height:36px}}
-#globe svg{display:block;width:100%;height:100%}
+@media(max-height:500px) and (orientation:landscape){:root{--dock:46px}header{position:static}#yrbar{top:0}#globe{aspect-ratio:auto;height:calc(100svh - 104px - var(--dock))}#dock{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}html:has(body.vshort){background:#111925}body.vshort.mfull #gwrap{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) + 6px - var(--vgap,0px)))}body.vshort #dock{padding-bottom:max(4px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))}#dock>*{min-height:36px}}
+#globe svg{display:block;width:100%;height:100%;transform-origin:0 0}body.mfull #globe{background:#173f68}body.mfull #globe svg{will-change:transform}#globe .gz .ap{animation-play-state:paused}#globe .gz .mk{display:none}
 /* 地図の全画面(2026-12-20 持ち主の希望: 地図をタップすると全画面に)。年のゲージは上に固定、国の情報は下に重ねる */
 #mfx,#home{display:none}
 /* 2026-12-20 持ち主の希望: 最初の画面の地図は動かさない(＋ − なし・年のゲージなし。さわると全画面)。操作は全画面で */
@@ -205,7 +205,7 @@ body:not(.mfull) #globe .mk{display:none}#globe .mk use{pointer-events:none}
 @media(prefers-reduced-motion:reduce){body.mfull #legend .mki{display:none}}
 @keyframes apulse{from{stroke-dashoffset:96}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){#globe .ap{animation:none;opacity:0}}
-#globe .pil{fill:rgba(150,220,255,.85)}#globe .lb{fill:#e7ecf3;paint-order:stroke;stroke:rgba(13,19,28,.85);stroke-width:2.5px;font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+#globe .pil{fill:rgba(150,220,255,.85)}#globe .lb{fill:#e7ecf3;paint-order:stroke;stroke:rgba(13,19,28,.85);stroke-width:.24em;stroke-linejoin:round;stroke-linecap:round;font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
 </style>
 <style id="ds-yb-css">
 /* 開発者への要望(5つのアプリで同じ中身。ds-yb と組) */
@@ -296,10 +296,25 @@ var gS=root.append("path").attr("class","sea"),gL=root.append("g"),gA=root.appen
 var defs=svg.append("defs");defs.append("g").attr("id","mkBox").html('<rect x="-6" y="-5" width="12" height="10" rx="1.2" fill="#c8915a" stroke="#5a3b1c" stroke-width="1"/><path d="M-6 -1.2H6M0 -5V-1.2" stroke="#5a3b1c" stroke-width="1" fill="none"/>');defs.append("g").attr("id","mkBill").html('<rect x="-7" y="-4.5" width="14" height="9" rx="1" fill="#8fdc9b" stroke="#1f5e33" stroke-width="1"/><rect x="-5.4" y="-2.9" width="10.8" height="5.8" rx=".6" fill="none" stroke="#1f5e33" stroke-width=".6"/><circle r="1.7" fill="#1f5e33"/>');
 var gLo=root.insert("g","g").attr("class","glo");gL.attr("class","ghi");
 /* 動かすのは全画面のときだけ。1コマに1回だけ書きかえ、動かしている間は国名を拡大率が変わったときだけ直す */
-var ZT=null,ZR=0,ZK=1;function zApply(){ZR=0;if(!ZT)return;root.attr("transform",ZT);MAP.k=ZT.k;if(LOD.on)lodFit();if(!LOD.on||Math.abs(ZT.k-ZK)/ZK>.05){ZK=ZT.k;labUpd()}}
+/* ズームをなめらかに(持ち主「ズームがカクカク」2026-12-20): 指で動かしている間は、SVG の中身を描き直さず、描いてある絵(svg 要素)を CSS の transform で引きのばす(GZ)。
+   指を離したとき・2.5倍をこえたときにだけ、本当の位置で描き直す(gzCommit)。絵の外(空き)が 40px より見えそうなとき(横に動かす・縮める)は、今までの「軽い形で毎コマ描く」に切りかえる(GZ.live)。
+   d3 は指の位置を svg の座標で読むので、引きのばしている間は getScreenCTM を始めの値で固定する */
+var ZT=null,ZR=0,ZK=1,ZC=d3.zoomIdentity,SN=svg.node();
+function gzCommit(T){root.attr("transform",T);ZC=T;SN.style.transform=""}
+function gzStart(){if(GZ.on)return;GZ.on=true;GZ.live=true;var M=null,r=null;try{M=SN.getScreenCTM();r=SN.getBoundingClientRect()}catch(x){}
+ if(M&&r&&r.width>0&&M.a>0&&!M.b&&!M.c){GZ.live=false;GZ.s=M.a;GZ.ox=M.e-r.left;GZ.oy=M.f-r.top;GZ.w=r.width;GZ.h=r.height;GZ.T0=ZC;try{SN.getScreenCTM=function(){return M}}catch(x){GZ.live=true}}
+ root.classed("gz",true);if(GZ.live)lod("z",true)}
+function gzEnd(){try{delete SN.getScreenCTM}catch(x){}GZ.on=false;GZ.live=false;root.classed("gz",false)}
+function zApply(){ZR=0;if(!ZT)return;MAP.k=ZT.k;
+ if(GZ.on&&!GZ.live){var K=ZT.k/GZ.T0.k,X=GZ.ox*(1-K)+GZ.s*(ZT.x-K*GZ.T0.x),Y=GZ.oy*(1-K)+GZ.s*(ZT.y-K*GZ.T0.y),gap=Math.max(X,Y,GZ.w-(X+K*GZ.w),GZ.h-(Y+K*GZ.h));
+  if(gap>(K<1.03?8:40)){GZ.live=true;gzCommit(ZT);lod("z",true);return}
+  if(K>2.5){gzCommit(ZT);GZ.T0=ZT;ZK=ZT.k;labUpd();return}
+  SN.style.transform="translate("+X.toFixed(2)+"px,"+Y.toFixed(2)+"px) scale("+K.toFixed(5)+")";return}
+ root.attr("transform",ZT);ZC=ZT;if(LOD.on)lodFit()}
 var zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[W,H]]).filter(function(e){return FULL&&(!e.ctrlKey||e.type==="wheel")&&!e.button})
- .on("zoom",function(e){var o=ZT||d3.zoomIdentity,n=e.transform;if(!LOD.why.z&&(n.k!==o.k||n.x!==o.x||n.y!==o.y))lod("z",true);ZT=n;if(!ZR)ZR=requestAnimationFrame(zApply)})
- .on("end",function(){if(ZR){cancelAnimationFrame(ZR);zApply()}ZK=MAP.k;labUpd();lod("z",false)});
+ .on("start",function(){gzStart()})
+ .on("zoom",function(e){var o=ZT||d3.zoomIdentity,n=e.transform;if(n.k===o.k&&n.x===o.x&&n.y===o.y&&ZT)return;if(!GZ.on)gzStart();ZT=n;if(!ZR)ZR=requestAnimationFrame(zApply)})
+ .on("end",function(){if(ZR){cancelAnimationFrame(ZR);ZR=0}if(ZT){gzCommit(ZT);MAP.k=ZT.k}gzEnd();ZK=MAP.k;labUpd();lod("z",false);mkKick()});
 svg.call(zoom).on("dblclick.zoom",null);
 /* 海(と地図の外)をタップすると、選んだ国を外す */
 svg.on("click",function(e){if((e.target===svg.node()||e.target===gS.node())&&SEL){SEL=null;render()}});
@@ -326,7 +341,7 @@ MAP.lab.each(function(f){var n=(JA[f.properties.n]||"").length||1,px=Math.min(12
 function mapFill(){if(!MAP||!MAP.land)return;function on(f){return SEL&&JA[f.properties.n]===SEL}MAP.land.attr("fill",capCol).classed("on",on);if(LOD.on)MAP.lo.attr("fill",capCol).classed("on",on)}
 /* 動かしている間の軽い形: 国の形の点を、画面で2pxほどより近いものは間引く(拡大率の段ごとに作って覚える)。
    指で動かす・拡大縮小(z)、年のつまみ(y)、再生(p)の間だけ出し、終わったら元の細かい形に戻す。形を持ち替えるだけで、元の形は作り直さない */
-var LOD={on:false,why:{},pts:null,d:{},band:0,t:0};
+var LOD={on:false,why:{},pts:null,d:{},band:0,t:0},GZ={on:false,live:false,T0:null,s:1,ox:0,oy:0,w:0,h:0};
 function lodBand(k){return k<2?1:k<4?2:k<8?4:8}
 function lodD(b){if(LOD.d[b])return LOD.d[b];
 if(!LOD.pts)LOD.pts=COUNTRIES.map(function(f){var d=MAP.path(f)||"";return d.split("M").slice(1).map(function(r){return r.replace(/Z/g,"").split("L").map(function(q){var c=q.split(",");return [+c[0],+c[1]]})})});
@@ -361,7 +376,7 @@ var MK=[],MKR=0,MKT=0;
 function mkSet(list){if(!MAP||!MAP.gM)return;var L=SEL?list:list.slice(0,25),D=[];
 L.forEach(function(o){if(!o.cp)return;D.push({k:o.key+"#b",o:o,bill:false},{k:o.key+"#m",o:o,bill:true})});
 MK=MAP.gM.selectAll("use").data(D,function(d){return d.k}).join(function(en){return en.append("use").attr("href",function(d){return d.bill?"#mkBill":"#mkBox"})}).nodes().map(function(n){return n.__data__.el=n,n.__data__});mkKick()}
-function mkOn(){return FULL&&MAP&&!document.hidden&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
+function mkOn(){return FULL&&MAP&&!GZ.on&&!document.hidden&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
 function mkKick(){if(!MKR&&mkOn()&&MK.length)MKR=requestAnimationFrame(mkTick)}
 function mkTick(ts){MKR=0;if(!mkOn())return;MKR=requestAnimationFrame(mkTick);if(ts-MKT<33)return;MKT=ts;
 var el=$("globe"),r=Math.max((el.clientWidth||390)/MAP.W,(el.clientHeight||390)/MAP.H),s=(1/(MAP.k*r)).toFixed(4);
