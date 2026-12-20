@@ -358,16 +358,20 @@ const hb=$("hlbd"), hbtn=$("twl");
 hb.addEventListener("scroll",()=>hlStk(),{passive:true});
 const ago=d=>{const t=new Date(d);if(isNaN(t))return"";const m=Math.round((Date.now()-t)/60000);return m<1?"たった今":m<60?m+"分前":m<1440?Math.floor(m/60)+"時間前":`${t.getMonth()+1}/${t.getDate()}`};
 const hm2=d=>{const t=new Date(d);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
+/* 日本時間の今日の0時(ミリ秒) */
+function hlDay0(now){const j=now+9*3600e3;return j-j%86400e3-9*3600e3}
 function hlList(){
  const c=(H.data&&H.data.cats)||{};
- // 主要(2026-12-20 持ち主の希望): 全部の分類の見出しのうち2日(48時間)以内のものを、コメントの多い順に。分類名は主要以外で最初に出た分類
- if(H.cat==="top-picks"){const m=new Map(),now=Date.now();
-  for(const k of HKEYS)for(const x of arr(c[k])){if(!x||!x.u)continue;const t=new Date(x.d);if(isNaN(t)||now-t>=HL_H*3600e3)continue;
+ // 主要(2026-12-20 持ち主の希望): 今日(日本時間の0時から)の見出しを、全部の分類からコメントの多い順に。分類名は主要以外で最初に出た分類
+ // 朝早くで今日の分が10件に満たないときは、直近24時間の分で足す(今日の分が先)
+ if(H.cat==="top-picks"){const m=new Map(),now=Date.now(),d0=hlDay0(now),from=Math.min(d0,now-24*3600e3);
+  for(const k of HKEYS)for(const x of arr(c[k])){if(!x||!x.u)continue;const t=new Date(x.d);if(isNaN(t)||+t<from||now-t>=HL_H*3600e3)continue;
    const o=m.get(x.u),n=Number.isInteger(x.n)?x.n:-1;
    if(!o)m.set(x.u,{...x,n:n<0?undefined:n,c:k==="top-picks"?"":k});
    else{if(n>(Number.isInteger(o.n)?o.n:-1))o.n=n;if(!o.c&&k!=="top-picks")o.c=k;if(!o.img&&x.img)o.img=x.img}}
   const cn=x=>Number.isInteger(x.n)?x.n:-1;
-  return [...m.values()].sort((p,q)=>cn(q)-cn(p)||(p.d<q.d?1:p.d>q.d?-1:0))}
+  const all=[...m.values()].sort((p,q)=>cn(q)-cn(p)||(p.d<q.d?1:p.d>q.d?-1:0)),td=all.filter(x=>+new Date(x.d)>=d0);
+  return td.length>=10?td:td.concat(all.filter(x=>+new Date(x.d)<d0))}
  return arr(c[H.cat]).map(x=>({...x,c:H.cat}));
 }
 const hurl=u=>typeof u==="string"&&/^https:\/\/news\.yahoo\.co\.jp\//.test(u)?u:null;
