@@ -48,7 +48,7 @@ header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-spa
 #cinfo .ch{display:flex;align-items:center;gap:8px}#cinfo .ch b{font-size:16px;color:var(--ink)}
 #cix{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--card2);color:var(--ink);font-size:16px;line-height:1}
 .ci .cg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}.ci .cg div{display:flex;flex-direction:column;min-width:0}.ci .cg small{font-size:12px}.ci .cg b{font-size:14px;color:var(--ink);white-space:nowrap}.ci .cg b.up{color:var(--in)}.ci .cg b.dn{color:var(--ng)}
-/* 国の指標(cstat): 4列×2段。列の幅は中身に合わせ(GDP など長い数字の列を広く)、狭い画面でも4列のまま。マスを押すと下の行(.cih)に意味を出す */
+/* 国の指標(cstat): 4列×3段(2026-12-20 に預金金利・長期金利・マネーストック・マネタリーベースを足した)。列の幅は中身に合わせ(GDP など長い数字の列を広く)、狭い画面でも4列のまま。マスを押すと下の行(.cih)に意味を出す */
 .ci .cg4{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:3px 6px;margin-top:6px;padding-top:5px;border-top:1px solid var(--line)}
 .ci .cg4>div{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:6px}
 .ci .cg4>div.on small{color:var(--acc)}
@@ -60,12 +60,14 @@ header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-spa
 .row .ci .cih{display:none}
 @media (max-width:359px){.ci .cg b{font-size:13px}.ci .cg4{gap:3px 4px}.ci .cg4 b{font-size:12px;letter-spacing:-.02em}}
 .ci i{font-style:normal;font-size:11px}.ci i.up{color:var(--in)}.ci i.dn{color:var(--ng)}
-.ci .trd{margin-top:4px}.ci .trd svg{display:block;width:100%;height:42px}.ci .trl{display:flex;justify-content:space-between;font-size:10px;color:var(--sub)}.ci .trl i{display:inline-block;width:10px;height:2px;margin:0 3px 3px 6px;vertical-align:middle}
+.ci .trl i{display:inline-block;width:10px;height:2px;margin:0 3px 3px 6px;vertical-align:middle}
 .ci p{margin:3px 0 0;line-height:1.35}.ci p span{display:block}
 .row .ci.det{margin:8px 0 2px 28px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 /* 一覧の行の中のカードは地図のカードより狭いので、399px以下は左の空きをなくして字を少し小さく。359px以下は「1人あたりGDP」を「1人GDP」(.ab を隠す)、推移グラフを36px に */
 @media (max-width:399px){.row.on{padding-left:8px;padding-right:8px}.row .ci.det{margin:4px 0 0;padding:6px}.row .ci .cg b{font-size:13px}.row .ci .cg4{gap:3px 4px}.row .ci .cg4 b{font-size:12px;letter-spacing:-.02em}}
-@media (max-width:359px){.row .ci .cg b{font-size:12px}.row .ci .cg4 .ab{display:none}.row .ci .trd svg{height:36px}}
+@media (max-width:359px){.row .ci .cg b{font-size:12px}.ci .cg4 .ab{display:none}}
+/* マネーストック・マネタリーベースは狭い画面では短い名前(通貨量・資金供給量)。マスを押すと正式の名前の説明が出る */
+.ci .cg4 .ls{display:none}@media (max-width:420px){.ci .cg4 .lf{display:none}.ci .cg4 .ls{display:inline}}
 .more{display:block;width:100%;margin-top:8px;min-height:44px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--acc);font-size:14px}
 /* 相場の箱: 2列×5段(国債2枚は自前、ほかは TradingView)。高さ82px・すき間4px(下のバーの分を空けて最初の画面に収める) */
 #tvw{display:grid;grid-template-columns:1fr 1fr;gap:4px}.tvq{position:relative;height:82px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.tvq .tvs{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -360,11 +362,6 @@ h+=srcHTML(d,esc(d.note)+'線は二国間貿易額の上位45組を表示して�
 h+=srcHTML(d2,'柱は対内直接投資(企業買収・工場新設などによる海外からの資本流入)です。投資元の国別内訳は公表されていないため、線ではなく柱で表示しています('+FDIY+'年を表示しているときのみ)。'+esc(d2.note));
 h+='<p class="src">相場の出典: TradingView(ウィジェット。価格は TradingView の配信) / 国債金利: 財務省「国債金利情報」(前営業日の値) / 為替レート: '+esc(LIVE.fx.src)+'</p>';
 return h}
-/* 推移のグラフ(情報カード用)。null の年は線を切る */
-function trend(c,ti){if(!c)return "";var Y=WORLD_TOT.years,W=300,H=64,pad=2,mx=0;c.x.concat(c.m).forEach(function(v){if(v!=null&&v>mx)mx=v});if(!mx)return "";
-function pth(a){var d="",pen=false;a.forEach(function(v,i){if(v==null){pen=false;return}var x=pad+(W-2*pad)*i/(Y.length-1),y=H-pad-(H-2*pad)*v/mx;d+=(pen?"L":"M")+x.toFixed(1)+","+y.toFixed(1);pen=true});return d}
-var cx=pad+(W-2*pad)*ti/(Y.length-1);
-return '<div class="trd"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><line x1="'+cx+'" x2="'+cx+'" y1="0" y2="'+H+'" stroke="rgba(255,255,255,.35)" stroke-dasharray="2 3"/><path d="'+pth(c.m)+'" fill="none" stroke="var(--in)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="'+pth(c.x)+'" fill="none" stroke="var(--out)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="trl"><span>'+Y[0]+'</span><span><i style="background:var(--out)"></i>輸出 <i style="background:var(--in)"></i>輸入 最大 '+oku(mx)+'</span><span>'+Y[Y.length-1]+'</span></div></div>'}
 /* 一覧の見出し(右に「閉じる/開く」と開閉マーク。閉じた状態は端末に覚える) */
 var COL={};try{COL=JSON.parse(localStorage.getItem("mg-col")||"{}")||{}}catch(e){}
 function lh(id,title,unit){var c=COL[id];return '<div class="lh"><span>'+title+'</span><span class="lhr">'+(c?'':unit)+'<button type="button" class="lx" data-col="'+id+'" aria-expanded="'+!c+'">'+(c?'開く':'閉じる')+'</button></span></div>'}
@@ -377,7 +374,6 @@ if(x==null&&m==null){var j=-1;if(c)for(var q=ti-1;q>=0;q--)if(c.x[q]!=null||c.m[
  h+='<p>この年の貿易統計は国連に報告されていません。'+(j>=0?'<br>最後の報告は'+WORLD_TOT.years[j]+'年(輸出 '+(c.x[j]==null?'—':oku(c.x[j]))+'、輸入 '+(c.m[j]==null?'—':oku(c.m[j]))+')です。':'')+'</p>'}
 else{var bal=(x||0)-(m||0);h+='<div class="cg">'+v("輸出",x,pct(x,px))+v("輸入",m,pct(m,pm))+'<div><small>貿易収支</small><b class="'+(bal>=0?'up':'dn')+'">'+(bal>=0?'+':'−')+oku(Math.abs(bal))+'</b></div></div>'}
 h+=cstat(k);
-h+=trend(c,ti);
 var ex=[];if(o3.length)ex.push('主な輸出先: '+o3.map(function(f){return esc(sn(f[1]))+' '+oku(f[2])}).join('、'));
 /* 輸入元は、主要16か国が報告した輸出から見たもの */
 if(i3.length)ex.push('主な輸入元(主要16か国): '+i3.map(function(f){return esc(sn(f[0]))+' '+oku(f[2])}).join('、'));
@@ -395,7 +391,11 @@ gr:"経済成長率: 物価の影響を除いた実質GDPの前年比です。�
 g:"GDP: 国内で1年間に生み出された付加価値の合計(米ドル換算)です。経済の規模を表します。",
 pc:"1人あたりGDP: GDPを人口で割った値です。生活の豊かさの目安になります。",
 p:"人口: その年の推計人口です。",
-db:"政府債務: 政府の借入れの残高をGDPと比べた割合です。高いほど財政の負担が重くなります。"};
+db:"政府債務: 政府の借入れの残高をGDPと比べた割合です。高いほど財政の負担が重くなります。",
+dep:"預金金利: 銀行の定期預金などの金利です(国によって預金の種類が違います)。",
+lt:"長期金利: 10年国債の利回りです。住宅ローンなどの長い金利の目安になります。",
+ms:"マネーストック: 世の中に出回っているお金(預金を含む広い通貨)の前年比です。増えすぎると物価が上がりやすくなります。",
+mb:"マネタリーベース: 中央銀行が出したお金(お札と、銀行が中央銀行に預けるお金)の前年比です。金融緩和で増え、引き締めで減ります。"};
 /* ユーロ圏の国とユーロを導入した年(wb_stats.py の EURO と同じ)。導入した年から ECB の値 */
 var EUROA={"ドイツ":1999,"フランス":1999,"イタリア":1999,"スペイン":1999,"オランダ":1999,"ベルギー":1999,"オーストリア":1999,"アイルランド":1999,"フィンランド":1999,"ポルトガル":1999,"ルクセンブルク":1999,"ギリシャ":2001,"スロベニア":2007,"キプロス":2008,"マルタ":2008,"スロバキア":2009,"エストニア":2011,"ラトビア":2014,"リトアニア":2015,"クロアチア":2023,"ブルガリア":2026};
 /* 見ている年の値(無ければそれより前の最新の値)と年 */
@@ -406,10 +406,18 @@ function cat(a){var yi=+YR-CSTAT.y0;if(!a||yi<0)return null;for(var i=Math.min(y
 var PLCY=null,TODAY=new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Tokyo"});
 function pol(k){if(!PLCY)return null;var e=EUROA[k],p=PLCY[k]||(e&&+YR>=e?PLCY["ユーロ圏"]:null),re=/^\d{4}-\d\d-\d\d$/;return p&&typeof p.v==="number"&&isFinite(p.v)&&re.test(p.eff||"")&&re.test(p.dec||"")?p:null}
 function rval(s,k){if(YR===YEARS[YEARS.length-1]){var p=pol(k);if(p&&(!s.rl||p.eff>=s.rl.d)){var e=p.eff.split("-");return{v:[p.v,+e[0]],d:e,p:p}}if(s.rl){var d=s.rl.d.split("-");return{v:[s.rl.v,+d[0]],d:d}}}return{v:cat(s.r),d:null}}
+/* 最新の月・四半期の指標(macro.json。tools/macro.py を毎日 GitHub Actions で。持ち主の希望 2026-12-20: 年の値ではなく最新を)。
+   {got, c:{国名:{cp,ue,gr,lt,ms,mb,dep:{v,d:"2026-11" か "2026-Q3",s:出典}}}}。最新の年を見ているときだけ使う */
+var MAC=null;
+fetch("macro.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(j&&j.c&&typeof j.c==="object"){MAC=j.c;if(SEL)render()}}).catch(function(){});
+function mlast(){return YR===YEARS[YEARS.length-1]}
+function mget(k,h){var o=mlast()&&MAC&&MAC[k]&&MAC[k][h];return o&&typeof o.v==="number"&&isFinite(o.v)&&/^\d{4}-(\d\d|Q[1-4])$/.test(o.d||"")?o:null}
+function mlab(d,long){var y=d.slice(0,4),q=d[5]==="Q"?{1:"1-3",2:"4-6",3:"7-9",4:"10-12"}[d[6]]+"月":(+d.slice(5,7))+"月";return long?y+"年"+q:y.slice(2)+"年"+q}
 fetch("policy.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(j&&j.rates&&typeof j.rates==="object"){PLCY=j.rates;if(SEL)render()}}).catch(function(){});
 /* マスの説明。政策金利は、その値の中身(BIS の COMPILATION 欄)と時点を足す。ユーロ圏は 2024年9月から中銀預金金利、それより前は主要リファイナンス金利。
    米国は 2008年12月から誘導目標の範囲の中央値。中国は 2019年8月から1年物LPR(それより前は1年物の貸出基準金利)。320px でも3行に収まる長さにする */
-function chint(k,h){var t=CHINT[h]||"";if(h!=="r")return t;var s=window.CSTAT&&CSTAT.c[k],q=s&&rval(s,k),y=q&&q.v?q.v[1]:+YR,e=EUROA[k];
+function chint(k,h){var t=CHINT[h]||"";if(h!=="r"){var o=mget(k,h);if(o)return t+mlab(o.d,true)+"の値("+(o.d[5]==="Q"?"前年同期比":/^(cp|ms|mb)$/.test(h)?"前年同月比":"月の値")+"。"+esc(o.s)+")。";
+if(/^(dep|lt|ms|mb)$/.test(h))return t+(mlast()?"この国の値は公表されていないか、取れていません。":"最新の年を見ているときだけ出します。");return t}var s=window.CSTAT&&CSTAT.c[k],q=s&&rval(s,k),y=q&&q.v?q.v[1]:+YR,e=EUROA[k];
 if(k==="米国")t+=y>=2008?"米国はFRBの誘導目標の範囲の中央値です。":"米国はFRBの誘導目標です。";
 else if(e&&y>=e)t+=y>=2024?"ユーロ圏はECBの中銀預金金利です。":"ユーロ圏はECBの主要リファイナンス金利です。";
 else if(k==="中国")t+=y>=2019?"中国は貸出の基準となる1年物LPRです。":"中国は1年物の貸出基準金利です。";
@@ -430,11 +438,16 @@ function sg(v){return(v>=0?"+":"−")+Math.abs(v).toFixed(1)+"%"}
 var q=rval(s,k),r=q.v,rn=null,cn=k==="中国"&&r&&r[1]>=2019;
 if(q.d){r=[r[0],+YR];rn=q.p&&q.p.eff>TODAY?(cn?"LPR ":"")+(+q.d[1])+"/"+(+q.d[2])+"から":(cn?"LPR ":"最新 ")+(q.d[2]?(+q.d[1])+"/"+(+q.d[2]):(+q.d[1])+"月末")}
 else if(cn)rn="LPR"+(r[1]!==+YR?"("+r[1]+"年)":"");
-return '<div class="cg cg4">'+cell("r","政策金利",r,rtxt,null,rn)+cell("cp","物価上昇率",at(s.cp),pct1,function(v){return v<0||v>3?"wn":""})+cell("ue","失業率",at(s.ue),pct1)+cell("gr","経済成長率",at(s.gr),sg,function(v){return v>=0?"up":"dn"})+
+/* 最新の年を見ているときは、最新の月・四半期の値(macro.json)と「26年11月」。無ければ年の値 */
+function mc(h,t,f,cl,fb){var o=mget(k,h);return o?cell(h,t,[o.v,+YR],f,cl,mlab(o.d)):cell(h,t,fb||null,f,cl)}
+function p2(v){return(v<0?"−":"")+String(+Math.abs(v).toFixed(2))+"%"}
+function ud(v){return v>=0?"up":"dn"}
+return '<div class="cg cg4">'+cell("r","政策金利",r,rtxt,null,rn)+mc("dep","預金金利",p2)+mc("lt","長期金利",p2)+mc("cp","物価上昇率",pct1,function(v){return v<0||v>3?"wn":""},at(s.cp))+
+ mc("ue","失業率",pct1,null,at(s.ue))+mc("gr","経済成長率",sg,ud,at(s.gr))+mc("ms",'<span class="lf">マネーストック</span><span class="ls">通貨量</span>',sg)+mc("mb",'<span class="lf">マネタリーベース</span><span class="ls">資金供給量</span>',sg)+
  cell("g","GDP",at(s.g),usdM)+cell("pc",'1人<span class="ab">あたり</span>GDP',at(s.pc),pc)+cell("p","人口",at(s.p),pop)+cell("db","政府債務",at(s.db),function(v){return v.toFixed(0)+"%"})+'</div><p class="cih"></p>'}
 /* 指標の出典(1行) */
 function csrc(k){var s=window.CSTAT&&CSTAT.c[k];if(!s)return"";var a=[],tw=CSTAT.src.imf.indexOf(k)>=0;
-if(!tw&&(s.p||s.g||s.pc||s.gr))a.push("世界銀行");if(tw||s.cp||s.ue||s.db)a.push("IMF(直近は推計を含む)");if(s.r)a.push(rval(s,k).p?"各国中央銀行・BIS":"BIS");return a.length?"指標: "+a.join("・"):""}
+if(!tw&&(s.p||s.g||s.pc||s.gr))a.push("世界銀行");if(tw||s.cp||s.ue||s.db)a.push("IMF(直近は推計を含む)");if(s.r)a.push(rval(s,k).p?"各国中央銀行・BIS":"BIS");var ms=[];["cp","ue","gr","lt","ms","mb","dep"].forEach(function(h){var o=mget(k,h);if(o){var n=o.s.replace(/\(.*\)/,"");if(ms.indexOf(n)<0)ms.push(n)}});return a.length?"指標: "+a.join("・")+(ms.length?"(最新の月・四半期は "+ms.join("・")+")":""):""}
 /* 選んだ国の情報カード(地図のすぐ下) */
 function cinfo(D){var e=$("cinfo"),k=SEL;mapFill();if(!k){e.hidden=true;return}
 e.innerHTML='<div class="ch"><b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="cix" aria-label="閉じる">×</button></div>'+ciBody(k,D);e.hidden=false}
