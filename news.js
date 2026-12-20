@@ -356,4 +356,26 @@ $("hlx").addEventListener("click",()=>hlClose());
 addEventListener("popstate",()=>hlClose(true));
 addEventListener("keydown",e=>{if(e.key==="Escape"&&H.open)hlClose()});
 hb.addEventListener("click",e=>{const b=e.target.closest(".hlt button");if(!b)return;H.cat=b.dataset.c;LS.set("mg-hl-c",H.cat);hlRender()});
+/* ホーム画面のアプリ(standalone)では、外のリンクを「新しい窓」でなく同じ窓で開く(持ち主の希望 2026-12-20)。
+   iPhone はアプリの上に重なる画面(左上の「完了」で戻る)で開くので、Safari やヤフーのアプリへ移らない。
+   戻ったときにアプリが最初から読み直されても、開いていた画面(ニュース・先端技術ウォッチ・週のまとめ)と位置に戻す(sessionStorage mg-ret、30分まで)。 */
+const SA=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
+document.addEventListener("click",e=>{
+ const a=e.target.closest&&e.target.closest('a[target="_blank"]');
+ if(!a||!SA()||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey)return;
+ let u;try{u=new URL(a.href,location.href)}catch(x){return}
+ if(u.protocol!=="https:"||u.origin===location.origin)return;
+ e.preventDefault();
+ SS.set("mg-ret",JSON.stringify(H.open?{s:"hl",y:hb.scrollTop}:N.open?{s:"nw",wk:W.on,y:body.scrollTop}:{s:"home",y:scrollY}));
+ SS.set("mg-ret-t",String(Date.now()));
+ location.href=u.href;
+},true);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>{SS.del("mg-ret");SS.del("mg-ret-t")},1500)});
+{const r=SS.get("mg-ret"),t=+SS.get("mg-ret-t")||0;SS.del("mg-ret");SS.del("mg-ret-t");
+ let o=null;try{o=JSON.parse(r||"null")}catch(e){}
+ if(o&&Date.now()-t<1800e3){const y=+o.y||0;
+  if(o.s==="hl"){hlOpen();const go=()=>{hb.scrollTop=y};go();hlLoad().then(go)}
+  else if(o.s==="nw"){open(!!o.wk);const go=()=>{body.scrollTop=y};go();(o.wk?wkLoad():load()).then(()=>requestAnimationFrame(go))}
+  else if(o.s==="home")addEventListener("load",()=>scrollTo(0,y),{once:true})}}
 })();
