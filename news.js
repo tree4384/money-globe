@@ -1,6 +1,7 @@
 /* 先端技術ウォッチ(アプリの中のニュース画面)。
-   news.json(毎朝の定期チェックが更新)を読み、新聞の一面のように出す。下のバーの #twl で開き、下の「閉じる」で閉じる。
-   まだ見ていない日の記事があれば #twl に点(localStorage mg-nw-seen = 見た最新の日付)。 */
+   news.json(毎朝の定期チェックが更新)を読み、新聞の一面のように出す。下のバーの「ニュース」(#hlo)で開くニュースの画面と、画面の下のボタン(#hltw / #nwsw)で切り替える。下の「閉じる」で閉じる。
+   下のバーの「今週のAI・ガジェット」(#twl)は同じ画面を週のまとめで開く。
+   まだ見ていない日の記事があれば #hlo と #hltw に点(localStorage mg-nw-seen = 見た最新の日付)。 */
 (() => {
 const FIELDS=[["space","宇宙"],["defense","防衛"],["energy","エネルギー・電力網"],["ai","AI・エージェント"],["robotics","フィジカルAI・ロボット"],["datacenter","データセンター"],["semi","半導体・光電融合"],["quantum","量子"],["network","通信・IOWN・6G"],["xr","AR/AIグラス"],["security","サイバーセキュリティ"],["fintech","金融IT・決済・ID・暗号"],["digital","デジタル基盤・分散処理"],["emerging","新興技術"]];
 const FL=Object.fromEntries(FIELDS), STAGES=["研究","試作・実証","商用化準備","商用化"], WD="日月火水木金土";
@@ -115,7 +116,7 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 .ptr.go i{border-color:var(--acc);border-top-color:transparent}.ptr.run i{animation:ptrs .8s linear infinite}
 @keyframes ptrs{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.ptr.run i{animation:none}}
-#nwwk{position:relative}#nwwk.new::before{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#ffd84a}
+#hlo{position:relative}#hlo.new::before,#hltw.new::before{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#ffd84a}
 .wkw{display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;padding-bottom:2px}.wkw button{flex:none;min-height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--sub);font-size:12px}.wkw button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
 .wki{margin:10px 0 0;font-size:14px;color:var(--ink)}.wkn{margin:8px 0 0;font-size:13px;color:var(--sub)}
 .wkb{margin-top:10px}.wkb h4{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:0;font-size:13px}.wkb h4 small{font-weight:400;color:var(--sub);font-size:11px;white-space:nowrap}
@@ -128,8 +129,8 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 @media(min-width:760px){#nwbar button{flex:0 1 520px}.nwl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}.nwl .nwa{aspect-ratio:4/3;max-height:none}.nwl .nwk{margin-top:0}#nwbar{justify-content:center}#nwbar button{flex:0 1 240px}}
 @media(max-width:480px){#nw dl{grid-template-columns:minmax(0,1fr);gap:0}#nw dd{margin-bottom:6px}}
 </style>`);
-document.body.insertAdjacentHTML("beforeend",`<div id="nw" role="dialog" aria-modal="true" aria-labelledby="nwt" hidden><div id="nwb"></div><div id="nwbar"><button type="button" id="nwwk" aria-pressed="false">今週のAI・ガジェット</button><button type="button" class="pri" id="nwx">閉じる</button></div></div>`);
-const $=i=>document.getElementById(i), body=$("nwb"), btn=$("twl");
+document.body.insertAdjacentHTML("beforeend",`<div id="nw" role="dialog" aria-modal="true" aria-labelledby="nwt" hidden><div id="nwb"></div><div id="nwbar"><button type="button" id="nwsw">ニュース</button><button type="button" class="pri" id="nwx">閉じる</button></div></div>`);
+const $=i=>document.getElementById(i), body=$("nwb"), btn=$("hlo"), wdock=$("twl");
 /* 引っ張って更新: いちばん上で下に引っ張り、離すと fn()(Promise)を呼ぶ。72px 以上で「離して更新」 */
 function ptr(sc,fn){
  const el=document.createElement("div");el.className="ptr";el.setAttribute("aria-live","polite");el.innerHTML="<i></i><span></span>";sc.before(el);
@@ -212,7 +213,7 @@ function render(){
  h+=`<div class="nwf"><div class="nwch" role="group" aria-label="分野で絞り込む">${chipsH()}</div><input type="search" id="nwq" placeholder="企業名・技術名で検索" aria-label="企業名・技術名で検索" value="${esc(N.q)}"></div><div id="nwback">${backH()}</div><p class="nwft">記事は毎朝の定期チェックが重要な新情報のあった日だけ追加します。写真と出典は掲載元のものです。</p>`;
  body.innerHTML=h;
 }
-function badge(){const d=N.items[0]?.date||"";btn.classList.toggle("new",!!d&&d>(LS.get("mg-nw-seen")||""));btn.setAttribute("aria-label","先端技術ウォッチ"+(btn.classList.contains("new")?"(新しい記事あり)":""))}
+function badge(){const d=N.items[0]?.date||"",nw=!!d&&d>(LS.get("mg-nw-seen")||"");btn.classList.toggle("new",nw);btn.setAttribute("aria-label","ニュース"+(nw?"(先端技術ウォッチに新しい記事あり)":""));const t=$("hltw");if(t){t.classList.toggle("new",nw);t.setAttribute("aria-label","先端技術ウォッチ"+(nw?"(新しい記事あり)":""))}}
 let loading=null;
 function load(){
  if(loading)return loading;
@@ -220,22 +221,24 @@ function load(){
  loading=fetch("news.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{N.items=arr(j.items).filter(x=>x&&x.title&&x.date);N.updated=j.updated||"";N.checked=j.checked&&typeof j.checked==="object"?j.checked:null;N.st="ok"}).catch(()=>{N.st="err"}).finally(()=>{loading=null;badge();if(N.open)render()});
  return loading;
 }
-let lastY=0;
-function open(){
- wkMode(false);wkLoad();
- N.open=true;lastY=scrollY;$("nw").hidden=false;document.documentElement.style.overflow="hidden";render();body.scrollTop=0;
- if(N.items[0])LS.set("mg-nw-seen",N.items[0].date);badge();
- load().then(()=>{if(N.items[0]){LS.set("mg-nw-seen",N.items[0].date);badge()}});
+let lastY=0,from=btn;
+// wk=true: 週のまとめで開く。sw: ニュースの画面から切り替えたとき {y}(履歴は増やさず、閉じたら最初の画面の元の位置へ)
+function open(wk,sw){
+ wkMode(!!wk);wkLoad();
+ N.open=true;if(sw){lastY=sw.y;from=btn}else{lastY=scrollY;from=wk?wdock:btn}
+ $("nw").hidden=false;document.documentElement.style.overflow="hidden";render();body.scrollTop=0;
+ const seen=()=>{if(!W.on&&N.items[0]){LS.set("mg-nw-seen",N.items[0].date);badge()}};seen();
+ load().then(seen);
  if(Date.now()-VI.at>60000)viLoad();
- try{history.pushState({nw:1},"")}catch(e){}
+ try{sw?history.replaceState({nw:1},""):history.pushState({nw:1},"")}catch(e){}
  $("nwt")?.focus?.({preventScroll:true});
 }
-function close(fromPop){if(!N.open)return;N.open=false;$("nw").hidden=true;document.documentElement.style.overflow="";scrollTo(0,lastY);btn.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.nw)try{history.back()}catch(e){}}
-btn.addEventListener("click",e=>{e.preventDefault();open()});
+function close(fromPop){if(!N.open)return;N.open=false;$("nw").hidden=true;document.documentElement.style.overflow="";scrollTo(0,lastY);from.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.nw)try{history.back()}catch(e){}}
+wdock.addEventListener("click",e=>{e.preventDefault();open(true)});
 /* 週1回(月曜の朝)の「AI性能ランキング・最新ガジェット・展示会」。weekly.json(月曜の定期チェックが更新)を読み、
-   下のバーの #nwwk で先端技術ウォッチと切り替える。まだ見ていない週があれば #nwwk に点(localStorage mg-wk-seen)。 */
+   最初の画面の下のバーの #twl で開く。まだ見ていない週があれば #twl に点(localStorage mg-wk-seen)。 */
 const W={on:false,st:"",weeks:[],i:0,loading:null};
-const wbtn=$("nwwk");
+const wbtn=wdock, sbtn=$("nwsw");
 function wkDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");if(!m)return esc(d);const t=new Date(+m[1],m[2]-1,+m[3]);return `${+m[2]}/${+m[3]}(${WD[t.getDay()]})`}
 function wkA(t,u){const h=url(u);return h?`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}
 function wkBadge(){const d=W.weeks[0]?.date||"";wbtn.classList.toggle("new",!!d&&d>(LS.get("mg-wk-seen")||""))}
@@ -246,7 +249,7 @@ function wkLoad(){
  W.loading=fetch("weekly.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{W.weeks=arr(j.weeks).filter(x=>x&&x.date).sort((a,b)=>a.date<b.date?1:-1);if(W.i>=W.weeks.length)W.i=0;W.st="ok"}).catch(()=>{W.st=W.weeks.length?"ok":"err"}).finally(()=>{W.loading=null;wkBadge();wkSeen();if(N.open&&W.on)render()});
  return W.loading;
 }
-function wkMode(on){W.on=on;wbtn.textContent=on?"先端技術ウォッチ":"今週のAI・ガジェット";wbtn.setAttribute("aria-pressed",String(on));if(N.open){render();body.scrollTop=0;$("nwt")?.focus?.({preventScroll:true})}wkSeen()}
+function wkMode(on){W.on=on;sbtn.hidden=on;if(N.open){render();body.scrollTop=0;$("nwt")?.focus?.({preventScroll:true})}wkSeen()}
 function wkH(){
  let h=`<h2 class="t" id="nwt" tabindex="-1">今週のAI・ガジェット・展示会</h2>`;
  const w=W.weeks[W.i];
@@ -269,7 +272,7 @@ function wkH(){
  h+=`<p class="nwft">毎週月曜の朝の定期チェックが、主要なランキングサイト・ニュース・展示会の公式サイトを調べて入れています。</p>`;
  return h;
 }
-wbtn.addEventListener("click",()=>wkMode(!W.on));
+sbtn.addEventListener("click",()=>{N.open=false;$("nw").hidden=true;hlOpen({y:lastY})});
 body.addEventListener("click",e=>{const b=e.target.closest(".wkw button");if(!b)return;W.i=+b.dataset.wk||0;render();body.scrollTop=0});
 ptr(body,()=>W.on?wkLoad():Promise.all([load(),viLoad()]));
 $("nwx").addEventListener("click",()=>close());
@@ -278,7 +281,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&N.open)close()});
 body.addEventListener("click",e=>{const b=e.target.closest(".nwch button");if(!b)return;N.field=b.dataset.f;LS.set("mg-nw-f",N.field);body.querySelectorAll(".nwch button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("nwback").innerHTML=backH()});
 body.addEventListener("input",e=>{if(e.target.id!=="nwq")return;N.q=e.target.value.trim();$("nwback").innerHTML=backH()});
 // 起動から少しあとに読み込んで「新しい記事」の点を出す。アプリに戻ったときも(1時間以上たっていれば)読み直す。
-let lastLoad=0;const soon=()=>{lastLoad=Date.now();load()};
+let lastLoad=0;const soon=()=>{lastLoad=Date.now();load();wkLoad()};
 setTimeout(soon,2500);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastLoad>3600e3)soon()});
 
@@ -304,9 +307,9 @@ a.hlr .ph img{width:100%;height:100%;object-fit:cover;display:block}
 a.hll:active,a.hlr:active{background:var(--card)}
 @media(min-width:760px){.hlg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}}
 </style>`);
-document.body.insertAdjacentHTML("beforeend",`<div id="hl" role="dialog" aria-modal="true" aria-labelledby="hlt" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);flex-direction:column"><div id="hlbd" style="flex:1;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 10px) 14px 20px"></div><div id="hlbar" class="nwbar2"><button type="button" class="pri" id="hlx">閉じる</button></div></div>`);
+document.body.insertAdjacentHTML("beforeend",`<div id="hl" role="dialog" aria-modal="true" aria-labelledby="hlt" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);flex-direction:column"><div id="hlbd" style="flex:1;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 10px) 14px 20px"></div><div id="hlbar" class="nwbar2"><button type="button" id="hltw">先端技術ウォッチ</button><button type="button" class="pri" id="hlx">閉じる</button></div></div>`);
 $("hlbar").style.cssText="display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)";
-for(const b of $("hlbar").children)b.style.cssText="flex:1;max-width:520px;margin:0 auto;min-height:42px;border-radius:11px;border:1px solid "+(b.classList.contains("pri")?"var(--acc)":"var(--line)")+";background:"+(b.classList.contains("pri")?"var(--acc)":"var(--card)")+";color:"+(b.classList.contains("pri")?"#04121f":"var(--ink)")+";font-size:14px;font-weight:600";
+for(const b of $("hlbar").children)b.style.cssText="position:relative;flex:1;max-width:520px;margin:0 auto;min-height:42px;border-radius:11px;border:1px solid "+(b.classList.contains("pri")?"var(--acc)":"var(--line)")+";background:"+(b.classList.contains("pri")?"var(--acc)":"var(--card)")+";color:"+(b.classList.contains("pri")?"#04121f":"var(--ink)")+";font-size:14px;font-weight:600";
 const hb=$("hlbd"), hbtn=$("hlo");
 const ago=d=>{const t=new Date(d);if(isNaN(t))return"";const m=Math.round((Date.now()-t)/60000);return m<1?"たった今":m<60?m+"分前":m<1440?Math.floor(m/60)+"時間前":`${t.getMonth()+1}/${t.getDate()}`};
 const hm2=d=>{const t=new Date(d);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
@@ -337,14 +340,17 @@ function hlLoad(){
  return hlLoading;
 }
 let hlY=0;
-function hlOpen(){
- H.open=true;hlY=scrollY;$("hl").hidden=false;$("hl").style.display="flex";document.documentElement.style.overflow="hidden";hlRender();hb.scrollTop=0;
+// sw: 先端技術ウォッチの画面から切り替えたとき {y}(履歴は増やさない)
+function hlOpen(sw){
+ sw=sw&&typeof sw.y==="number"?sw:null;
+ H.open=true;hlY=sw?sw.y:scrollY;$("hl").hidden=false;$("hl").style.display="flex";document.documentElement.style.overflow="hidden";hlRender();hb.scrollTop=0;
  if(Date.now()-H.at>300000)hlLoad();
- try{history.pushState({hl:1},"")}catch(e){}
+ try{sw?history.replaceState({hl:1},""):history.pushState({hl:1},"")}catch(e){}
  $("hlt")?.focus?.({preventScroll:true});
 }
 function hlClose(fromPop){if(!H.open)return;H.open=false;$("hl").hidden=true;$("hl").style.display="none";document.documentElement.style.overflow="";scrollTo(0,hlY);hbtn.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.hl)try{history.back()}catch(e){}}
-hbtn.addEventListener("click",hlOpen);
+hbtn.addEventListener("click",()=>hlOpen());
+$("hltw").addEventListener("click",()=>{H.open=false;$("hl").hidden=true;$("hl").style.display="none";open(false,{y:hlY})});badge();
 ptr(hb,()=>{H.at=0;return hlLoad()});
 $("hlx").addEventListener("click",()=>hlClose());
 addEventListener("popstate",()=>hlClose(true));

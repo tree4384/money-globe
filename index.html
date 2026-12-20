@@ -48,14 +48,24 @@ header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-spa
 #cinfo .ch{display:flex;align-items:center;gap:8px}#cinfo .ch b{font-size:16px;color:var(--ink)}
 #cix{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--card2);color:var(--ink);font-size:16px;line-height:1}
 .ci .cg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}.ci .cg div{display:flex;flex-direction:column;min-width:0}.ci .cg small{font-size:12px}.ci .cg b{font-size:14px;color:var(--ink);white-space:nowrap}.ci .cg b.up{color:var(--in)}.ci .cg b.dn{color:var(--ng)}
-.ci .cg4{grid-template-columns:repeat(4,1fr);margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}
-.ci .cg4 small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ci .cg4 b{font-size:13px}
-@media (max-width:359px){.ci .cg4{grid-template-columns:repeat(2,1fr)}}
+/* 国の指標(cstat): 4列×2段。列の幅は中身に合わせ(GDP など長い数字の列を広く)、狭い画面でも4列のまま。マスを押すと下の行(.cih)に意味を出す */
+.ci .cg4{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:3px 6px;margin-top:6px;padding-top:5px;border-top:1px solid var(--line)}
+.ci .cg4>div{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:6px}
+.ci .cg4>div.on small{color:var(--acc)}
+.ci .cg4 small{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .cg4 b{font-size:13px;line-height:1.3}.ci .cg4 b.wn{color:var(--ng)}
+.ci .cg4 i{line-height:1.2;white-space:nowrap}
+.ci .cih{margin:3px 0 0;font-size:11px;line-height:1.35;color:var(--sub)}
+#cinfo .cih:empty::before{content:"マスを押すと指標の意味を表示します"}
+.row .ci .cih{display:none}
+@media (max-width:359px){.ci .cg b{font-size:13px}.ci .cg4{gap:3px 4px}.ci .cg4 b{font-size:12px;letter-spacing:-.02em}}
 .ci i{font-style:normal;font-size:11px}.ci i.up{color:var(--in)}.ci i.dn{color:var(--ng)}
-.ci .trd{margin-top:6px}.ci .trd svg{display:block;width:100%;height:56px}.ci .trl{display:flex;justify-content:space-between;font-size:10px;color:var(--sub)}.ci .trl i{display:inline-block;width:10px;height:2px;margin:0 3px 3px 6px;vertical-align:middle}
-.ci p{margin:4px 0 0;line-height:1.45}.ci p span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .trd{margin-top:4px}.ci .trd svg{display:block;width:100%;height:42px}.ci .trl{display:flex;justify-content:space-between;font-size:10px;color:var(--sub)}.ci .trl i{display:inline-block;width:10px;height:2px;margin:0 3px 3px 6px;vertical-align:middle}
+.ci p{margin:3px 0 0;line-height:1.35}.ci p span{display:block}
 .row .ci.det{margin:8px 0 2px 28px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+/* 一覧の行の中のカードは地図のカードより狭いので、399px以下は左の空きをなくして字を少し小さく。359px以下は「1人あたりGDP」を「1人GDP」(.ab を隠す)、推移グラフを36px に */
+@media (max-width:399px){.row.on{padding-left:8px;padding-right:8px}.row .ci.det{margin:4px 0 0;padding:6px}.row .ci .cg b{font-size:13px}.row .ci .cg4{gap:3px 4px}.row .ci .cg4 b{font-size:12px;letter-spacing:-.02em}}
+@media (max-width:359px){.row .ci .cg b{font-size:12px}.row .ci .cg4 .ab{display:none}.row .ci .trd svg{height:36px}}
 .more{display:block;width:100%;margin-top:8px;min-height:44px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--acc);font-size:14px}
 /* 相場の箱: 2列×5段(国債2枚は自前、ほかは TradingView)。高さ82px・すき間4px(下のバーの分を空けて最初の画面に収める) */
 #tvw{display:grid;grid-template-columns:1fr 1fr;gap:4px}.tvq{position:relative;height:82px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.tvq .tvs{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -91,7 +101,7 @@ main{max-width:760px;margin:auto;padding:4px 14px 28px}
 #dock .pri:active{filter:brightness(.9);background:var(--acc)}
 #dock .pri::after{content:"";width:7px;height:7px;border-top:1.8px solid currentColor;border-right:1.8px solid currentColor;transform:rotate(45deg);margin-left:1px}
 @media(max-width:400px){.kc{padding:8px}.kc b{font-size:15px;letter-spacing:-.01em}}
-/* 320px(iPhone SE 初代)でも「先端技術ウォッチ ›」が切れないように */
+/* 320px(iPhone SE 初代)でも「今週のAI・ガジェット ›」が切れないように */
 @media(max-width:359px){#dock{gap:6px;padding-left:8px;padding-right:8px}#dock>*{font-size:13px;padding:0 4px}}
 /* スマホ: 最初の画面(ヘッダー・年のゲージ・地図・相場10枚)が下のバーの上にスクロールなしで収まるように、地図の高さを画面に合わせる。
    --fx = 地図以外の高さの合計(下のバーを含む)。上の部品の高さを変えたら測り直す(390×763 で最後の相場の箱の下端 ≦ 763 − 下のバー) */
@@ -147,7 +157,7 @@ main{max-width:760px;margin:auto;padding:4px 14px 28px}
 </header>
 <div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="home">全体</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
 <main><section id="tv" hidden aria-label="相場"><div id="tvw"></div></section><div id="panel1"></div><div id="panel"></div></main>
-<nav id="dock" aria-label="よく使う操作"><button type="button" id="hlo">ニュース</button><button type="button" class="pri" id="twl">先端技術<span class="tw2">ウォッチ</span></button></nav>
+<nav id="dock" aria-label="よく使う操作"><button type="button" id="hlo">ニュース</button><button type="button" class="pri" id="twl">今週のAI・ガジェット</button></nav>
 <script src="vendor/d3.min.js"></script>
 <script src="data.js"></script>
 <script src="stats.js"></script>
@@ -372,17 +382,52 @@ var ex=[];if(o3.length)ex.push('主な輸出先: '+o3.map(function(f){return esc
 /* 輸入元は、主要16か国が報告した輸出から見たもの */
 if(i3.length)ex.push('主な輸入元(主要16か国): '+i3.map(function(f){return esc(sn(f[0]))+' '+oku(f[2])}).join('、'));
 if(D.FD[k])ex.push('対内直接投資('+FDIY+'年): '+usdM(D.FD[k]));
-if(window.CSTAT&&CSTAT.c[k])ex.push('人口・GDP: '+(CSTAT.src.imf.indexOf(k)>=0?'IMF':'世界銀行'));
+var cs=csrc(k);if(cs)ex.push(cs);
 if(fx)ex.push('為替レート: 1'+CURJ[fx.c]+' '+fx.y+(fx.ch==null?'':'(前日比 '+(fx.ch>=0?'+':'')+fx.ch.toFixed(2)+'%)'));
 if(ex.length)h+='<p><span>'+ex.join('</span><span>')+'</span></p>';
 return h}
-/* 国の基本データ(人口・GDP・1人あたりGDP・実質経済成長率)。その年の値が無いときは、それより前の最新の値と年を出す */
-function cstat(k){var s=window.CSTAT&&CSTAT.c[k];if(!s)return"";var yi=+YR-CSTAT.y0;
-function at(a){if(!a||yi<0)return null;for(var i=Math.min(yi,a.length-1);i>=0;i--)if(a[i]!=null)return[a[i],CSTAT.y0+i];return null}
-function cell(t,a,f,cl){return '<div><small>'+t+'</small><b'+(cl&&a?' class="'+cl(a[0])+'"':'')+'>'+(a?f(a[0]):'—')+'</b>'+(a&&a[1]!==+YR?'<i>('+a[1]+'年)</i>':'')+'</div>'}
+/* 国の指標(4列×2段)。上段: 政策金利・物価上昇率・失業率・経済成長率、下段: GDP・1人あたりGDP・人口・政府債務。
+   その年の値が無いときは、それより前の最新の値と年を出す。政策金利は、最新の年を見ているときは BIS の最新日の値と日付 */
+var CHINT={r:"政策金利: 中央銀行が決める金利で、預金・ローン金利の目安です。",
+cp:"物価上昇率: 消費者物価の前年比です。2%前後が目安で、高いほどお金の価値が早く下がります。",
+ue:"失業率: 働く意思のある人のうち、仕事がない人の割合です。低いほど雇用が安定しています。",
+gr:"経済成長率: 物価の影響を除いた実質GDPの前年比です。景気の勢いを表します。",
+g:"GDP: 国内で1年間に生み出された付加価値の合計(米ドル換算)です。経済の規模を表します。",
+pc:"1人あたりGDP: GDPを人口で割った値です。生活の豊かさの目安になります。",
+p:"人口: その年の推計人口です。",
+db:"政府債務: 政府の借入れの残高をGDPと比べた割合です。高いほど財政の負担が重くなります。"};
+/* ユーロ圏の国とユーロを導入した年(wb_stats.py の EURO と同じ)。導入した年から ECB の値 */
+var EUROA={"ドイツ":1999,"フランス":1999,"イタリア":1999,"スペイン":1999,"オランダ":1999,"ベルギー":1999,"オーストリア":1999,"アイルランド":1999,"フィンランド":1999,"ポルトガル":1999,"ルクセンブルク":1999,"ギリシャ":2001,"スロベニア":2007,"キプロス":2008,"マルタ":2008,"スロバキア":2009,"エストニア":2011,"ラトビア":2014,"リトアニア":2015,"クロアチア":2023,"ブルガリア":2026};
+/* 見ている年の値(無ければそれより前の最新の値)と年 */
+function cat(a){var yi=+YR-CSTAT.y0;if(!a||yi<0)return null;for(var i=Math.min(yi,a.length-1);i>=0;i--)if(a[i]!=null)return[a[i],CSTAT.y0+i];return null}
+/* 政策金利: 最新の年を見ていて BIS の最新値(rl)があればその値と日付、無ければ年ごとの値。{v:[値,年],d:日付 or null} */
+function rval(s){if(YR===YEARS[YEARS.length-1]&&s.rl){var d=s.rl.d.split("-");return{v:[s.rl.v,+d[0]],d:d}}return{v:cat(s.r),d:null}}
+/* マスの説明。政策金利は、その値の中身(BIS の COMPILATION 欄)と時点を足す。ユーロ圏は 2024年9月から中銀預金金利、それより前は主要リファイナンス金利。
+   米国は 2008年12月から誘導目標の範囲の中央値。中国は 2019年8月から1年物LPR(それより前は1年物の貸出基準金利)。320px でも3行に収まる長さにする */
+function chint(k,h){var t=CHINT[h]||"";if(h!=="r")return t;var s=window.CSTAT&&CSTAT.c[k],q=s&&rval(s),y=q&&q.v?q.v[1]:+YR,e=EUROA[k];
+if(k==="米国")t+=y>=2008?"米国はFRBの誘導目標の範囲の中央値です。":"米国はFRBの誘導目標です。";
+else if(e&&y>=e)t+=y>=2024?"ユーロ圏はECBの中銀預金金利です。":"ユーロ圏はECBの主要リファイナンス金利です。";
+else if(k==="中国")t+=y>=2019?"中国は貸出の基準となる1年物LPRです。":"中国は1年物の貸出基準金利です。";
+if(q&&q.d)t+=q.d[0]+"年"+(+q.d[1])+"月"+(q.d[2]?(+q.d[2])+"日":"末")+"時点。";
+else if(q&&q.v)t+=q.v[1]+"年末時点。";
+return t}
+function rtxt(v){return(v<0?"−":"")+String(+Math.abs(v).toFixed(3))+"%"}
+function cstat(k){var s=window.CSTAT&&CSTAT.c[k];if(!s)return"";var at=cat;
+function cell(h,t,a,f,cl,note){return '<div data-h="'+h+'"><small>'+t+'</small><b'+(cl&&a?' class="'+cl(a[0])+'"':'')+'>'+(a?f(a[0]):'—')+'</b>'+(note?'<i>'+note+'</i>':a&&a[1]!==+YR?'<i>('+a[1]+'年)</i>':'')+'</div>'}
 function pop(p){return p>=1e8?(p/1e8).toFixed(2)+"億人":p>=1e6?n0(p/1e4)+"万人":p>=1e4?(p/1e4).toFixed(1)+"万人":n0(p)+"人"}
 function pc(v){return v>=1e4?(v/1e4).toFixed(1)+"万ドル":n0(v)+"ドル"}
-return '<div class="cg cg4">'+cell("人口",at(s.p),pop)+cell("GDP",at(s.g),usdM)+cell("1人あたりGDP",at(s.pc),pc)+cell("経済成長率",at(s.gr),function(v){return(v>=0?"+":"−")+Math.abs(v).toFixed(1)+"%"},function(v){return v>=0?"up":"dn"})+'</div>'}
+function pct1(v){return v.toFixed(1)+"%"}
+function sg(v){return(v>=0?"+":"−")+Math.abs(v).toFixed(1)+"%"}
+/* 政策金利: 最新の年なら最新日の値(「最新 12/15」。月次しか無いときは「最新 11月末」。年と出典はマスを押した説明に出す)。
+   中国は政策金利ではなく1年物LPR なので「LPR」と付ける */
+var q=rval(s),r=q.v,rn=null,cn=k==="中国"&&r&&r[1]>=2019;
+if(q.d){r=[r[0],+YR];rn=(cn?"LPR ":"最新 ")+(q.d[2]?(+q.d[1])+"/"+(+q.d[2]):(+q.d[1])+"月末")}
+else if(cn)rn="LPR"+(r[1]!==+YR?"("+r[1]+"年)":"");
+return '<div class="cg cg4">'+cell("r","政策金利",r,rtxt,null,rn)+cell("cp","物価上昇率",at(s.cp),pct1,function(v){return v<0||v>3?"wn":""})+cell("ue","失業率",at(s.ue),pct1)+cell("gr","経済成長率",at(s.gr),sg,function(v){return v>=0?"up":"dn"})+
+ cell("g","GDP",at(s.g),usdM)+cell("pc",'1人<span class="ab">あたり</span>GDP',at(s.pc),pc)+cell("p","人口",at(s.p),pop)+cell("db","政府債務",at(s.db),function(v){return v.toFixed(0)+"%"})+'</div><p class="cih"></p>'}
+/* 指標の出典(1行) */
+function csrc(k){var s=window.CSTAT&&CSTAT.c[k];if(!s)return"";var a=[],tw=CSTAT.src.imf.indexOf(k)>=0;
+if(!tw&&(s.p||s.g||s.pc||s.gr))a.push("世界銀行");if(tw||s.cp||s.ue||s.db)a.push("IMF(直近は推計を含む)");if(s.r)a.push("BIS");return a.length?"指標: "+a.join("・"):""}
 /* 選んだ国の情報カード(地図のすぐ下) */
 function cinfo(D){var e=$("cinfo"),k=SEL;mapFill();if(!k){e.hidden=true;return}
 e.innerHTML='<div class="ch"><b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="cix" aria-label="閉じる">×</button></div>'+ciBody(k,D);e.hidden=false}
@@ -390,14 +435,26 @@ e.innerHTML='<div class="ch"><b>'+esc(k)+'</b><span>'+YR+'年</span><button type
 function render(){$("yrbar").hidden=false;var y=window.scrollY,off=$("gwrap").getBoundingClientRect().bottom<($("yrbar").getBoundingClientRect().bottom||0),a=$("panel").getBoundingClientRect().top,hh=rAll().split("<!--SPLIT-->");$("panel1").innerHTML=hh[0];$("panel").innerHTML=hh[1]||"";if(window.scrollY!==y)window.scrollTo(0,y);
 if(off){var d=$("panel").getBoundingClientRect().top-a;if(d)window.scrollBy(0,d)}}
 /* 国を選ぶ(同じ国をもう一度で外す)。一覧から選んだときは地図をその国へ寄せる */
-function pick(k,fromMap){SEL=SEL===k?null:k;render();if(!SEL||fromMap)return;
+/* 地図で国を選んだとき: カードの下端が下のバーに隠れる・画面の外になるときだけ、カード全体が見える所まで動かす
+   (上端はヘッダーと年のゲージより下に。カードの方が高いときは上端を合わせる) */
+function fitCard(el){var e=el&&el.nodeType?el:$("cinfo");if(!e||e.hidden)return;var r=e.getBoundingClientRect(),dk=$("dock"),bot=dk&&getComputedStyle(dk).position==="fixed"?dk.getBoundingClientRect().top:window.innerHeight,
+yb=$("yrbar"),top=Math.max(document.querySelector("header").getBoundingClientRect().bottom,yb&&!yb.hidden&&getComputedStyle(yb).position==="sticky"?yb.getBoundingClientRect().bottom:0),d=r.bottom+6-bot;
+if(d<=0)return;d=Math.min(d,r.top-top-6);if(d>0)window.scrollBy({top:d,behavior:smooth()})}
+/* 一覧の行から選んだときは、開いた行(中のカード)が下のバーに隠れるときだけ同じように動かす */
+function fitRow(k){var r=[].filter.call(document.querySelectorAll(".row[data-k]"),function(x){return x.getAttribute("data-k")===k&&x.querySelector(".ci.det")})[0];if(r)fitCard(r)}
+function pick(k,fromMap){SEL=SEL===k?null:k;render();if(SEL&&fromMap)requestAnimationFrame(fitCard);if(!SEL||fromMap)return;
+requestAnimationFrame(function(){fitRow(k)});
 var p=P(k);if(!p&&COUNTRIES&&MAP){var f=COUNTRIES.filter(function(x){return x.properties.n===EN[k]})[0];if(f&&isFinite(f.__c[0])){var ll=MAP.proj.invert(f.__c);if(ll)p=[ll[1],ll[0]]}}
 if(p)view(p[0],p[1],2.2)}
 $("panel1").addEventListener("click",function(e){var r=e.target.closest(".row");if(r)pick(r.getAttribute("data-k"))});
 $("panel").addEventListener("click",function(e){var cx=e.target.closest("[data-col]");if(cx){var id=cx.getAttribute("data-col");COL[id]=!COL[id];try{localStorage.setItem("mg-col",JSON.stringify(COL))}catch(x){}render();return}
 if(e.target.closest("#allc")){ALLC=!ALLC;render();return}
 var r=e.target.closest(".row");if(!r)return;var pk=r.getAttribute("data-p");if(pk){PSEL=PSEL===pk?null:pk;render();return}pick(r.getAttribute("data-k"))});
-$("cinfo").addEventListener("click",function(e){if(e.target.closest("#cix")){SEL=null;render()}});
+$("cinfo").addEventListener("click",function(e){if(e.target.closest("#cix")){SEL=null;render();return}
+/* 指標のマスを押すと、下の行にその意味を出す(もう一度押すと消す) */
+var c=e.target.closest(".cg4>div[data-h]");if(!c)return;var on=c.classList.contains("on"),q=$("cinfo").querySelector(".cih");
+$("cinfo").querySelectorAll(".cg4>div.on").forEach(function(x){x.classList.remove("on")});
+if(q)q.textContent=on?"":chint(SEL,c.getAttribute("data-h"));if(!on)c.classList.add("on");fitCard()});
 $("home").addEventListener("click",function(){SEL=null;render();home()});
 $("zin").addEventListener("click",function(){zoom(.6)});$("zout").addEventListener("click",function(){zoom(1.6)});
 /* 下のバー(親指の届くところ): 地図(いちばん上へ。上にいるときは地図を全体に戻す)・国一覧・先端技術ウォッチ */

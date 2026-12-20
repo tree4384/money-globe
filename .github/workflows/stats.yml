@@ -1,9 +1,9 @@
-name: 国の基本データ(人口・GDP)の更新
-# 世界銀行(台湾は IMF)から人口・GDP・1人あたりGDP・経済成長率を取り、stats.js が変わったときだけ main に入れる。
-# 数字は年に数回しか変わらないので、月に1回(毎月21日 日本時間 12:17)。手動でも動かせる。
+name: 国の基本データ(人口・GDP・物価・金利など)の更新
+# 世界銀行(人口・GDP・1人あたりGDP・経済成長率。台湾は IMF)・IMF(物価上昇率・失業率・政府債務)・BIS(政策金利)から取り、
+# stats.js が変わったときだけ main に入れる。政策金利は動くので週に1回(毎週月曜 日本時間 12:17)。手動でも動かせる。
 on:
   schedule:
-    - cron: "17 3 21 * *"
+    - cron: "17 3 * * 1"
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,5 +23,5 @@ jobs:
           if git diff --quiet -- stats.js; then echo "変化なし"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898+github-actions[bot]@users.noreply.github.com"
-          git add stats.js && git commit -q -m "国の基本データ(人口・GDP)を更新"
+          git add stats.js && git commit -q -m "国の基本データ(人口・GDP・物価・金利など)を更新"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 10; done
