@@ -221,7 +221,7 @@ function render(){
  if(VIM){body.innerHTML=`<h2 class="t" id="nwt" tabindex="-1">日経平均VI</h2><p class="up">日経平均の予想変動率(取引時間中は約15分ごとに更新)</p>`+viH();return}
  if(W.on){body.innerHTML=wkH();return}
  const hm=v=>{const t=new Date(v);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
- const up=N.checked&&hm(N.checked.at)?`最終チェック ${hm(N.checked.at)} ・ ${N.checked.count>0?N.checked.count+"件を追加":"新しい記事なし"}`:N.updated&&hm(N.updated)?`更新 ${hm(N.updated)}`:"";
+ const up=N.checked&&hm(N.checked.at)?`最終更新 ${hm(N.checked.at)} ・ ${N.checked.count>0?N.checked.count+"件を追加":"新しい記事なし"}`:N.updated&&hm(N.updated)?`更新 ${hm(N.updated)}`:"";
  let h=`<h2 class="t" id="nwt" tabindex="-1">先端技術ウォッチ</h2><p class="up">${up||"毎朝の定期チェックが記録した先端技術のニュース"}</p>`;
  if(!N.items.length){h+=N.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':N.st==="load"?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>まだ記事はありません</b></div>';body.innerHTML=h;return}
  const [d,l]=byDay(N.items)[0], rest=l.slice(1);
