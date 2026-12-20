@@ -672,7 +672,8 @@ if(RK.st===0||RK.st===-1)return '<div class="rk"><p class="rkt">渡航の危険�
 if(RK.st!==1)return '<div class="rk"><p class="rkt">渡航の危険レベル</p><p class="rkn">読み込めませんでした。</p><p class="cws">'+top+'</p></div>';
 var v=RK.c[k];if(!v)return '<div class="rk"><p class="rkt">渡航の危険レベル</p><p class="rkn">この国・地域のデータはありません。</p><p class="cws">'+top+'</p></div>';
 var ok=function(a){return Array.isArray(a)?a.filter(function(n){return n>=1&&n<=4}).sort():[]},lv=ok(v.lv),inf=ok(v.inf),
-row=function(nm,a,tx){if(!a.length)return '';var mx=a[a.length-1];return '<p class="rkl"><span class="rkb l'+mx+'">'+nm+' レベル'+mx+'</span><span>'+tx[mx]+(a.length>1?'<small>(地域によりレベル'+a[0]+'〜'+mx+')</small>':'')+'</span></p>'},
+row=function(nm,a,tx){if(!a.length)return '';var mx=a[a.length-1];/* 国の中でレベルが分かれているときは「レベル1〜4」と幅で出す(持ち主「インドは全部レベル4なの？」2026-12-20。いちばん高いレベルだけだと国全体がそう見える) */
+return a.length>1?'<p class="rkl"><span class="rkb l'+mx+'">'+nm+' レベル'+a[0]+'〜'+mx+'</span><span>地域で違います。<small>低い所はレベル'+a[0]+'「'+tx[a[0]]+'」、いちばん高い所はレベル'+mx+'「'+tx[mx]+'」。どの地域かは下の外務省のページで。</small></span></p>':'<p class="rkl"><span class="rkb l'+mx+'">'+nm+' レベル'+mx+'</span><span>'+tx[mx]+'</span></p>'},
 h='<div class="rk"><p class="rkt">渡航の危険レベル<small>外務省</small></p>'+(lv.length||inf.length?row("危険",lv,RKN)+row("感染症",inf,RKN):'<p class="rkl"><span class="rkb l0">危険情報なし</span><span>危険情報は出ていません。</span></p>'),
 d=/^\d{4}-\d\d-\d\d$/.test(v.d||"")?v.d.split("-"):null,u=typeof v.u==="string"&&v.u.indexOf("https://www.anzen.mofa.go.jp/")===0?v.u:"";
 return h+'<p class="cws">'+(u?lk(u,"外務省の危険情報を読む"):top)+'<span>'+(d&&lv.length?+d[0]+'年'+(+d[1])+'月'+(+d[2])+'日 発出。':'')+'出典: 外務省 海外安全情報オープンデータを加工して作成'+(RK.got?'('+esc(RK.got.replace(/^(\d{4})-0?(\d+)-0?(\d+)$/,"$2/$3"))+' 確認)':'')+'</span></p></div>'}
