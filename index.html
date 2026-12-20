@@ -166,7 +166,7 @@ main{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:4px 0
 @media(min-width:701px){#dock{left:50%;right:auto;transform:translateX(-50%);width:min(520px,100%);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
 /* 横向き(高さが低い): ヘッダーは止めず、地図を画面の高さに合わせ、下のバーを小さく */
 @media(max-height:500px) and (orientation:landscape){:root{--dock:46px}header{position:static}#yrbar{top:0}#globe{aspect-ratio:auto;height:calc(100svh - 104px - var(--dock))}#dock{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}#dock>*{min-height:36px}}
-#globe svg{display:block;width:100%;height:100%;transform-origin:0 0}body.mfull #globe{background:#173f68}body.mfull #globe svg{will-change:transform}#globe .gz .ap{animation-play-state:paused}#globe .gz .mk{display:none}
+#globe svg{display:block;width:100%;height:100%;transform-origin:0 0}body.mfull #globe{background:#173f68}body.mfull #globe svg{will-change:transform;position:absolute;left:-150px;top:-150px;width:calc(100% + 300px);height:calc(100% + 300px)}#globe .gz .ap{animation-play-state:paused}#globe .gz .mk{display:none}
 /* 地図の全画面(2026-12-20 持ち主の希望: 地図をタップすると全画面に)。年のゲージは上に固定、国の情報は下に重ねる */
 #mfx,#home{display:none}
 /* 2026-12-20 持ち主の希望: 最初の画面の地図は動かさない(＋ − なし・年のゲージなし。さわると全画面)。操作は全画面で */
@@ -304,14 +304,14 @@ var gLo=root.insert("g","g").attr("class","glo");gL.attr("class","ghi");
    d3 は指の位置を svg の座標で読むので、引きのばしている間は getScreenCTM を始めの値で固定する */
 var ZT=null,ZR=0,ZK=1,ZC=d3.zoomIdentity,SN=svg.node();
 function gzCommit(T){root.attr("transform",T);ZC=T;SN.style.transform=""}
-function gzStart(){if(GZ.on)return;GZ.on=true;GZ.live=true;var M=null,r=null;try{M=SN.getScreenCTM();r=SN.getBoundingClientRect()}catch(x){}
- if(M&&r&&r.width>0&&M.a>0&&!M.b&&!M.c){GZ.live=false;GZ.s=M.a;GZ.ox=M.e-r.left;GZ.oy=M.f-r.top;GZ.w=r.width;GZ.h=r.height;GZ.T0=ZC;try{SN.getScreenCTM=function(){return M}}catch(x){GZ.live=true}}
+function gzStart(){if(GZ.on)return;GZ.on=true;GZ.live=true;var M=null,r=null,c=null;try{M=SN.getScreenCTM();r=SN.getBoundingClientRect();c=el.getBoundingClientRect()}catch(x){}
+ if(M&&r&&c&&r.width>0&&M.a>0&&!M.b&&!M.c){GZ.live=false;GZ.s=M.a;GZ.ox=M.e-r.left;GZ.oy=M.f-r.top;GZ.w=r.width;GZ.h=r.height;GZ.x0=c.left-r.left;GZ.y0=c.top-r.top;GZ.x1=GZ.x0+c.width;GZ.y1=GZ.y0+c.height;GZ.T0=ZC;try{SN.getScreenCTM=function(){return M}}catch(x){GZ.live=true}}
  root.classed("gz",true);if(GZ.live)lod("z",true)}
 function gzEnd(){try{delete SN.getScreenCTM}catch(x){}GZ.on=false;GZ.live=false;root.classed("gz",false)}
 function zApply(){ZR=0;if(!ZT)return;MAP.k=ZT.k;
- if(GZ.on&&!GZ.live){var K=ZT.k/GZ.T0.k,X=GZ.ox*(1-K)+GZ.s*(ZT.x-K*GZ.T0.x),Y=GZ.oy*(1-K)+GZ.s*(ZT.y-K*GZ.T0.y),gap=Math.max(X,Y,GZ.w-(X+K*GZ.w),GZ.h-(Y+K*GZ.h));
-  if(gap>(K<1.03?8:40)){GZ.live=true;gzCommit(ZT);lod("z",true);return}
-  if(K>2.5){gzCommit(ZT);GZ.T0=ZT;ZK=ZT.k;labUpd();return}
+ if(GZ.on&&!GZ.live){var K=ZT.k/GZ.T0.k,X=GZ.ox*(1-K)+GZ.s*(ZT.x-K*GZ.T0.x),Y=GZ.oy*(1-K)+GZ.s*(ZT.y-K*GZ.T0.y),gap=Math.max(X-GZ.x0,Y-GZ.y0,GZ.x1-(X+K*GZ.w),GZ.y1-(Y+K*GZ.h));
+  /* 描いてある絵の外が見えそう・ぼけすぎ(2.5倍)・縮めすぎのときだけ、軽い形で1回描き直して、そこからまた絵をずらす */
+  if(gap>-2||K>2.5||K<.45){if(!LOD.on)lod("z",true);gzCommit(ZT);GZ.T0=ZT;if(LOD.on)lodFit();ZK=ZT.k;labUpd();return}
   SN.style.transform="translate("+X.toFixed(2)+"px,"+Y.toFixed(2)+"px) scale("+K.toFixed(5)+")";return}
  root.attr("transform",ZT);ZC=ZT;if(LOD.on)lodFit()}
 var zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[W,H]]).filter(function(e){return FULL&&(!e.ctrlKey||e.type==="wheel")&&!e.button})
@@ -344,7 +344,8 @@ MAP.lab.each(function(f){var n=(JA[f.properties.n]||"").length||1,px=Math.min(12
 function mapFill(){if(!MAP||!MAP.land)return;function on(f){return SEL&&JA[f.properties.n]===SEL}MAP.land.attr("fill",capCol).classed("on",on);if(LOD.on)MAP.lo.attr("fill",capCol).classed("on",on)}
 /* 動かしている間の軽い形: 国の形の点を、画面で2pxほどより近いものは間引く(拡大率の段ごとに作って覚える)。
    指で動かす・拡大縮小(z)、年のつまみ(y)、再生(p)の間だけ出し、終わったら元の細かい形に戻す。形を持ち替えるだけで、元の形は作り直さない */
-var LOD={on:false,why:{},pts:null,d:{},band:0,t:0},GZ={on:false,live:false,T0:null,s:1,ox:0,oy:0,w:0,h:0};
+/* 全画面の地図は、見えている所より外側 OVS px も描いておく(横に動かすときも、描いてある絵をずらすだけで済むように) */
+var OVS=150;var LOD={on:false,why:{},pts:null,d:{},band:0,t:0},GZ={on:false,live:false,T0:null,s:1,ox:0,oy:0,w:0,h:0,x0:0,y0:0,x1:0,y1:0};
 function lodBand(k){return k<2?1:k<4?2:k<8?4:8}
 function lodD(b){if(LOD.d[b])return LOD.d[b];
 if(!LOD.pts)LOD.pts=COUNTRIES.map(function(f){var d=MAP.path(f)||"";return d.split("M").slice(1).map(function(r){return r.replace(/Z/g,"").split("L").map(function(q){var c=q.split(",");return [+c[0],+c[1]]})})});
@@ -407,7 +408,7 @@ function pwFit(){var w=$("pw"),t=$("tv"),g=$("pg2");if(!w||!g)return;if(getCompu
 var PWH=true;function pwHome(){[0,120,400,900,1600,2600].forEach(function(t){setTimeout(function(){if(!PWH)return;var w=$("pw");if(w&&w.scrollTop){w.scrollTop=0;pwDots()}},t)});setTimeout(function(){PWH=false},2700)}
 function pwDots(){var w=$("pw"),d=$("vdots");if(!w||!d)return;var on=w.scrollTop>w.clientHeight/2?1:0;d.children[0].className=on?"":"on";d.children[1].className=on?"on":""}
 function pgGo(n){PG=n===1?1:0;pgSet()}
-function mapVB(){if(!MAP)return;var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H,vw=FULL?W:Math.max(W/1.12,Math.min(W,H*cw/ch));MAP.svg.attr("viewBox",((W-vw)/2)+" 0 "+vw+" "+H)}
+function mapVB(){if(!MAP)return;var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H,vw=FULL?W:Math.max(W/1.12,Math.min(W,H*cw/ch));if(FULL){var s=Math.max(cw/W,ch/H),bw=(cw+2*OVS)/s,bh=(ch+2*OVS)/s;MAP.svg.attr("viewBox",(W/2-bw/2)+" "+(H/2-bh/2)+" "+bw+" "+bh);return}MAP.svg.attr("viewBox",((W-vw)/2)+" 0 "+vw+" "+H)}
 function mfExt(){if(!MAP)return;mapVB();var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H;
 if(!FULL){MAP.zoom.extent([[0,0],[W,H]]);return}
 var s=Math.max(cw/W,ch/H),vw=Math.min(W,cw/s),vh=Math.min(H,ch/s),x0=(W-vw)/2,y0=(H-vh)/2;MAP.zoom.extent([[x0,y0],[x0+vw,y0+vh]])}
