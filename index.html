@@ -299,7 +299,7 @@ FULL=true;MF_Y=window.scrollY;document.body.classList.add("mfull");MAP.svg.attr(
 try{history.pushState({mf:1},"")}catch(x){}
 MAP.svg.call(MAP.zoom.transform,d3.zoomIdentity.translate(MAP.W/2,MAP.H/2).scale(t.k).translate(-p[0],-p[1]));labUpd()}
 var MF_Y=0;
-function mfClose(fromPop){if(!FULL)return;FULL=false;if(PLAYT)stopPlay();document.body.classList.remove("mfull");MAP.svg.attr("preserveAspectRatio","xMidYMid meet");mfExt();
+function mfClose(fromPop){if(!FULL)return;FULL=false;if(SEL){SEL=null;WKO=null;try{render()}catch(e){}}if(PLAYT)stopPlay();document.body.classList.remove("mfull");MAP.svg.attr("preserveAspectRatio","xMidYMid meet");mfExt();
 MAP.svg.interrupt();MAP.svg.call(MAP.zoom.transform,d3.zoomIdentity);LOD.why={};lod("z",false);labUpd();
 /* 最初の画面には年のゲージが無いので、最新の年に戻す */
 var yl=YEARS.length-1;if(TF!==yl||YR!==YEARS[yl]){$("yr").value=yl;setTF(yl,true)}
