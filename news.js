@@ -372,7 +372,9 @@ function hlList(){
   const cn=x=>Number.isInteger(x.n)?x.n:-1;
   const all=[...m.values()].sort((p,q)=>cn(q)-cn(p)||(p.d<q.d?1:p.d>q.d?-1:0)),td=all.filter(x=>+new Date(x.d)>=d0);
   return td.length>=10?td:td.concat(all.filter(x=>+new Date(x.d)<d0))}
- return arr(c[H.cat]).map(x=>({...x,c:H.cat}));
+ // ほかの分類も今日の分だけ(新しい順)。今日の分が5件に満たないときは直近24時間の分をうしろに足す(持ち主「前日のものは過去の話」)
+ {const now=Date.now(),d0=hlDay0(now),L=arr(c[H.cat]).filter(x=>{const t=+new Date(x&&x.d);return isFinite(t)&&now-t<24*3600e3}).map(x=>({...x,c:H.cat})),td=L.filter(x=>+new Date(x.d)>=d0);
+  return td.length>=5?td:td.concat(L.filter(x=>+new Date(x.d)<d0))}
 }
 const hurl=u=>typeof u==="string"&&/^https:\/\/news\.yahoo\.co\.jp\//.test(u)?u:null;
 // HSW: スワイプ中(指で横に動かしている間と切り替えの動きの間)は描き直しを待たせ(pend)、終わったら1回だけ描く
@@ -414,7 +416,7 @@ function hlStkY(){const t=hb.querySelector(".hlt"),u=t&&t.previousElementSibling
 function hlStk(){const t=hb.querySelector(".hlt");if(t)t.classList.toggle("stk",hb.scrollTop>0&&hb.scrollTop>=hlStkY()-.5)}
 function hlTab(){hlStk();const p=hb.querySelector(".hlt [aria-pressed=true]");if(!p)return;const t=p.parentNode;t.scrollLeft=Math.max(0,p.offsetLeft-(t.clientWidth-p.offsetWidth)/2)}
 // a に b を合わせる(記事ごとに、取った時刻 s が新しい方の中身。36時間より古いものは捨て、1分類20件まで)
-const HL_H=48,HL_N=40; // 見出しを残す時間(2日)と1分類の件数(tools/headlines.py と同じ)
+const HL_H=24,HL_N=40; // 見出しを残す時間(24時間。画面は今日の分+足りないときだけ24時間以内)と1分類の件数
 function hlMerge(a,b){
  const bs=b.updated||"",now=Date.now(),cats={};
  for(const k of HKEYS){
