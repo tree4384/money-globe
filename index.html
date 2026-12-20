@@ -114,7 +114,10 @@ main{max-width:760px;margin:auto;padding:4px 14px 28px}
 @media(max-height:500px) and (orientation:landscape){:root{--dock:46px}header{position:static}#yrbar{top:0}#globe{aspect-ratio:auto;height:calc(100svh - 104px - var(--dock))}#dock{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}#dock>*{min-height:36px}}
 #globe svg{display:block;width:100%;height:100%}
 /* 地図の全画面(2026-12-20 持ち主の希望: 地図をタップすると全画面に)。年のゲージは上に固定、国の情報は下に重ねる */
-#mfx{display:none}
+#mfx,#home{display:none}
+body.mfull #mfo{display:none}
+body.mfull #home{display:block}
+/* 2026-12-20 持ち主の希望: ふつうの画面の「全体」を「全画面」ボタンに。全画面の中では「全体」(元の大きさに戻す)と「閉じる」 */
 body.mfull{overflow:hidden}
 body.mfull #gwrap{position:fixed;inset:0;z-index:20;max-width:none;margin:0;display:flex;flex-direction:column;background:var(--bg);padding:calc(env(safe-area-inset-top) + 58px) 0 calc(env(safe-area-inset-bottom) + 6px)}
 body.mfull #globe{flex:1 1 auto;min-height:0;height:auto;aspect-ratio:auto}
@@ -166,7 +169,7 @@ body.mfull #mbar{padding-bottom:8px}
 <header>
 <h1>お金の流れ</h1>
 </header>
-<div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="home">全体</button><button type="button" id="mfx">閉じる</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
+<div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="mfo" aria-label="地図を全画面で見る">全画面</button><button type="button" id="home">全体</button><button type="button" id="mfx">閉じる</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
 <main><section id="tv" hidden aria-label="相場"><div id="tvw"></div></section><div id="panel1"></div><div id="panel"></div></main>
 <nav id="dock" aria-label="よく使う操作"><button type="button" id="hlo">ニュース</button><button type="button" class="pri" id="twl">今週のAI・ガジェット</button></nav>
 <script src="vendor/d3.min.js"></script>
@@ -503,6 +506,7 @@ if(q)q.textContent=on?"":chint(SEL,c.getAttribute("data-h"));if(!on)c.classList.
 $("home").addEventListener("click",function(){SEL=null;render();home()});
 $("globe").addEventListener("click",function(e){if(FULL||e.target.closest("#mbar"))return;e.stopPropagation();e.preventDefault();mfOpen(e)},true);
 $("mfx").addEventListener("click",function(){mfClose()});
+$("mfo").addEventListener("click",function(){mfOpen()});
 addEventListener("popstate",function(){if(FULL)mfClose(true)});
 addEventListener("keydown",function(e){if(e.key==="Escape"&&FULL)mfClose()});
 window.addEventListener("resize",function(){if(FULL){mfExt();MAP.svg.call(MAP.zoom.translateBy,0,0);labUpd()}});
