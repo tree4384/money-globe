@@ -221,7 +221,7 @@ function render(){
  if(VIM){body.innerHTML=`<h2 class="t" id="nwt" tabindex="-1">日経平均VI</h2><p class="up">日経平均の予想変動率(取引時間中は約15分ごとに更新)</p>`+viH();return}
  if(W.on){body.innerHTML=wkH();return}
  const hm=v=>{const t=new Date(v);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
- const up=N.checked&&hm(N.checked.at)?`最終更新 ${hm(N.checked.at)} ・ ${N.checked.count>0?N.checked.count+"件を追加":"新しい記事なし"}`:N.updated&&hm(N.updated)?`最終更新 ${hm(N.updated)}`:"";
+ const up=N.checked&&hm(N.checked.at)?`${hm(N.checked.at)} 更新 ・ ${N.checked.count>0?N.checked.count+"件を追加":"新しい記事なし"}`:N.updated&&hm(N.updated)?`${hm(N.updated)} 更新`:"";
  let h=`<h2 class="t" id="nwt" tabindex="-1">先端技術ウォッチ</h2><p class="up">${up||"毎朝の定期チェックが記録した先端技術のニュース"}</p>`;
  if(!N.items.length){h+=N.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':N.st==="load"?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>まだ記事はありません</b></div>';body.innerHTML=h;return}
  const [d,l]=byDay(N.items)[0], rest=l.slice(1);
@@ -293,7 +293,7 @@ function wkH(){
  let h=`<h2 class="t" id="nwt" tabindex="-1">今週のAI・ガジェット・展示会</h2>`;
  const w=W.weeks[W.i];
  if(!w){h+=`<p class="up">毎週月曜の朝に更新</p>`+(W.st==="err"?'<div class="nwmsg"><b>読み込めませんでした</b>電波のある場所で開き直してください。</div>':W.st==="load"?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>まだありません</b></div>');return h}
- h+=`<p class="up">最終更新 ${wkDate(w.date)}(毎週月曜日更新)</p>`;
+ h+=`<p class="up">${wkDate(w.date)} 更新(毎週月曜日更新)</p>`;
  if(W.weeks.length>1)h+=`<div class="wkw" role="group" aria-label="週を選ぶ">${W.weeks.slice(0,12).map((x,i)=>`<button type="button" data-wk="${i}" aria-pressed="${i===W.i}">${wkDate(x.date)}</button>`).join("")}</div>`;
  if(w.intro)h+=`<p class="wki">${esc(w.intro)}</p>`;
  const ai=w.ai||{};
@@ -424,7 +424,7 @@ function ntH(){const now=Date.now(),L=ntNow();
  return `<div class="hlq" role="marquee" aria-label="速報"><b role="button" tabindex="0" id="ntlb" aria-label="速報の履歴を見る" aria-haspopup="dialog">${(d=>(d.getMonth()+1)+"/"+d.getDate())(new Date(L[0].at))} 速報</b><div class="hlqw"><span class="hlqs" style="animation-duration:${du}s;animation-delay:${dl}s">${tx}</span></div></div>`}
 function hlRender(force){
  if(HSW.on&&!force){HSW.pend=true;return}
- let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><button type="button" id="hlrf" class="${hlLoading?"on":""}" aria-label="${hlLoading?"更新中":"更新"}"${hlLoading?' aria-busy="true"':""}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">${H.data&&H.data.updated?`最終更新 ${hm2(H.data.updated)}`:"&nbsp;"}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
+ let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><button type="button" id="hlrf" class="${hlLoading?"on":""}" aria-label="${hlLoading?"更新中":"更新"}"${hlLoading?' aria-busy="true"':""}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">${H.data&&H.data.updated?`${hm2(H.data.updated)} 更新`:"&nbsp;"}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
  h+=ntH();
  h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div><div id="hlpg">`;
  const L=hlList().filter(x=>hurl(x.u)&&x.t);
