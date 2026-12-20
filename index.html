@@ -26,11 +26,14 @@ header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-spa
 #gwrap{position:relative;max-width:760px;margin:auto;isolation:isolate}
 #globe{position:relative;width:100%;aspect-ratio:2/1.02;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #yrbar{position:sticky;top:var(--hh,40px);z-index:4;max-width:740px;margin:6px auto 4px;width:calc(100% - 20px);display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:auto auto;align-items:center;gap:0 8px;padding:4px 10px 3px;border-radius:11px;background:#121a26;border:1px solid var(--line)}
-#yrv{font:700 18px/1 var(--serif);color:#fff;min-width:46px;grid-row:1/3}
+/* 年は地図の右上に透かしで(持ち主の希望 2026-12-20)。年のゲージは使わない */
+#yrbar{display:none!important}
+#yrv{position:absolute;top:4px;right:10px;z-index:1;font:700 30px/1 var(--serif);letter-spacing:.02em;color:rgba(255,255,255,.26);pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+body.mfull #yrv{font-size:40px;top:8px;right:14px}
 /* 小さいボタンは、見た目はそのままで押せる範囲(::after)を広げる */
 #play,#gbtn button,.lx,#cix{position:relative}
 #play::after,#gbtn button::after,.lx::after,#cix::after{content:"";position:absolute;inset:-7px -3px}
-#play{width:30px;height:30px;grid-row:1/3;border-radius:50%;background:var(--acc);color:#04121f;font-size:13px}
+#gbtn #play{width:32px;padding:0;font-size:12px;background:var(--acc);border-color:var(--acc);color:#04121f}
 #play::after{inset:-7px}
 #yr{width:100%;accent-color:var(--acc);height:32px;margin:-4px 0;touch-action:pan-y}
 .yrl{grid-column:3;position:relative;height:12px;font-size:10px;line-height:12px;color:var(--sub);margin:-5px 11px 0}.yrl span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
@@ -148,10 +151,10 @@ body.mfull #mfo{display:none}
 body.mfull #home{display:block}
 /* 2026-12-20 持ち主の希望: ふつうの画面の「全体」を「全画面」ボタンに。全画面の中では「全体」(元の大きさに戻す)と「閉じる」 */
 body.mfull{overflow:hidden}
-body.mfull #gwrap{position:fixed;inset:0;height:var(--vhp,auto);box-sizing:border-box;z-index:20;max-width:none;margin:0;display:flex;flex-direction:column;background:var(--bg);padding:calc(env(safe-area-inset-top) + 82px) 0 calc(env(safe-area-inset-bottom) + 6px)}
+body.mfull #gwrap{position:fixed;inset:0;height:var(--vhp,auto);box-sizing:border-box;z-index:20;max-width:none;margin:0;display:flex;flex-direction:column;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 6px)}
 body.mfull #globe{flex:1 1 auto;min-height:0;height:auto;aspect-ratio:auto}
 body.mfull #cinfo{flex:0 1 auto;max-height:48%;overflow:auto;-webkit-overflow-scrolling:touch;margin:6px 10px 0}
-body:not(.mfull) #yrv,body:not(.mfull) #play{display:none}
+body.mfull #play{display:none}
 body:not(.mfull) #yrbar{grid-template-columns:1fr}body:not(.mfull) .yrl{grid-column:1}
 body.mfull #yrbar{position:fixed;top:calc(env(safe-area-inset-top) + 30px);left:10px;right:10px;width:auto;margin:0 auto;z-index:21}
 body.mfull #mfx{display:block;color:var(--ink)}
@@ -213,7 +216,7 @@ body:not(.mfull) #globe .mk{display:none}#globe .mk use{pointer-events:none}
 <header>
 <h1>一は全、全は一</h1><span id="pgt" role="group" aria-label="ページ"><button type="button" data-pg="0" aria-pressed="true">相場</button><button type="button" data-pg="1" aria-pressed="false">一覧</button></span><button type="button" id="ybq" data-yb>要望</button>
 </header>
-<div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="mfo" aria-label="地図を全画面で見る">全画面</button><button type="button" id="home">全体</button><button type="button" id="mfx">閉じる</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
+<div id="yrbar" hidden><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><b id="yrv" aria-live="off">2025</b><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="play" aria-label="2000年から順に再生">▶</button><button type="button" id="mfo" aria-label="地図を全画面で見る">全画面</button><button type="button" id="home">全体</button><button type="button" id="mfx">閉じる</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
 <main><div id="pgs"><section id="tv" hidden aria-label="相場"><div id="tvw"></div></section><div id="pg2"><div id="pg2i"><div id="panel1"></div><div id="panel"></div></div></div></div></main>
 <nav id="dock" aria-label="よく使う操作"><button type="button" class="pri" id="twl">ニュース</button></nav>
 <script src="vendor/d3.min.js"></script>
@@ -344,7 +347,7 @@ function mfExt(){if(!MAP)return;mapVB();var el=$("globe"),cw=el.clientWidth||1,c
 if(!FULL){MAP.zoom.extent([[0,0],[W,H]]);return}
 var s=Math.max(cw/W,ch/H),vw=Math.min(W,cw/s),vh=Math.min(H,ch/s),x0=(W-vw)/2,y0=(H-vh)/2;MAP.zoom.extent([[x0,y0],[x0+vw,y0+vh]])}
 function mfOpen(e){if(FULL||!MAP)return;var t=d3.zoomTransform(MAP.svg.node()),p=e?t.invert(d3.pointer(e,MAP.svg.node())):[MAP.W/2,MAP.H/2];
-FULL=true;MF_Y=window.scrollY;document.body.classList.add("mfull");MAP.svg.attr("preserveAspectRatio","xMidYMid slice");mfExt();
+if(PLAYT)stopPlay();var yl=YEARS.length-1;if(TF!==yl||YR!==YEARS[yl]){$("yr").value=yl;setTF(yl,true)}FULL=true;MF_Y=window.scrollY;document.body.classList.add("mfull");MAP.svg.attr("preserveAspectRatio","xMidYMid slice");mfExt();
 try{history.pushState({mf:1},"")}catch(x){}
 MAP.svg.call(MAP.zoom.transform,d3.zoomIdentity.translate(MAP.W/2,MAP.H/2).scale(t.k).translate(-p[0],-p[1]));labUpd();mkKick()}
 var MF_Y=0;
@@ -366,14 +369,15 @@ function setA(c,a){var m=String(c).match(/rgba?\(([^)]+)\)/);if(!m)return c;var 
 function cards(a){return '<div class="cards">'+a.map(function(c){return '<div class="kc '+(c[2]||"")+'"><small>'+c[0]+'</small><b>'+c[1]+'</b>'+(c[3]?'<small>'+c[3]+'</small>':'')+'</div>'}).join("")+'</div>'}
 var YEARS=Object.keys(WORLD_TRADE.years).sort(),YR=YEARS[YEARS.length-1],TF=YEARS.length-1,PLAYT=null,LASTF=0;
 /* なめらか再生: 線の太さ・色・国の色は、となりの年へ少しずつ変える(TF=小数の年の位置)。数字・一覧は、その年の実際の数字 */
-function setTF(tf,force){TF=tf;var y=YEARS[Math.floor(tf+1e-6)];if(y!==YR||force){YR=y;$("yrv").textContent=YR;render()}else{var n=performance.now();if(n-LASTF>66){LASTF=n;drawAt(TF)}}}
+function setTF(tf,force){TF=tf;var y=YEARS[Math.floor(tf+1e-6)];if(y!==YR||force){YR=y;$("yrv").textContent=YR;render();plLab()}else{var n=performance.now();if(n-LASTF>66){LASTF=n;drawAt(TF)}}}
 function yrInit(){var r=$("yr");r.max=YEARS.length-1;r.step="0.01";r.value=TF;$("yrl").innerHTML=YEARS.map(function(y,i){return (y%5&&i&&i<YEARS.length-1)?"":"<span style=\"left:"+(YEARS.length>1?i/(YEARS.length-1)*100:0)+"%\">"+y+"</span>"}).join("");$("yrv").textContent=YR;
 r.addEventListener("input",function(){if(PLAYT)stopPlay();lod("y",true);clearTimeout(YLT);YLT=setTimeout(function(){lod("y",false)},400);setTF(+r.value)});
 r.addEventListener("change",function(){clearTimeout(YLT);lod("y",false);var i=Math.round(+r.value);r.value=i;TF=i;if(YEARS[i]!==YR){YR=YEARS[i];$("yrv").textContent=YR;render()}else drawAt(TF)});
-$("play").addEventListener("click",function(){if(PLAYT){stopPlay();return}lod("p",true);this.textContent="❚❚";this.setAttribute("aria-label","停止");var t0=performance.now();YR=null;
+$("play").addEventListener("click",function(){if(PLAYT){stopPlay();return}lod("p",true);this.textContent="❚❚";this.setAttribute("aria-label","停止");var yl0=YEARS.length-1,st=TF<yl0-1e-6?TF:0,t0=performance.now()-st*1000;YR=null;
 (function step(now){var tf=Math.min(YEARS.length-1,Math.max(0,(now-t0)/1000));r.value=tf;setTF(tf);if(tf>=YEARS.length-1){setTF(YEARS.length-1,true);stopPlay();return}PLAYT=requestAnimationFrame(step)})(t0)})}
 var YLT=0;
-function stopPlay(){cancelAnimationFrame(PLAYT);PLAYT=null;lod("p",false);$("play").textContent="▶";$("play").setAttribute("aria-label","年を順に再生")}
+function stopPlay(){cancelAnimationFrame(PLAYT);PLAYT=null;lod("p",false);$("play").textContent="▶";var i=Math.max(0,Math.min(YEARS.length-1,Math.floor(TF+1e-6)));$("yr").value=i;if(TF!==i)setTF(i,true);plLab()}
+function plLab(){if(PLAYT||$("play").textContent==="❚❚")return;var i=Math.floor(TF+1e-6);$("play").setAttribute("aria-label",i<YEARS.length-1?YEARS[i]+"年から続きを再生":"2000年から順に再生")}
 /* 年ごとの集計(キャッシュ) */
 var YDC={};
 function yrData(y){if(YDC[y])return YDC[y];var F=WORLD_TRADE.years[y].flows,pr={},fl={};
