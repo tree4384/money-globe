@@ -230,6 +230,13 @@ function render(){
  body.innerHTML=h;
 }
 /* X の話題への入口の行(主要のニュースと先端技術の両方に出す。持ち主「X の話題は先端でもある」2026-12-20) */
+/* けさ X で話題になっていること(持ち主「毎日の予定タスクで今朝の X の話題を記事と一緒に入れる」2026-12-20)。
+   毎朝の予定タスクが報道の記事で確かめて xtopics.json に入れる(X の画面は読まない)。主要の X の行のすぐ下に、話題+それを伝える記事へのリンクで出す。
+   入れてから30時間たった分は出さない(次の朝の分が入らなかった日に、古い話題を「けさ」として見せないため) */
+const XT={items:[],at:"",t:0,loading:null};
+function xtLoad(force){if(XT.loading||(!force&&Date.now()-XT.t<600000))return;XT.loading=fetch("xtopics.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const was=JSON.stringify(XT.items)+XT.at;XT.items=arr(j&&j.items).filter(x=>x&&typeof x.t==="string"&&x.t.trim()&&url(x.u)).slice(0,6);XT.at=typeof(j&&j.at)==="string"?j.at:"";XT.t=Date.now();if(was!==JSON.stringify(XT.items)+XT.at&&H.open&&H.cat==="top-picks")hlRender()}).catch(()=>{}).finally(()=>{XT.loading=null})}
+function xtH(){const t=Date.parse(XT.at);if(!XT.items.length||!(t>0)||Date.now()-t>30*3600e3||t-Date.now()>3600e3)return "";const d=new Date(t+9*3600e3);
+ return `<section class="xt" aria-label="けさ X で話題"><h4>けさ X で話題<small>${d.getUTCMonth()+1}/${d.getUTCDate()} の朝に報道の記事で確かめた分</small></h4>${XT.items.map(x=>`<a href="${esc(url(x.u))}" target="_blank" rel="noopener"><span class="h">${esc(x.t)}</span>${x.s?`<span class="s">${esc(x.s)}</span>`:""}<span class="m">${esc(x.src||"")} の記事 ›</span></a>`).join("")}</section>`}
 const XROW=`<a class="hlx" href="https://search.yahoo.co.jp/realtime" target="_blank" rel="noopener"><b>X</b><span><span class="h">X(旧Twitter)で今話題のこと</span><br><span class="hlm" style="color:var(--sub);font-size:12px">リアルタイムのトレンド ・ Yahoo!リアルタイム検索で開く</span></span><i>›</i></a>`;
 function badge(){const d=N.items[0]?.date||"",nw=!!d&&d>(LS.get("mg-nw-seen")||"");TWN=nw;hubDot()}
 let loading=null;
@@ -349,7 +356,7 @@ a.hll{display:block;color:inherit;text-decoration:none;padding:12px 0 14px;borde
 a.hll h3{margin:8px 0 4px;font-size:22px;line-height:1.35;font-weight:900}
 .hlm{font-size:12.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}.hlm b{color:var(--acc)}
 .hlc{white-space:nowrap}.hlc::before{content:"";display:inline-block;width:11px;height:10px;margin-right:4px;vertical-align:-1px;border:1.6px solid currentColor;border-radius:3px 3px 3px 0}
-a.hlx{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:10px 12px;margin:10px 0 2px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.hlx b{width:40px;height:40px;border-radius:10px;background:#000;color:#fff;display:grid;place-items:center;font:700 20px/1 system-ui,sans-serif}.hlx .h{font-weight:700;font-size:15px}.hlx i{font-style:normal;color:var(--sub);font-size:20px}.hlr{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:11px 0;border-bottom:1px solid var(--line);min-height:76px}
+.xt{margin:8px 0 4px;padding:10px 12px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.xt h4{margin:0 0 2px;font-size:14px;font-weight:700}.xt h4 small{display:block;font-weight:400;font-size:11px;color:var(--sub)}.xt a{display:block;color:inherit;text-decoration:none;padding:9px 0;border-top:1px solid var(--line)}.xt a:first-of-type{margin-top:8px}.xt .h{display:block;font-weight:700;font-size:15px;overflow-wrap:anywhere}.xt .s{display:block;font-size:13px;margin-top:2px;overflow-wrap:anywhere}.xt .m{display:block;font-size:12px;color:var(--sub);margin-top:3px}a.hlx{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:10px 12px;margin:10px 0 2px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.hlx b{width:40px;height:40px;border-radius:10px;background:#000;color:#fff;display:grid;place-items:center;font:700 20px/1 system-ui,sans-serif}.hlx .h{font-weight:700;font-size:15px}.hlx i{font-style:normal;color:var(--sub);font-size:20px}.hlr{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:11px 0;border-bottom:1px solid var(--line);min-height:76px}
 a.hlr span.h{font-size:16px;line-height:1.45;font-weight:700}
 a.hlr .ph{width:88px;height:60px;border-radius:6px;overflow:hidden;background:#1a2531;position:relative}
 a.hlr .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -422,7 +429,7 @@ function hlRender(force){
  h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;
  /* 主要に X の話題への入口(持ち主「主要に X の話題も」2026-12-20)。X の話題そのものは、X の決まりで自動では取れない(無料の公式の取り方が無く、勝手に読み取るのは不可)ので、
     X の投稿のトレンドが見られる Yahoo!リアルタイム検索を開く行を、いちばん上の記事のすぐ下に置く */
- if(H.cat==="top-picks")h+=XROW;
+ if(H.cat==="top-picks")h+=XROW+xtH();
  h+=`<div class="hlg">${rest.map(x=>`<a class="hlr" href="${esc(hurl(x.u))}" target="_blank" rel="noopener"><span><span class="h">${esc(x.t)}</span><br>${meta(x)}</span><span class="ph">${url(x.img)?`<img src="${esc(url(x.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></a>`).join("")}</div>`;
  h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。主要は2日以内の見出しをコメントの多い順に並べています。タップするとヤフーニュースの記事を開きます。開いたときと、開いている間は5分ごとに新しくなります。</p>`;
  hb.innerHTML=h+"</div>";hlTab();
@@ -446,7 +453,7 @@ function hlMerge(a,b){
  return {updated:up,src:b.src||(a&&a.src)||"",cats};
 }
 let hlLoading=null;
-function hlLoad(force){ntLoad(force);
+function hlLoad(force){ntLoad(force);xtLoad(force);
  if(hlLoading)return hlLoading;
  if(!H.data)H.st="load";
  let got=0;
@@ -460,7 +467,7 @@ function hlLoad(force){ntLoad(force);
 }
 let hlY=0;
 // sw: 先端技術ウォッチの画面から切り替えたとき {y}(履歴は増やさない)
-function hlOpen(sw){
+function hlOpen(sw){xtLoad();
  sw=sw&&typeof sw.y==="number"?sw:null;
  H.open=true;hubSet("hl");hlY=sw?sw.y:scrollY;$("hl").hidden=false;$("hl").style.display="flex";document.documentElement.style.overflow="hidden";hlRender();hb.scrollTop=0;
  if(Date.now()-H.at>300000)hlLoad();
