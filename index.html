@@ -184,6 +184,16 @@ body.mfull #mbar{padding-bottom:8px}
 #ybDlg textarea,#ybDlg input.yb-name{width:100%;max-width:100%;margin:0;font:inherit;font-size:16px;line-height:1.5;color:var(--ink,#141413);background:var(--yb-in,var(--in,var(--fill,#f2f1ec)));border:1px solid var(--line,#e6e3da);border-radius:10px;padding:9px 11px;box-shadow:none;outline:0;-webkit-appearance:none;appearance:none}
 #ybDlg textarea{min-height:7.5em;height:9em;resize:vertical}
 #ybDlg textarea:focus,#ybDlg input.yb-name:focus{outline:0;background:var(--card,#fff);border-color:var(--acc,#0b7a65);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc,#0b7a65) 18%,transparent)}
+#ybDlg .yb-im{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#ybDlg .yb-th{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--line,#e6e3da);background:var(--yb-in,var(--in,var(--fill,#f2f1ec)))}
+#ybDlg .yb-th img{display:block;width:100%;height:100%;object-fit:cover}
+#ybDlg .yb-th button{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:15px;line-height:24px;text-align:center}
+#ybDlg .yb-th button::after{content:"";position:absolute;inset:-8px}
+#ybDlg .yb-add{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px dashed var(--line,#d6d3ca);color:var(--acc,#0b7a65);font-size:.85rem;font-weight:700;cursor:pointer}
+#ybDlg .yb-add[hidden]{display:none}
+#ybDlg .yb-add.busy{opacity:.5;pointer-events:none}
+#ybDlg .yb-add:focus-within{outline:2px solid var(--acc,#0b7a65);outline-offset:2px}
+#ybDlg .yb-file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 #ybDlg .yb-hp{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important}
 #ybDlg .yb-note{margin:0;font-size:.68rem;line-height:1.45;color:var(--sub,#6f6e69)}
 #ybDlg .yb-msg{margin:0;min-height:0;font-size:.78rem;font-weight:700;line-height:1.45;color:var(--ng,#c0392b)}
@@ -650,7 +660,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 <script id="ds-yb">
 /* 開発者への要望(5つのアプリで同じ中身。アプリ名は前の行の window.YB_APP)
    画面の一番下の「要望・改善依頼」→ 書いて「送信」→ YB_URL(Google Apps Script)へ送る。受け取り側は kigu-hiroi/tools/youbou.gs。
-   送るのは 本文・お名前(任意)・アプリ名・アプリの版・端末の種類 だけ。YB_URL が空のときはボタンを出さない。
+   送るのは 本文・お名前(任意)・アプリ名・アプリの版・端末の種類・スクショ(任意・3枚まで。長辺1600pxのJPEGに縮める)だけ。YB_URL が空のときはボタンを出さない。
    電波がないとき・送れなかったときは localStorage "yb-q" にためて、電波が戻ったとき・アプリを開いたときに送る。
    書きかけは localStorage "yb-draft"({アプリ名:{msg,name}}。同じサイトのアプリで共用のため、アプリ名ごと)。 */
 (function(){
@@ -658,6 +668,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 var YB_URL='https://script.google.com/macros/s/AKfycbyjUUeEqg67-src2SV29OAnBWvYBcniuSfPk22I6tIYyFaJ7CEHr0HonRCyoDRNhVg/exec';
 var APP=String(window.YB_APP||document.title||'').slice(0,40);
 var MAXM=3000,MAXN=60,QMAX=20,QAGE=30*864e5,WAIT=30000,KQ='yb-q',KD='yb-draft',KL='yb-last';
+var MAXI=3,IMGW=1600,IMGB=900000,imgs=[];
 if(!YB_URL||!window.fetch||!document.body)return;
 var ver='',verP=null,busy=false,flushing=false,dlg=null,toastT=0;
 function ls(k,v){try{if(v===undefined){var s=localStorage.getItem(k);return s?JSON.parse(s):null}if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
@@ -668,14 +679,15 @@ function getVer(){if(ver)return Promise.resolve(ver);if(verP)return verP;
 function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))|0;return (h>>>0).toString(36)+'-'+s.length}
 /* 1件送る。返事: 'ok' | 'limit' | 'bad'(受け取りを断られた) | 'http'(HTTPの失敗) | 'fail'(電波なし) */
 function post(it){
- var body=JSON.stringify({app:it.app,msg:it.msg,name:it.name,ver:it.ver,ua:it.ua,hp:it.hp});
+ var ni=it.imgs&&it.imgs.length||0,o={app:it.app,msg:it.msg,name:it.name,ver:it.ver,ua:it.ua,hp:it.hp};if(ni)o.imgs=it.imgs;
+ var body=JSON.stringify(o);
  var opt={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,redirect:'follow'};
  return fetch(YB_URL,opt).then(function(r){
   if(r.type==='opaque'||r.type==='opaqueredirect')return 'ok';
   if(!r.ok)return 'http';
   return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}
    if(!j||typeof j!=='object')return 'ok';
-   if(j.ok===true)return 'ok';if(j.why==='limit')return 'limit';return 'bad'},function(){return 'ok'});
+   if(j.ok===true)return ni&&j.img!==ni?'okni':'ok';if(j.why==='limit')return 'limit';return 'bad'},function(){return 'ok'});
  },function(){
   /* 電波がない、または返事が読めない(CORS)。読めないだけなら no-cors で届く */
   if(navigator.onLine===false)return 'fail';
@@ -685,7 +697,9 @@ function qGet(){var q=ls(KQ);return Array.isArray(q)?q.filter(function(x){return
 function qHas(app,msg){var h=hash(app+'\n'+msg);return qGet().some(function(x){return hash(x.app+'\n'+x.msg)===h})}
 function qAdd(it){var q=qGet();
  if(qHas(it.app,it.msg))return;
- q.push(it);while(q.length>QMAX)q.shift();ls(KQ,q)}
+ q.push(it);while(q.length>QMAX)q.shift();
+ /* 画像で入りきらないときは画像を外してためる */
+ if(ls(KQ,q)===null&&it.imgs&&it.imgs.length){it.imgs=[];it.noimg=1;ls(KQ,q)}}
 function qDel(id){ls(KQ,qGet().filter(function(x){return x.id!==id}))}
 /* たまった分を順に送る(同じサイトのほかのタブ・アプリと重ならないように Web Locks があれば使う) */
 function flush(){
@@ -696,7 +710,7 @@ function flush(){
    var it=q[i++];if(!qGet().some(function(x){return x.id===it.id}))return next();
    if(typeof it.t==='number'&&Date.now()-it.t>QAGE){qDel(it.id);return next()}
    return (it.ver?Promise.resolve(it.ver):getVer()).then(function(v){it.ver=v||'';return post(it)}).then(function(r){
-    if(r==='ok'){qDel(it.id);return next()}
+    if(r==='ok'||r==='okni'){qDel(it.id);return next()}
     if(r==='bad'||r==='http'){it.n=(it.n||0)+1;if(it.n>=5)qDel(it.id);else ls(KQ,qGet().map(function(x){return x.id===it.id?it:x}));
      return r==='bad'?next():null}
     /* limit・fail(電波なし)はあとで */})}
@@ -717,6 +731,7 @@ function build(){
   '<p class="yb-lead">アプリの不具合やご要望をご記入ください。開発者に届きます。</p>'+
   '<div class="yb-f"><div class="yb-l"><label for="ybT">要望</label><small class="yb-c" id="ybC" aria-live="off"></small></div><textarea id="ybT" class="yb-t" name="msg" maxlength="'+MAXM+'" required rows="6" aria-describedby="ybC" placeholder="例: ○○の画面で△△ができるとうれしいです"></textarea></div>'+
   '<div class="yb-f"><div class="yb-l"><label for="ybN">お名前</label><small id="ybNs">任意</small></div><input id="ybN" class="yb-name" name="name" type="text" maxlength="'+MAXN+'" autocomplete="name" enterkeyhint="done" aria-describedby="ybNs"></div>'+
+  '<div class="yb-f"><div class="yb-l"><span id="ybIl">スクショ</span><small id="ybIs">任意・'+MAXI+'枚まで</small></div><div class="yb-im"><label class="yb-add"><input type="file" class="yb-file" accept="image/*" multiple aria-labelledby="ybIl" aria-describedby="ybIs">＋ 画像を追加</label></div></div>'+
   '<input class="yb-hp" name="website" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" value="">'+
   '<p class="yb-note">アプリ名・アプリの版・端末の種類もあわせて送信します</p>'+
   '<p class="yb-msg" role="alert"></p>'+
@@ -728,13 +743,38 @@ function build(){
  $('.yb-cancel').addEventListener('click',function(){sv();dlg.close()});
  dlg.addEventListener('close',sv);
  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
- $('form').addEventListener('submit',function(e){e.preventDefault();send()})}
+ $('form').addEventListener('submit',function(e){e.preventDefault();send()});
+ var fi=$('.yb-file');
+ fi.addEventListener('change',function(){var fs=Array.prototype.slice.call(fi.files||[]),room=MAXI-imgs.length,m=$('.yb-msg');fi.value='';m.textContent='';
+  if(fs.length>room)m.textContent='画像は'+MAXI+'枚までです。';
+  fs=fs.slice(0,Math.max(0,room));if(!fs.length)return;
+  var add=$('.yb-add');add.classList.add('busy');
+  fs.reduce(function(p,f){return p.then(function(){return shrink(f).then(function(x){if(imgs.length<MAXI)imgs.push(x);thumbs()},function(){m.textContent='読み込めない画像がありました。'})})},Promise.resolve())
+   .then(function(){add.classList.remove('busy');thumbs()})})}
+/* 画像を長辺 IMGW px の JPEG に縮める({d:base64, t, u:表示用}) */
+function shrink(f){return new Promise(function(ok,ng){
+ if(!f||!/^image\//.test(f.type||'image/')){ng();return}
+ var u=URL.createObjectURL(f),im=new Image();
+ im.onload=function(){try{var w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)throw 0;
+   var k=Math.min(1,IMGW/Math.max(w,h)),q=0.82,d='';
+   for(var i=0;i<4;i++){var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+    var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    d=c.toDataURL('image/jpeg',q);if(d.length<=IMGB)break;q=Math.max(0.55,q-0.12);k*=0.8}
+   URL.revokeObjectURL(u);if(!/^data:image\/jpeg;base64,/.test(d))throw 0;
+   ok({d:d.slice(d.indexOf(',')+1),t:'image/jpeg',u:d})}catch(e){URL.revokeObjectURL(u);ng()}};
+ im.onerror=function(){URL.revokeObjectURL(u);ng()};im.src=u})}
+function thumbs(){var box=$('.yb-im'),add=$('.yb-add');
+ Array.prototype.slice.call(box.querySelectorAll('.yb-th')).forEach(function(e){e.remove()});
+ imgs.forEach(function(x,i){var d=document.createElement('div');d.className='yb-th';
+  d.innerHTML='<img alt="スクショ '+(i+1)+'"><button type="button" aria-label="スクショ '+(i+1)+' を外す">×</button>';
+  d.firstChild.src=x.u;d.lastChild.addEventListener('click',function(){imgs.splice(i,1);thumbs()});box.insertBefore(d,add)});
+ add.hidden=imgs.length>=MAXI}
 function open(){if(!dlg)build();var d=draftGet();$('.yb-t').value=String(d.msg||'').slice(0,MAXM);$('.yb-name').value=String(d.name||'').slice(0,MAXN);
  $('.yb-msg').textContent='';cnt();getVer();
  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
  /* 開いただけでキーボードを出さない(見出しにフォーカス) */
  try{$('#ybH').focus({preventScroll:true})}catch(e){}}
-function done(text){draftSet('','');$('.yb-t').value='';$('.yb-name').value='';cnt();if(dlg.open)dlg.close();toast(text)}
+function done(text){draftSet('','');$('.yb-t').value='';$('.yb-name').value='';imgs=[];thumbs();cnt();if(dlg.open)dlg.close();toast(text)}
 function send(){
  if(busy)return;var t=$('.yb-t'),m=$('.yb-msg'),msg=t.value.trim().slice(0,MAXM);
  if(!msg){m.textContent='要望を入力してください。';t.focus();return}
@@ -742,7 +782,8 @@ function send(){
  if(last&&typeof last.t==='number'&&now-last.t>=0&&now-last.t<WAIT){m.textContent='少し時間をおいてください。';return}
  var it={id:now.toString(36)+Math.random().toString(36).slice(2,7),t:now,app:APP,msg:msg,name:$('.yb-name').value.trim().slice(0,MAXN),ver:'',
   ua:String(navigator.userAgent||'').slice(0,200),hp:String($('.yb-hp').value||'').slice(0,200)};
- var h=hash(it.app+'\n'+msg);
+ if(imgs.length)it.imgs=imgs.map(function(x){return {d:x.d,t:x.t}});
+ var h=hash(it.app+'\n'+msg+'\n'+imgs.map(function(x){return x.d.length}).join(','));
  if(last&&last.h===h&&now-last.t<600000){done('送信しました。ありがとうございました。');return}
  if(qHas(it.app,msg)){done('この要望は送信待ちです。通信が回復したら自動で送信します。');flush();return}
  busy=true;var b=$('.yb-send');b.disabled=true;b.textContent='送信中…';m.textContent='';
@@ -753,8 +794,9 @@ function send(){
   if(r==='limit'){ls(KL,{t:Date.now(),h:''});m.textContent='ただいま混み合っています。時間をおいて送信してください。';return}
   ls(KL,{t:Date.now(),h:r==='ok'?h:''});
   if(r==='ok'){done('送信しました。ありがとうございました。');flush();return}
+  if(r==='okni'){done('文は送信しました。スクショは届きませんでした。');flush();return}
   if(r==='bad'){m.textContent='送信できませんでした。内容を確かめて、もう一度送信してください。';ls(KL,null);return}
-  qAdd(it);done(navigator.onLine===false?'通信が回復したら自動で送信します。':'送信できませんでした。あとで自動で送信します。')
+  qAdd(it);done((navigator.onLine===false?'通信が回復したら自動で送信します。':'送信できませんでした。あとで自動で送信します。')+(it.noimg?'(スクショは大きすぎるため外しました)':''))
  }).catch(function(){fin();ls(KL,{t:Date.now(),h:''});qAdd(it);done('通信が回復したら自動で送信します。')})}
 /* 下に張り付くバー(position:fixed)があれば、ページの最後でバーに隠れないように下を空ける */
 var foot=null,fitR=0;
