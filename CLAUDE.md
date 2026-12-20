@@ -220,3 +220,7 @@
 
 ## ホーム画面の名前(2026-12-20)
 - 持ち主の希望: ホーム画面に追加したときのアプリ名は「一は全なり」(manifest.json の name・short_name、index.html の apple-mobile-web-app-title)。同じ日に画面の題名(ヘッダーの h1)も「一は全なり」に。ブラウザのタブ(<title>)・要望の YB_APP・中の呼び名(お金の流れ)は変えていない。もうホーム画面にあるアイコンの名前は変わらない(追加し直すと新しい名前)。
+
+## 今週のAI・ガジェットの写真(2026-12-20)
+- 持ち主の希望: 最新ガジェットの各行の右に写真(weekly.json の gadgets[].img。製品が写った https の画像。記事・メーカーのページの og:image など)。無い・読めないときは機器の絵(.wkp の背景の SVG)。クラスは .wkgi・.wkp(.wki は週の一言で使っているので使わない)。
+- 12/14 の週は REDMAGIC 12 Pro・FUJIFILM X-T6・Anker Laptop Charger Pro だけ写真あり(EDIFIER・Mibro は記事の画像がまとめ記事の共通画像、Eve はページが読めなかった)。

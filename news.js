@@ -125,6 +125,7 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 .wkh{margin:10px 0 0;font-size:12px;color:var(--sub)}.wke .tg{align-self:flex-start;padding:1px 7px;border-radius:9px;background:#ffd84a;color:#1a1400;font-size:11px;font-weight:800}
 .wkb a,.wkg a,.wke a,.wks a{color:var(--acc);text-decoration:none}.wkb a:active,.wkg a:active,.wke a:active{opacity:.6}
 .wks{margin-top:14px;font-size:12px;color:var(--sub)}.wks ul{margin:6px 0 0;padding-left:18px}.wks li{margin:3px 0;overflow-wrap:anywhere}
+.wkgi{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:start}.wkgi>div>b,.wkgi>div>small{display:block}.wkp{width:96px;height:72px;margin-top:4px;border-radius:8px;overflow:hidden;position:relative;background:#1a2531 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 72'%3E%3Crect x='30' y='14' width='22' height='40' rx='4' fill='none' stroke='%235aa2ff' stroke-width='2.4'/%3E%3Ccircle cx='41' cy='48' r='2' fill='%235aa2ff'/%3E%3Crect x='56' y='30' width='14' height='20' rx='3' fill='none' stroke='%238fa6c4' stroke-width='2'/%3E%3C/svg%3E") center/100% no-repeat}.wkp img{width:100%;height:100%;object-fit:cover;display:block;position:relative;background:#fff}
 #twl{position:relative}#twl.new::before{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#ffd84a;box-shadow:0 0 0 2px var(--acc)}
 @media(min-width:760px){#nwbar button{flex:0 1 520px}.nwl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}.nwl .nwa{aspect-ratio:4/3;max-height:none}.nwl .nwk{margin-top:0}#nwbar{justify-content:center}#nwbar button{flex:0 1 240px}}
 @media(max-width:480px){#nw dl{grid-template-columns:minmax(0,1fr);gap:0}#nw dd{margin-bottom:6px}}
@@ -263,7 +264,7 @@ function wkH(){
  arr(ai.boards).forEach(b=>{h+=`<div class="wkb"><h4>${wkA(b.name,b.url)}${b.asOf?`<small>${esc(b.asOf)}時点</small>`:""}</h4><ol>${arr(b.rows).map(r=>`<li><span class="rk">${esc(r.rank)}</span><span class="md"><b>${esc(r.model)}</b><small>${esc(r.org)}</small></span>${r.score!=null&&r.score!==""?`<span class="sc">${esc(r.score)}</span>`:""}</li>`).join("")}</ol></div>`});
  if(!arr(ai.boards).length)h+=`<p class="wkn">今週のランキングはありません。</p>`;
  h+=`<h3 class="sec">最新ガジェット<small>${arr(w.gadgets).length}件</small></h3>`;
- h+=arr(w.gadgets).map(g=>`<div class="wkg"><b>${wkA(g.name,g.url)}</b><small>${[g.maker,g.price,g.jp].filter(Boolean).map(esc).join(" ・ ")}</small>${g.point?`<p>${esc(g.point)}</p>`:""}</div>`).join("")||`<p class="wkn">今週はありません。</p>`;
+ h+=arr(w.gadgets).map(g=>`<div class="wkg wkgi"><div><b>${wkA(g.name,g.url)}</b><small>${[g.maker,g.price,g.jp].filter(Boolean).map(esc).join(" ・ ")}</small>${g.point?`<p>${esc(g.point)}</p>`:""}</div><span class="wkp">${url(g.img)?`<img src="${esc(url(g.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></div>`).join("")||`<p class="wkn">今週はありません。</p>`;
  if(w.trend)h+=`<p class="wkn">傾向: ${esc(w.trend)}</p>`;
  h+=`<h3 class="sec">展示会<small>約2か月以内</small></h3>`;
  const G=["電気・建設","AI・IT","最新技術"],ex=arr(w.expos);
