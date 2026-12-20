@@ -1,6 +1,323 @@
 {
- "updated": "2026-12-20T05:57:49+00:00",
+ "updated": "2026-12-20T21:46:12+00:00",
  "weeks": [
+  {
+   "date": "2026-12-21",
+   "intro": "AIランキングは前週から動きなし。ガジェットはAIで録音・文字起こしする機器と携帯ゲーム機が目立つ週。",
+   "ai": {
+    "note": "両ランキングとも上位10は前週と同じ。Artificial Analysisは Claude Fable 5.2(Anthropic)、LMArenaは GPT-6.3 Astra(OpenAI)が首位で、ランキングによって1位が違う。",
+    "boards": [
+     {
+      "name": "Artificial Analysis(Intelligence Index)",
+      "url": "https://artificialanalysis.ai/leaderboards/models",
+      "asOf": "12/21(月)",
+      "rows": [
+       {
+        "rank": 1,
+        "model": "Claude Fable 5.2 (Max)",
+        "org": "Anthropic",
+        "score": 62
+       },
+       {
+        "rank": 2,
+        "model": "GPT-6.3 Astra (Max)",
+        "org": "OpenAI",
+        "score": 61
+       },
+       {
+        "rank": 3,
+        "model": "Gemini 4 Neon (Xhigh)",
+        "org": "Google",
+        "score": 59
+       },
+       {
+        "rank": 4,
+        "model": "Claude Opus 5.5 (Max)",
+        "org": "Anthropic",
+        "score": 55
+       },
+       {
+        "rank": 5,
+        "model": "Gemini 4 Carbon (High)",
+        "org": "Google",
+        "score": 55
+       },
+       {
+        "rank": 6,
+        "model": "Gemini Helium (Xhigh)",
+        "org": "Google",
+        "score": 55
+       },
+       {
+        "rank": 7,
+        "model": "GPT-6.2 Sol (Max)",
+        "org": "OpenAI",
+        "score": 54
+       },
+       {
+        "rank": 8,
+        "model": "Claude Sonnet 5.5 (Max)",
+        "org": "Anthropic",
+        "score": 52
+       },
+       {
+        "rank": 9,
+        "model": "Gemini 4 Hydrogen (Xhigh)",
+        "org": "Google",
+        "score": 50
+       },
+       {
+        "rank": 10,
+        "model": "GPT-6.1 Terra (Max)",
+        "org": "OpenAI",
+        "score": 47
+       }
+      ]
+     },
+     {
+      "name": "LMArena(テキスト部門)",
+      "url": "https://arena.ai/leaderboard/text",
+      "asOf": "12/18(金)",
+      "rows": [
+       {
+        "rank": 1,
+        "model": "GPT-6.3 Astra (max)",
+        "org": "OpenAI",
+        "score": 1550
+       },
+       {
+        "rank": 2,
+        "model": "Gemini 4 Carbon (high)",
+        "org": "Google",
+        "score": 1527
+       },
+       {
+        "rank": 3,
+        "model": "Gemini 4 Argon (high)",
+        "org": "Google",
+        "score": 1523
+       },
+       {
+        "rank": 4,
+        "model": "Gemini 4 Neon (xhigh)",
+        "org": "Google",
+        "score": 1514
+       },
+       {
+        "rank": 5,
+        "model": "Muse Wonder (max)",
+        "org": "Meta",
+        "score": 1513
+       },
+       {
+        "rank": 6,
+        "model": "Claude Fable 5.2 (max)",
+        "org": "Anthropic",
+        "score": 1507
+       },
+       {
+        "rank": 7,
+        "model": "Claude Fable 5 (high)",
+        "org": "Anthropic",
+        "score": 1504
+       },
+       {
+        "rank": 8,
+        "model": "Claude Opus 5.5 (high)",
+        "org": "Anthropic",
+        "score": 1504
+       },
+       {
+        "rank": 9,
+        "model": "Claude Opus 4.6 (high)",
+        "org": "Anthropic",
+        "score": 1503
+       },
+       {
+        "rank": 10,
+        "model": "Claude Opus 4.7 (high)",
+        "org": "Anthropic",
+        "score": 1501
+       }
+      ]
+     }
+    ]
+   },
+   "gadgets": [
+    {
+     "name": "Predator Atlas 8",
+     "maker": "日本エイサー",
+     "point": "8インチ120Hz画面のWindows携帯ゲーミングPC。80Whモデルは最大約24時間駆動",
+     "price": "199,800円〜299,800円(ヨドバシカメラ)",
+     "jp": "12/21(月)から順次発売",
+     "url": "https://pc.watch.impress.co.jp/docs/news/2164560.html",
+     "img": "https://asset.watch.impress.co.jp/img/pcw/docs/2164/560/1_l.jpg"
+    },
+    {
+     "name": "Nothing Ear (note)",
+     "maker": "Nothing",
+     "point": "ケースのボタンで会議を録音し、AIが文字起こし・要約するイヤホン。LDAC・最大45dBのノイズキャンセリング",
+     "price": "199ドル",
+     "jp": "米国・英国で12/15(火)から購入受付。日本は未定",
+     "url": "https://www.fonearena.com/blog/498327/nothing-ear-note-price-features.html",
+     "img": "https://images.fonearena.com/blog/wp-content/uploads/2026/12/Nothing-Ear-note-1024x709.jpg"
+    },
+    {
+     "name": "Rimo Recorder",
+     "maker": "Rimo",
+     "point": "約30gのカード型AIボイスレコーダー。会議と通話の録音を切り替え、連続約40時間",
+     "price": "16,800円",
+     "jp": "12/18(金)発売",
+     "url": "https://prtimes.com/main/html/rd/p/000000063.000064239.html",
+     "img": "https://prcdn.freetls.fastly.net/release_image/64239/63/64239-63-c63fdf5f7bca2d89845c1ef261affe63-1290x902.png"
+    },
+    {
+     "name": "AYANEO POCKET MICRO 2",
+     "maker": "AYANEO(国内販売は天空)",
+     "point": "3.5インチ・3:2画面の小型Android携帯ゲーム機。約248g",
+     "price": "69,800円",
+     "jp": "1/6(水)発売予定。12/18(金)から予約受付",
+     "url": "https://pc.watch.impress.co.jp/docs/news/2166090.html",
+     "img": "https://asset.watch.impress.co.jp/img/pcw/docs/2166/090/01_l.jpg"
+    },
+    {
+     "name": "VITURE Luma Cyber Ultra(サイバーパンク: エッジランナーズ2 コレクターズエディション)",
+     "maker": "VITURE",
+     "point": "外付けの装置なしで6DoFに対応したXRグラス。4m先に約152インチ相当の画面",
+     "price": "99,880円",
+     "jp": "12/17(木)から予約受付。1月中旬以降に発送予定",
+     "url": "https://k-tai.watch.impress.co.jp/docs/news/2165588.html",
+     "img": "https://asset.watch.impress.co.jp/img/ktw/docs/2165/588/10_l.jpg"
+    },
+    {
+     "name": "半固体モバイルバッテリー 10000mAh(DE-C101-10K)",
+     "maker": "エレコム",
+     "point": "発火しにくい半固体電池で約2,000回の長寿命。−10℃でも給電でき、劣化の目安も表示。外の現場向き",
+     "price": "オープン価格",
+     "jp": "12月中旬発売",
+     "url": "https://prtimes.com/main/html/rd/p/000001650.000026881.html",
+     "img": "https://asset.watch.impress.co.jp/img/ktw/docs/2165/617/01_l.jpg"
+    },
+    {
+     "name": "Apple Home Collection(LG製のドアベル・スマートロックなど)",
+     "maker": "Apple・LG Electronics",
+     "point": "Appleと共同設計のスマートホーム機器。iPhoneを近づけて鍵を開けるスマートロック、2つのカメラ付きドアベルなど",
+     "price": "39.95ドル〜399.95ドル(ドアベル 249.95ドル、スマートロック 349.95ドル)",
+     "jp": "米国などで12/16(水)発売。日本は未定",
+     "url": "https://www.apple.com/newsroom/2026/12/apple-home-collection-available-starting-today/"
+    }
+   ],
+   "trend": "会議や通話をAIで文字起こし・要約する録音機器が相次ぐ。携帯ゲーム機も年末に新作が集中。",
+   "expos": [
+    {
+     "name": "AI・人工知能EXPO NEO 2027",
+     "dates": "1/7(木)〜8(金)",
+     "venue": "東京国際フォーラム",
+     "genre": "AI・IT",
+     "entry": "事前登録で無料(1/6(水)まで)。以降は11,000円",
+     "url": "https://www.nextech-week.jp/hub/ja-jp/about/ai.html",
+     "tag": ""
+    },
+    {
+     "name": "イプロスAI 2027 冬",
+     "dates": "1/27(水)〜29(金)",
+     "venue": "有明GYM-EX",
+     "genre": "AI・IT",
+     "entry": "事前登録で無料(仕事で来る人向け)",
+     "url": "https://ex.ipros.jp/expo/iprosai-2027-01/",
+     "tag": ""
+    },
+    {
+     "name": "テクニカルショウヨコハマ2027",
+     "dates": "2/3(水)〜5(金)",
+     "venue": "パシフィコ横浜 展示ホールA・B・C",
+     "genre": "最新技術",
+     "entry": "事前来場登録を受付中(料金は公式で確認)",
+     "url": "https://www.tech-yokohama.jp/",
+     "tag": ""
+    },
+    {
+     "name": "ネプコン ジャパン 2027(オートモーティブ ワールドなど同時開催)",
+     "dates": "2/17(水)〜19(金)",
+     "venue": "東京ビッグサイト",
+     "genre": "最新技術",
+     "entry": "事前登録で無料(2/14(日)まで)。以降は5,500円",
+     "url": "https://www.nepconjapan.jp/tokyo/ja-jp.html",
+     "tag": ""
+    },
+    {
+     "name": "ファクトリーイノベーション Week 2027(製造業カーボンニュートラル展など)",
+     "dates": "2/17(水)〜19(金)",
+     "venue": "東京ビッグサイト",
+     "genre": "電気・建設",
+     "entry": "事前登録で無料(2/14(日)まで)。以降は5,500円",
+     "url": "https://www.fiweek.jp/tokyo/ja-jp.html",
+     "tag": ""
+    }
+   ],
+   "sources": [
+    {
+     "title": "Artificial Analysis リーダーボード",
+     "url": "https://artificialanalysis.ai/leaderboards/models"
+    },
+    {
+     "title": "BenchLeader(LMArena テキスト部門の集計)",
+     "url": "https://www.benchleader.com/benchmarks/lmarena_text"
+    },
+    {
+     "title": "今日のガジェット注目ニュース 12/21",
+     "url": "https://ggc-japan.com/daily-gadget-news-20261221/"
+    },
+    {
+     "title": "今日のガジェット注目ニュース 12/20",
+     "url": "https://ggc-japan.com/daily-gadget-news-20261220/"
+    },
+    {
+     "title": "今日のガジェット注目ニュース 12/18",
+     "url": "https://ggc-japan.com/daily-gadget-news-20261218/"
+    },
+    {
+     "title": "今日のガジェット注目ニュース 12/17",
+     "url": "https://ggc-japan.com/daily-gadget-news-20261217/"
+    },
+    {
+     "title": "Predator Atlas 8 の発表(日本エイサー)",
+     "url": "https://prtimes.com/main/html/rd/p/000001111.000000640.html"
+    },
+    {
+     "title": "Nothing Ear (note) の発表(Fonearena)",
+     "url": "https://www.fonearena.com/blog/498327/nothing-ear-note-price-features.html"
+    },
+    {
+     "title": "Rimo Recorder の発表(Rimo)",
+     "url": "https://prtimes.com/main/html/rd/p/000000063.000064239.html"
+    },
+    {
+     "title": "AYANEO POCKET MICRO 2 国内版(PC Watch)",
+     "url": "https://pc.watch.impress.co.jp/docs/news/2166090.html"
+    },
+    {
+     "title": "VITURE Luma Cyber Ultra(ケータイ Watch)",
+     "url": "https://k-tai.watch.impress.co.jp/docs/news/2165588.html"
+    },
+    {
+     "title": "エレコム 半固体モバイルバッテリーの発表",
+     "url": "https://prtimes.com/main/html/rd/p/000001650.000026881.html"
+    },
+    {
+     "title": "Apple Home Collection の発売(Apple Newsroom)",
+     "url": "https://www.apple.com/newsroom/2026/12/apple-home-collection-available-starting-today/"
+    },
+    {
+     "title": "J-Net21 展示会カレンダー 2027年1月",
+     "url": "https://j-net21.smrj.go.jp/solution/eventcalender/202701.html"
+    },
+    {
+     "title": "J-Net21 展示会カレンダー 2027年2月",
+     "url": "https://j-net21.smrj.go.jp/solution/eventcalender/202702.html"
+    }
+   ]
+  },
   {
    "date": "2026-12-14",
    "intro": "AIはランキングごとに首位が分かれる週。年末に向けて国内発売のガジェットが集中。",
