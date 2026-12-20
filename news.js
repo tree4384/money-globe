@@ -143,10 +143,12 @@ function dockDot(){wdock.classList.toggle("new",TWN||WKN);wdock.setAttribute("ar
 /* 引っ張って更新: いちばん上で下に引っ張り、離すと fn()(Promise)を呼ぶ。72px 以上で「離して更新」 */
 function ptr(sc,fn){
  const el=document.createElement("div");el.className="ptr";el.setAttribute("aria-live","polite");el.innerHTML="<i></i><span></span>";sc.before(el);
- const tx=el.querySelector("span");let y0=null,dy=0,busy=false;
+ const tx=el.querySelector("span");let y0=null,x0=0,dy=0,busy=false,dir=0;
  const set=(h,anim)=>{sc.style.transition=anim?"transform .2s":"none";sc.style.transform=h?`translateY(${h}px)`:"";el.style.opacity=Math.min(1,h/36)};
- sc.addEventListener("touchstart",e=>{if(busy||sc.scrollTop>0||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
- sc.addEventListener("touchmove",e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0||sc.scrollTop>0){set(0,1);return}e.preventDefault();const h=Math.min(90,dy*.5);set(h);el.classList.toggle("go",h>=36);tx.textContent=h>=36?"離して更新":"引っ張って更新"},{passive:false});
+ sc.addEventListener("touchstart",e=>{if(busy||sc.scrollTop>0||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;dir=0},{passive:true});
+ sc.addEventListener("touchmove",e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;
+  // 横に動かしているとき(分類のスワイプ)は引っ張って更新にしない(画面が上下に揺れないように)
+  if(!dir){const ax=Math.abs(e.touches[0].clientX-x0);if(ax>8||Math.abs(dy)>8)dir=ax>Math.abs(dy)?1:2}if(dir===1){y0=null;set(0);return}if(!dir)return;if(dy<=0||sc.scrollTop>0){set(0,1);return}e.preventDefault();const h=Math.min(90,dy*.5);set(h);el.classList.toggle("go",h>=36);tx.textContent=h>=36?"離して更新":"引っ張って更新"},{passive:false});
  const end=()=>{if(y0==null)return;y0=null;if(Math.min(90,dy*.5)>=36){busy=true;el.classList.add("run");tx.textContent="更新中…";set(44,1);Promise.resolve(fn()).finally(()=>{busy=false;el.classList.remove("run","go");set(0,1)})}else set(0,1)};
  sc.addEventListener("touchend",end);sc.addEventListener("touchcancel",end);
 }
@@ -331,7 +333,7 @@ a.hlr .ph img{width:100%;height:100%;object-fit:cover;display:block}
 a.hll:active,a.hlr:active{background:var(--card)}
 @media(min-width:760px){.hlg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}}
 </style>`);
-document.body.insertAdjacentHTML("beforeend",`<div id="hl" role="dialog" aria-modal="true" aria-labelledby="hlt" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);flex-direction:column"><div id="hlbd" style="flex:1;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 10px) 14px 20px"></div><div id="hlbar" class="nwbar2"><button type="button" class="hubn" data-v="wk">AI・ガジェット</button><button type="button" class="pri" id="hlx">閉じる</button></div></div>`);
+document.body.insertAdjacentHTML("beforeend",`<div id="hl" role="dialog" aria-modal="true" aria-labelledby="hlt" hidden style="position:fixed;inset:0;z-index:20;background:var(--bg);flex-direction:column"><div id="hlbd" style="flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 10px) 14px 20px"></div><div id="hlbar" class="nwbar2"><button type="button" class="hubn" data-v="wk">AI・ガジェット</button><button type="button" class="pri" id="hlx">閉じる</button></div></div>`);
 $("hlbar").style.cssText="display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)";
 for(const b of $("hlbar").querySelectorAll(":scope>button"))b.style.cssText="position:relative;flex:1;max-width:520px;margin:0 auto;min-height:42px;border-radius:11px;border:1px solid "+(b.classList.contains("pri")?"var(--acc)":"var(--line)")+";background:"+(b.classList.contains("pri")?"var(--acc)":"var(--card)")+";color:"+(b.classList.contains("pri")?"#04121f":"var(--ink)")+";font-size:14px;font-weight:600";
 const hb=$("hlbd"), hbtn=$("twl");
@@ -350,17 +352,20 @@ function hlList(){
  return arr(c[H.cat]).map(x=>({...x,c:H.cat}));
 }
 const hurl=u=>typeof u==="string"&&/^https:\/\/news\.yahoo\.co\.jp\//.test(u)?u:null;
-function hlRender(){
+// HSW: スワイプ中(指で横に動かしている間と切り替えの動きの間)は描き直しを待たせ(pend)、終わったら1回だけ描く
+const HSW={on:false,pend:false};
+function hlRender(force){
+ if(HSW.on&&!force){HSW.pend=true;return}
  let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><span id="hlrf" aria-hidden="true" style="flex:none;font-size:12px;color:var(--sub);opacity:${hlLoading?.9:.55};white-space:nowrap">${hlLoading?"更新中…":"↓ 引っ張って更新"}</span></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">ヤフーニュース・トピックス${H.data&&H.data.updated?` ・ 更新 ${hm2(H.data.updated)}`:""}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
- h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div>`;
+ h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div><div id="hlpg">`;
  const L=hlList().filter(x=>hurl(x.u)&&x.t);
- if(!L.length){h+=H.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h;hlTab();return}
+ if(!L.length){h+=H.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h+"</div>";hlTab();return}
  const top=H.cat==="top-picks"?L[0]:L.find(x=>url(x.img))||L[0], rest=L.filter(x=>x!==top);
  const meta=x=>`<span class="hlm">${x.c?`<b>${esc(HCL[x.c]||"")}</b>`:""}${esc(ago(x.d))}${Number.isInteger(x.n)&&x.n>=0?`<span class="hlc">コメント ${x.n.toLocaleString("ja-JP")}</span>`:""}</span>`;
  h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;
  h+=`<div class="hlg">${rest.map(x=>`<a class="hlr" href="${esc(hurl(x.u))}" target="_blank" rel="noopener"><span><span class="h">${esc(x.t)}</span><br>${meta(x)}</span><span class="ph">${url(x.img)?`<img src="${esc(url(x.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></a>`).join("")}</div>`;
  h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。主要は2日以内の見出しをコメントの多い順に並べています。タップするとヤフーニュースの記事を開きます。開いたとき・上で下に引っ張ったときと、開いている間は5分ごとに新しくなります。</p>`;
- hb.innerHTML=h;hlTab();
+ hb.innerHTML=h+"</div>";hlTab();
 }
 // 選んでいる分類のボタンが見えるように、分類の列を横に動かす(描き直すと列が左に戻るため)
 function hlTab(){const p=hb.querySelector(".hlt [aria-pressed=true]");if(!p)return;const t=p.parentNode;t.scrollLeft=Math.max(0,p.offsetLeft-(t.clientWidth-p.offsetWidth)/2)}
@@ -410,19 +415,36 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&H.open)hlClose()});
 // ニュースの画面を開いている間は5分ごとに最新を取る(アプリに戻ってきたときも、5分たっていれば取る)
 setInterval(()=>{if(H.open&&!document.hidden&&Date.now()-H.at>=300000)hlLoad()},30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&H.open&&Date.now()-H.at>=300000)hlLoad()});
-hb.addEventListener("click",e=>{const b=e.target.closest(".hlt button");if(!b)return;H.cat=b.dataset.c;LS.set("mg-hl-c",H.cat);hlRender()});
-// 記事の一覧を左右にスワイプして、となりの分類へ(2026-12-20 持ち主の希望。ヤフーニュースのアプリと同じ)。分類ボタンの列の上では動かさない(列を横に流すため)
-{let sx=null,sy=0,lock=0;const rm=matchMedia("(prefers-reduced-motion: reduce)");
- const L=()=>hb.querySelector(".hlt")?[...hb.children].filter(el=>el.classList&&!el.classList.contains("hlt")&&el.tagName!=="H2"&&!el.classList.contains("up")&&el.compareDocumentPosition(hb.querySelector(".hlt"))&Node.DOCUMENT_POSITION_PRECEDING):[];
- hb.addEventListener("touchstart",e=>{if(e.touches.length!==1||e.target.closest(".hlt")){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;lock=0},{passive:true});
- hb.addEventListener("touchmove",e=>{if(sx==null)return;const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;if(!lock&&(Math.abs(dx)>10||Math.abs(dy)>10))lock=Math.abs(dx)>Math.abs(dy)*1.3?1:2;if(lock===1&&!rm.matches)for(const el of L()){el.style.transition="none";el.style.transform=`translateX(${dx*.5}px)`;el.style.opacity=String(1-Math.min(.5,Math.abs(dx)/600))}},{passive:true});
- const end=e=>{if(sx==null)return;const t=e.changedTouches&&e.changedTouches[0],dx=t?t.clientX-sx:0;sx=null;const els=L();
-  const back=()=>{for(const el of els){el.style.transition="transform .18s,opacity .18s";el.style.transform="";el.style.opacity=""}};
-  if(lock!==1||Math.abs(dx)<60){back();return}
-  const n=HKEYS.length,i=HKEYS.indexOf(H.cat),j=(i+(dx<0?1:-1)+n)%n; // 端はつながっている(地域の次は主要、主要の前は地域。2026-12-20 持ち主の希望)
-  H.cat=HKEYS[j];LS.set("mg-hl-c",H.cat);hlRender();hb.scrollTop=0;
-  if(!rm.matches)for(const el of L()){el.style.transition="none";el.style.transform=`translateX(${dx<0?40:-40}px)`;el.style.opacity=".4";requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition="transform .2s,opacity .2s";el.style.transform="";el.style.opacity=""}))}};
- hb.addEventListener("touchend",end);hb.addEventListener("touchcancel",()=>{sx=null;for(const el of L()){el.style.transform="";el.style.opacity=""}});}
+hb.addEventListener("click",e=>{const b=e.target.closest(".hlt button");if(!b||HSW.on)return;H.cat=b.dataset.c;LS.set("mg-hl-c",H.cat);hlRender()});
+// 記事の一覧を左右にスワイプして、となりの分類へ(2026-12-20 持ち主の希望。ヤフーニュースのアプリと同じ。端はつながっている: 地域の次は主要)。
+// 一覧(#hlpg)だけを指にそのまま付いて動かし、離したら画面の外へ送り出して、次の分類を反対側から入れる(写真や見出しを1つずつ動かさない)。
+// 横に動かし始めたら縦のスクロールは止める。分類ボタンの列の上では動かさない(列を横に流すため)。
+{let sx=null,sy=0,lock=0,dx=0,busy=false,vx=0,lx=0,lt=0,tm=[],fin=null;const rm=matchMedia("(prefers-reduced-motion: reduce)");
+ const set=(x,ms)=>{const el=$("hlpg");if(!el)return;el.style.transition=ms?`transform ${ms}ms cubic-bezier(.25,.8,.3,1)`:"none";el.style.transform=x?`translate3d(${x}px,0,0)`:"";el.style.willChange=x||ms?"transform":""};
+ const later=(f,ms)=>tm.push(setTimeout(f,ms));
+ // 動きが終わったら: 後片付けをして、待たせていた描き直しを1回だけ(位置はそのまま)
+ const done=()=>{tm.forEach(clearTimeout);tm=[];fin=null;busy=false;HSW.on=false;set(0);if(HSW.pend){HSW.pend=false;const y=hb.scrollTop;hlRender(true);hb.scrollTop=y}};
+ const back=()=>{set(0,200);later(done,210)};
+ hb.addEventListener("touchstart",e=>{
+  if(e.touches.length!==1){if(sx!=null&&lock===1)back();sx=null;return} // 2本目の指が来たら元へ戻す
+  if(e.target.closest(".hlt")){sx=null;return}
+  if(busy&&fin)fin(); // 切り替えの動きの途中で次を払ったら、今の動きをすぐ終わらせて受ける
+  sx=e.touches[0].clientX;sy=e.touches[0].clientY;lock=0;dx=0;lt=performance.now();lx=sx;vx=0},{passive:true});
+ hb.addEventListener("touchmove",e=>{if(sx==null)return;dx=e.touches[0].clientX-sx;const dy=e.touches[0].clientY-sy,now=performance.now(),x=e.touches[0].clientX;if(now-lt>0){vx=vx*.4+(x-lx)/(now-lt)*.6;lx=x;lt=now}
+  if(!lock&&(Math.abs(dx)>8||Math.abs(dy)>8)){lock=Math.abs(dx)>Math.abs(dy)*1.2?1:2;if(lock===1){HSW.on=true;tm.forEach(clearTimeout);tm=[]}}
+  if(lock!==1)return;if(e.cancelable)e.preventDefault();if(!rm.matches)set(dx)},{passive:false});
+ const end=()=>{if(sx==null)return;sx=null;if(lock!==1)return;
+  const W=hb.clientWidth||360,ad=Math.abs(dx),fl=performance.now()-lt<120&&Math.abs(vx)>.4&&Math.sign(vx)===Math.sign(dx);
+  if(ad<W*.22&&!(ad>30&&fl)){back();return} // 少しだけ・ゆっくりなら元へ戻す(速く払えば短くても次へ)
+  const n=HKEYS.length,i=HKEYS.indexOf(H.cat),j=(i+(dx<0?1:-1)+n)%n,dir=dx<0?-1:1;
+  let shown=false;
+  const show=()=>{if(shown)return;shown=true;const t=hb.querySelector(".hlt"),y=hb.scrollTop,ty=t?Math.max(0,t.offsetTop-8):0;H.cat=HKEYS[j];LS.set("mg-hl-c",H.cat);HSW.pend=false;hlRender(true);
+   // 下まで読んでいたら、分類ボタンの列が上に来る位置へ(いちばん上まで飛ばない)
+   hb.scrollTop=Math.min(y,ty)};
+  if(rm.matches){show();done();return}
+  busy=true;fin=()=>{show();done()};set(dir*W,170);
+  later(()=>{show();set(-dir*W*.5);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!busy)return;set(0,230);later(done,240)}))},170)};
+ hb.addEventListener("touchend",end);hb.addEventListener("touchcancel",()=>{if(sx==null)return;sx=null;if(lock===1)back()});}
 /* ホーム画面のアプリ(standalone)では、外のリンクを「新しい窓」でなく同じ窓で開く(持ち主の希望 2026-12-20)。
    iPhone はアプリの上に重なる画面(左上の「完了」で戻る)で開くので、Safari やヤフーのアプリへ移らない。
    戻ったときにアプリが最初から読み直されても、開いていた画面(ニュース・先端技術ウォッチ・週のまとめ)と位置に戻す(sessionStorage mg-ret、30分まで)。 */
