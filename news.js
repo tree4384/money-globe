@@ -109,7 +109,7 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 #nwq{width:100%;min-height:42px;font:inherit;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .nwmsg{padding:30px 0;color:var(--sub)}.nwmsg b{display:block;color:var(--ink)}
 .nwft{margin:22px 0 0;font-size:12px;color:var(--sub)}
-#nwbar{display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)}
+#nwbar{display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)}body.vshort #nwbar{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))}
 #nwbar>button{flex:1;min-height:42px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600}
 #nwbar .pri{background:var(--acc);border-color:var(--acc);color:#04121f}
 .ptr{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub);gap:8px;opacity:0;pointer-events:none;z-index:1}
@@ -252,7 +252,8 @@ function open(wk,sw,vi){
 function close(fromPop){if(!N.open)return;N.open=false;$("nw").hidden=true;document.documentElement.style.overflow="";scrollTo(0,lastY);from.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.nw)try{history.back()}catch(e){}}
 wdock.addEventListener("click",e=>{e.preventDefault();hlOpen()});
 // 3つの切り替え: 押した画面へ(履歴は増やさない。閉じたら最初の画面の元の位置へ)。最後に見た画面を覚え、下のボタンで次もそこから開く
-const HNX={hl:"wk",wk:"tw",tw:"vi",vi:"hl"},HNM={hl:"ニュース",wk:"AI・ガジェット",tw:"先端技術",vi:"日経平均VI"};let HCUR="hl";
+/* 左下のボタンの順: ニュース → 先端技術 → AI・ガジェット → 日経平均VI → ニュース(持ち主の希望 2026-12-20) */
+const HNX={hl:"tw",tw:"wk",wk:"vi",vi:"hl"},HNM={hl:"ニュース",wk:"AI・ガジェット",tw:"先端技術",vi:"日経平均VI"};let HCUR="hl";
 function hubSet(v){HCUR=v;hubDot()}
 function hubDot(){const n=HNX[HCUR],nw=n==="tw"?TWN:n==="wk"?WKN:false;for(const b of document.querySelectorAll(".hubn")){b.dataset.v=n;b.textContent=HNM[n];b.classList.toggle("new",nw);b.setAttribute("aria-label","次の画面: "+HNM[n]+(nw?"(新しいものあり)":""))}dockDot()}
 function hubGo(v){
