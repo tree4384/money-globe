@@ -399,14 +399,14 @@ const hurl=u=>typeof u==="string"&&/^https:\/\/news\.yahoo\.co\.jp\//.test(u)?u:
 const HSW={on:false,pend:false};
 /* 持ち主からのお知らせ(2026-12-20 持ち主の希望): notice.json の items [{t:文, at:出した時刻, h:出しておく時間(はじめ24), u:https のリンク(任意)}] のうち、
    出してから h 時間以内のものを、主要のいちばん上に出す。ヤフーニュースの見出しとは別のものと分かるように「お知らせ」の札を付ける */
-const NT={items:[],log:[],at:0,loading:null};const NTK={k:"",t0:0};
+const NT={items:[],at:0,loading:null};const NTK={k:"",t0:0};
 /* 速報(notice.json)はすぐ届くように: まず GitHub の API から main の中身を直接読む(公開ページの作り直しを待たない。数秒〜1分)。
    断られたら(回数制限など)10分は公開ページの notice.json だけを読む。ニュースを開いたとき・開いている間は30秒ごと・アプリに戻ったときに読む */
 const NT_API="https://api.github.com/repos/tree4384/money-globe/contents/notice.json?ref=main";let NT_NOAPI=0;
 function ntGet(){const pg=()=>fetch("notice.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()});
  if(Date.now()<NT_NOAPI)return pg();
  return fetch(NT_API+"&t="+Date.now(),{cache:"no-store",headers:{Accept:"application/vnd.github.raw"}}).then(r=>{if(!r.ok){if(r.status===403||r.status===429)NT_NOAPI=Date.now()+600000;throw 0}return r.json()}).catch(()=>pg())}
-function ntLoad(force){if(NT.loading||(!force&&Date.now()-NT.at<10000))return;const was=JSON.stringify(NT.items);NT.loading=ntGet().then(j=>{NT.items=arr(j&&j.items).filter(x=>x&&typeof x.t==="string"&&x.t.trim()&&x.at);NT.log=arr(j&&j.log).filter(x=>x&&typeof x.t==="string"&&x.t.trim()&&x.at).slice(0,50);NT.at=Date.now()}).catch(()=>{}).finally(()=>{NT.loading=null;if(H.open&&JSON.stringify(NT.items)!==was)hlRender()})}
+function ntLoad(force){if(NT.loading||(!force&&Date.now()-NT.at<10000))return;const was=JSON.stringify(NT.items);NT.loading=ntGet().then(j=>{NT.items=arr(j&&j.items).filter(x=>x&&typeof x.t==="string"&&x.t.trim()&&x.at);NT.at=Date.now()}).catch(()=>{}).finally(()=>{NT.loading=null;if(H.open&&JSON.stringify(NT.items)!==was)hlRender()})}
 setInterval(()=>{if(H.open&&!document.hidden)ntLoad()},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&H.open)ntLoad(true)});setTimeout(()=>ntLoad(),2500);
 /* 速報の履歴(持ち主の希望 2026-12-20): 赤い「速報」を押すと、今までの速報を新しい順に小さな吹き出しで出す。外を押すと閉じる */
 function ntLog(){const o=document.getElementById("ntlp");if(o){o.remove();return}const L=ntNow(),q=document.querySelector("#hlbd>.hlq");if(!q||!L.length)return;
@@ -421,7 +421,7 @@ function ntH(){const now=Date.now(),L=ntNow();
  const tx=L.map(x=>{const t=esc(x.t.trim().replace(/\s+/g," ").slice(0,300));return url(x.u)?`<a href="${esc(url(x.u))}" target="_blank" rel="noopener">${t}</a>`:t}).join('<i aria-hidden="true">◆</i>'),n=L.reduce((a,x)=>a+x.t.trim().length,0)+L.length*3;
  /* 画面を描き直しても(見出しの読み込み・分類の切り替え)、流れを最初からやり直さない: 流し始めた時刻を覚え、その続きの位置から始める */
  const du=Math.max(9,Math.round(6+n*.28));if(NTK.k!==tx){NTK.k=tx;NTK.t0=now}const dl=-(((now-NTK.t0)/1000)%du).toFixed(2);
- return `<div class="hlq" role="marquee" aria-label="速報"><b role="button" tabindex="0" id="ntlb" aria-label="速報の履歴を見る" aria-haspopup="dialog">${(d=>(d.getMonth()+1)+"/"+d.getDate())(new Date(L[0].at))} 速報</b><div class="hlqw"><span class="hlqs" style="animation-duration:${du}s;animation-delay:${dl}s">${tx}</span></div></div>`}
+ return `<div class="hlq" role="marquee" aria-label="速報"><b role="button" tabindex="0" id="ntlb" aria-label="速報の全文を見る" aria-haspopup="dialog">${(d=>(d.getMonth()+1)+"/"+d.getDate())(new Date(L[0].at))} 速報</b><div class="hlqw"><span class="hlqs" style="animation-duration:${du}s;animation-delay:${dl}s">${tx}</span></div></div>`}
 function hlRender(force){
  if(HSW.on&&!force){HSW.pend=true;return}
  let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><button type="button" id="hlrf" class="${hlLoading?"on":""}" aria-label="${hlLoading?"更新中":"更新"}"${hlLoading?' aria-busy="true"':""}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">${H.data&&H.data.updated?`${hm2(H.data.updated)} 更新`:"&nbsp;"}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
@@ -436,7 +436,7 @@ function hlRender(force){
     X の投稿のトレンドが見られる Yahoo!リアルタイム検索を開く行を、いちばん上の記事のすぐ下に置く */
  if(H.cat==="top-picks")h+=XROW+xtH();
  h+=`<div class="hlg">${rest.map(x=>`<a class="hlr" href="${esc(hurl(x.u))}" target="_blank" rel="noopener"><span><span class="h">${esc(x.t)}</span><br>${meta(x)}</span><span class="ph">${url(x.img)?`<img src="${esc(url(x.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></a>`).join("")}</div>`;
- h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。主要は2日以内の見出しをコメントの多い順に並べています。タップするとヤフーニュースの記事を開きます。開いたときと、開いている間は5分ごとに新しくなります。</p>`;
+ h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。主要は今日の見出しをコメントの多い順に並べています(少ないときは直近24時間の分も)。タップするとヤフーニュースの記事を開きます。開いたときと、開いている間は5分ごとに新しくなります。</p>`;
  hb.innerHTML=h+"</div>";hlTab();
 }
 // 選んでいる分類のボタンが見えるように、分類の列を横に動かす(描き直すと列が左に戻るため)

@@ -93,7 +93,7 @@ body.mfull #globe .ap{display:none}
 #rq .rqf button{all:unset;box-sizing:border-box;cursor:pointer;font-weight:700;font-size:.9rem;padding:10px 16px;border-radius:10px;border:1px solid var(--line);color:var(--ink)}
 #rq .rqf #rqS{background:var(--acc);border-color:var(--acc);color:#fff}
 #rq .rqf button:disabled{opacity:.5}
-.rqt{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;background:rgba(20,24,32,.94);color:#fff;font-size:.85rem;font-weight:600;padding:10px 16px;border-radius:999px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.rqt{white-space:nowrap;position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;background:rgba(20,24,32,.94);color:#fff;font-size:.85rem;font-weight:600;padding:10px 16px;border-radius:999px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
 #tv{position:relative}
 /* 相場の手動更新(持ち主 2026-12-21)。国債10年のカードの右上の空きに小さく置く */
 #tvr{all:unset;box-sizing:border-box;position:absolute;top:5px;right:5px;z-index:3;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--sub);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -184,6 +184,15 @@ main{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:4px 0
 @media(max-width:359px){header{gap:6px}header h1{font-size:16px}#pgt button{padding:6px 7px}}
 /* パソコン: 下のバーはまん中に小さく */
 @media(min-width:701px){#dock{left:50%;right:auto;transform:translateX(-50%);width:min(520px,100%);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
+/* パソコン・横向き(701px〜)でも 映像・実況 に行けるように(持ち主 2026-12-21)。スマホの決まり(〜700px)は変えない。タブを出し、映像の入れ物(#pvid)をヘッダーの下いっぱいにかぶせる。タイルは幅に合わせて列を増やす */
+@media(min-width:701px){#pgt{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--card);border:1px solid var(--line)}
+#pgt button{all:unset;box-sizing:border-box;cursor:pointer;font-size:13px;line-height:1;padding:7px 13px;border-radius:7px;color:var(--sub);white-space:nowrap}#pgt button[aria-pressed="true"]{background:var(--acc);color:#06121f;font-weight:600}#pgt button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#pvid{position:fixed;left:0;right:0;top:var(--pgt,0px);bottom:0;z-index:4;background:var(--bg);visibility:hidden;opacity:0;transition:opacity .2s ease,visibility 0s linear .2s}
+body.pgv:not(.mfull) #pvid{visibility:visible;opacity:1;transition:opacity .2s ease}
+#pvid>.pin{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;padding:10px max(20px,calc((100% - 1240px)/2)) calc(var(--dock) + 40px)}
+#pvid .vg{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px 14px}
+body.pgv:not(.mfull){overflow:hidden}}
+@media(min-width:701px) and (prefers-reduced-motion:reduce){#pvid{transition:none}}
 /* 横向き(高さが低い): ヘッダーは止めず、地図を画面の高さに合わせ、下のバーを小さく */
 @media(max-height:500px) and (orientation:landscape){:root{--dock:46px}header{position:static}#yrbar{top:0}#globe{aspect-ratio:auto;height:calc(100svh - 104px - var(--dock))}#dock{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}#dock>*{min-height:36px}}
 #globe svg{display:block;width:100%;height:100%;transform-origin:0 0}body.mfull #globe{background:#173f68}body.mfull #globe>svg{will-change:transform;position:absolute;left:-150px;top:-150px;width:calc(100% + 300px);height:calc(100% + 300px)}#globe .gz .ap{animation-play-state:paused}/* 地図の全画面(2026-12-20 持ち主の希望: 地図をタップすると全画面に)。年のゲージは上に固定、国の情報は下に重ねる */
@@ -427,7 +436,7 @@ function pgEdge(){var B=document.body,hd=document.querySelector("header"),dk=$("
 function pgInert(){var on=PG>=1&&getComputedStyle($("pgt")).display!=="none"&&!document.body.classList.contains("mfull");[$("gwrap"),$("pw")].forEach(function(x){if(x)x.inert=on})}
 if(window.MutationObserver)new MutationObserver(pgInert).observe(document.body,{attributes:true,attributeFilter:["class"]});
 /* PG: 0=世界の今、1=映像(NHK)、2=実況(YouTube。持ち主「映像の隣に実況のタブ」2026-12-20)。1 と 2 は同じ入れ物(#pvid・#vidb)に、データ(VDS)を入れかえて出す */
-function pgSet(){var n=PG;if(n>=1){if(PLAYT)stopPlay();pgEdge();if(VD!==VDS[n-1]){VD=VDS[n-1];$("vidb").scrollTop=0}vidInit()}document.body.classList.toggle("pgv",n>=1);pgInert();[].forEach.call($("pgt").children,function(b,i){b.setAttribute("aria-pressed",String(i===n))})}
+function pgSet(){var n=PG;if(n>=1){if(PLAYT)stopPlay();pgEdge();if(VD!==VDS[n-1]){VD=VDS[n-1];$("pvid").setAttribute("aria-label",VD.ti);$("vidb").scrollTop=0}vidInit()}document.body.classList.toggle("pgv",n>=1);pgInert();[].forEach.call($("pgt").children,function(b,i){b.setAttribute("aria-pressed",String(i===n))})}
 function pwFit(){var w=$("pw"),t=$("tv"),g=$("pg2");if(!w||!g)return;if(getComputedStyle(g).position!=="absolute"){g.style.top="";return}g.style.top=Math.max(w.clientHeight,t.offsetHeight)+"px";g.style.height=w.clientHeight+"px"}
 /* 起動のときは必ず相場のページ(上)から(持ち主「開くと2ページ目から始まる」2026-12-20)。高さが落ち着くまで何回か上に戻す。指でさわったら・戻す印(MG_RET)があればやめる */
 var PWH=true;function pwHome(){[0,120,400,900,1600,2600].forEach(function(t){setTimeout(function(){if(!PWH)return;var w=$("pw");if(w&&w.scrollTop){w.scrollTop=0;pwDots()}},t)});setTimeout(function(){PWH=false},2700)}
@@ -836,7 +845,7 @@ function rqOpen(){var d=$("rq");if(!d){d=document.createElement("dialog");d.id="
  d.innerHTML='<form method="dialog" class="rqb" novalidate><h2 id="rqH" tabindex="-1">チャンネルのリクエスト</h2><p class="rqn">リクエストしたチャンネルは審査により決定されます。</p><input id="rqC" type="text" maxlength="120" autocomplete="off" enterkeyhint="send" aria-label="チャンネル名" placeholder="チャンネル名"><input id="rqN" type="text" maxlength="60" autocomplete="off" aria-label="お名前(任意)" placeholder="お名前(任意)"><input id="rqHp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><p class="rqm" id="rqM" role="status" aria-live="polite"></p><div class="rqf"><button type="button" id="rqX">キャンセル</button><button type="button" id="rqS">送信</button></div></form>';
  document.body.appendChild(d);
  d.addEventListener("click",function(e){if(e.target===d||e.target.id==="rqX")d.close();else if(e.target.id==="rqS")rqSend()});
- d.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();rqSend()}})}
+ d.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229&&e.target.tagName==="INPUT"){e.preventDefault();rqSend()}})}
  $("rqM").textContent="";if(!d.open)d.showModal();try{$("rqH").focus()}catch(x){}}
 var RQB=false;
 function rqSend(){if(RQB)return;var c=$("rqC"),m=$("rqM"),v=c.value.trim().slice(0,120);if(!v){m.textContent="チャンネル名を入力してください。";return}

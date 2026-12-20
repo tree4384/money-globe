@@ -9,7 +9,7 @@
 import json, re, sys, time, urllib.request, xml.etree.ElementTree as ET
 MAX = 60
 NS = {'a': 'http://www.w3.org/2005/Atom', 'yt': 'http://www.youtube.com/xml/schemas/2015', 'm': 'http://search.yahoo.com/mrss/'}
-NOTE = 'YouTube の動画を、YouTube の公式の再生画面(埋め込み)でそのまま再生します。動画・題名・画像はそれぞれの投稿者のものです。一覧は YouTube の公式の新着フィードから、1日1回新しくしています。'
+NOTE = 'YouTube の動画を、YouTube の公式の再生画面(埋め込み)でそのまま再生します。動画・題名・画像はそれぞれの投稿者のものです。一覧は YouTube の公式の新着フィードから、毎日新しくしています。'
 def feed(t, i):
     u = 'https://www.youtube.com/feeds/videos.xml?' + ('playlist_id=' if t == 'pl' else 'channel_id=') + i
     for k in range(3):
