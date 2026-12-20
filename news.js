@@ -290,8 +290,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now(
    最後に読めた分は localStorage mg-hl に残し、電波がないときはそれを出す。見出しをタップするとヤフーニュースの記事を開く。 */
 const HL_URL="https://raw.githubusercontent.com/tree4384/money-globe/news-data/headlines.json";
 /* 今の見出し(2026-12-20): GitHub の予定実行は何時間も遅れることがあるので、開いたとき・引っ張ったときに
-   要望・改善依頼と同じ Google Apps Script(?hl=1)からも取り、headlines.json と合わせる(同じ記事は新しく取った方のコメント数・写真)。 */
-const HL_LIVE="https://script.google.com/macros/s/AKfycbyjUUeEqg67-src2SV29OAnBWvYBcniuSfPk22I6tIYyFaJ7CEHr0HonRCyoDRNhVg/exec?hl=1";
+   ニュース専用の Google Apps Script(tools/headlines.gs。空のときは使わない)からも取り、headlines.json と合わせる(同じ記事は新しく取った方のコメント数・写真)。 */
+const HL_LIVE="";
 const HCATS=[["all","すべて"],["domestic","国内"],["world","国際"],["business","経済"]], HCL=Object.fromEntries(HCATS);
 const H={data:null,cat:LS.get("mg-hl-c")||"all",open:false,st:"idle",at:0};
 try{const c=JSON.parse(LS.get("mg-hl")||"null");if(c&&c.cats)H.data=c}catch(e){}
@@ -356,7 +356,7 @@ function hlLoad(){
  const ac=typeof AbortController==="function"?new AbortController():null,tm=setTimeout(()=>ac&&ac.abort(),30000);
  hlLoading=Promise.allSettled([
   fetch(HL_URL+"?t="+Math.floor(Date.now()/300000),{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(take),
-  fetch(HL_LIVE,{cache:"no-store",signal:ac?ac.signal:undefined}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||j.ok!==true||!j.live)throw 0;take(j)})
+  !HL_LIVE?Promise.reject(0):fetch(HL_LIVE,{cache:"no-store",signal:ac?ac.signal:undefined}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||j.ok!==true||!j.live)throw 0;take(j)})
  ]).then(()=>{clearTimeout(tm);if(!got)H.st="err"}).finally(()=>{hlLoading=null;if(H.open)hlRender()});
  if(H.open)hlRender();
  return hlLoading;
