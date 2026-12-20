@@ -372,12 +372,14 @@ const hurl=u=>typeof u==="string"&&/^https:\/\/news\.yahoo\.co\.jp\//.test(u)?u:
 const HSW={on:false,pend:false};
 /* 持ち主からのお知らせ(2026-12-20 持ち主の希望): notice.json の items [{t:文, at:出した時刻, h:出しておく時間(はじめ24), u:https のリンク(任意)}] のうち、
    出してから h 時間以内のものを、主要のいちばん上に出す。ヤフーニュースの見出しとは別のものと分かるように「お知らせ」の札を付ける */
-const NT={items:[],at:0,loading:null};
+const NT={items:[],at:0,loading:null};const NTK={k:"",t0:0};
 function ntLoad(){if(NT.loading||Date.now()-NT.at<60000)return;NT.loading=fetch("notice.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{NT.items=arr(j&&j.items).filter(x=>x&&typeof x.t==="string"&&x.t.trim()&&x.at);NT.at=Date.now()}).catch(()=>{}).finally(()=>{NT.loading=null;if(H.open)hlRender()})}
 function ntH(){const now=Date.now(),L=NT.items.filter(x=>{const t=Date.parse(x.at),h=x.h===0?Infinity:Math.min(168,Math.max(1,+x.h||24));return isFinite(t)&&t<=now+300000&&now<t+h*3600e3}).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,3);
  if(!L.length)return"";
  const tx=L.map(x=>{const t=esc(x.t.trim().replace(/\s+/g," ").slice(0,300));return url(x.u)?`<a href="${esc(url(x.u))}" target="_blank" rel="noopener">${t}</a>`:t}).join('<i aria-hidden="true">◆</i>'),n=L.reduce((a,x)=>a+x.t.trim().length,0)+L.length*3;
- return `<div class="hlq" role="marquee" aria-label="速報"><b>${(d=>(d.getMonth()+1)+"/"+d.getDate())(new Date(L[0].at))} 速報</b><div class="hlqw"><span class="hlqs" style="animation-duration:${Math.max(9,Math.round(6+n*.28))}s">${tx}</span></div></div>`}
+ /* 画面を描き直しても(見出しの読み込み・分類の切り替え)、流れを最初からやり直さない: 流し始めた時刻を覚え、その続きの位置から始める */
+ const du=Math.max(9,Math.round(6+n*.28));if(NTK.k!==tx){NTK.k=tx;NTK.t0=now}const dl=-(((now-NTK.t0)/1000)%du).toFixed(2);
+ return `<div class="hlq" role="marquee" aria-label="速報"><b>${(d=>(d.getMonth()+1)+"/"+d.getDate())(new Date(L[0].at))} 速報</b><div class="hlqw"><span class="hlqs" style="animation-duration:${du}s;animation-delay:${dl}s">${tx}</span></div></div>`}
 function hlRender(force){
  if(HSW.on&&!force){HSW.pend=true;return}
  let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><span id="hlrf" aria-hidden="true" style="flex:none;font-size:12px;color:var(--sub);opacity:${hlLoading?.9:.55};white-space:nowrap">${hlLoading?"更新中…":""}</span></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">ヤフーニュース・トピックス${H.data&&H.data.updated?` ・ 更新 ${hm2(H.data.updated)}`:""}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
