@@ -296,7 +296,7 @@ function wkH(){
  return h;
 }
 body.addEventListener("click",e=>{const b=e.target.closest(".wkw button");if(!b)return;W.i=+b.dataset.wk||0;render();body.scrollTop=0});
-ptr(body,()=>W.on?wkLoad():Promise.all([load(),viLoad()]));
+
 $("nwx").addEventListener("click",()=>close());
 addEventListener("popstate",()=>close(true));
 addEventListener("keydown",e=>{if(e.key==="Escape"&&N.open)close()});
@@ -319,7 +319,9 @@ const HCATS=[["top-picks","主要"],["domestic","国内"],["world","国際"],["b
 const H={data:null,cat:HKEYS.includes(LS.get("mg-hl-c"))?LS.get("mg-hl-c"):"top-picks",open:false,st:"idle",at:0};
 try{const c=JSON.parse(LS.get("mg-hl")||"null");if(c&&c.cats)H.data=c}catch(e){}
 document.head.insertAdjacentHTML("beforeend",`<style id="hl-css">
-.hlt{position:relative;display:flex;gap:6px;margin:12px -14px 0;padding:0 14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.hlt::-webkit-scrollbar{display:none}
+.hlt{position:sticky;top:env(safe-area-inset-top);z-index:2;background:var(--bg);display:flex;gap:6px;margin:12px -14px 0;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.hlt::-webkit-scrollbar{display:none}
+/* 分類の列が上に止まっているときだけ、その上(時計の所)を背景でかくす(.stk) */
+#hlbd>.hlt.stk{box-shadow:0 -24px 0 0 var(--bg),0 -48px 0 0 var(--bg),0 1px 0 var(--line)}
 .hlt button{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700}
 .hlt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 a.hll{display:block;color:inherit;text-decoration:none;padding:12px 0 14px;border-bottom:1px solid var(--line)}
@@ -337,6 +339,7 @@ document.body.insertAdjacentHTML("beforeend",`<div id="hl" role="dialog" aria-mo
 $("hlbar").style.cssText="display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)";
 for(const b of $("hlbar").querySelectorAll(":scope>button"))b.style.cssText="position:relative;flex:1;max-width:520px;margin:0 auto;min-height:42px;border-radius:11px;border:1px solid "+(b.classList.contains("pri")?"var(--acc)":"var(--line)")+";background:"+(b.classList.contains("pri")?"var(--acc)":"var(--card)")+";color:"+(b.classList.contains("pri")?"#04121f":"var(--ink)")+";font-size:14px;font-weight:600";
 const hb=$("hlbd"), hbtn=$("twl");
+hb.addEventListener("scroll",()=>hlStk(),{passive:true});
 const ago=d=>{const t=new Date(d);if(isNaN(t))return"";const m=Math.round((Date.now()-t)/60000);return m<1?"たった今":m<60?m+"分前":m<1440?Math.floor(m/60)+"時間前":`${t.getMonth()+1}/${t.getDate()}`};
 const hm2=d=>{const t=new Date(d);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
 function hlList(){
@@ -356,7 +359,7 @@ const hurl=u=>typeof u==="string"&&/^https:\/\/news\.yahoo\.co\.jp\//.test(u)?u:
 const HSW={on:false,pend:false};
 function hlRender(force){
  if(HSW.on&&!force){HSW.pend=true;return}
- let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><span id="hlrf" aria-hidden="true" style="flex:none;font-size:12px;color:var(--sub);opacity:${hlLoading?.9:.55};white-space:nowrap">${hlLoading?"更新中…":"↓ 引っ張って更新"}</span></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">ヤフーニュース・トピックス${H.data&&H.data.updated?` ・ 更新 ${hm2(H.data.updated)}`:""}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
+ let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><span id="hlrf" aria-hidden="true" style="flex:none;font-size:12px;color:var(--sub);opacity:${hlLoading?.9:.55};white-space:nowrap">${hlLoading?"更新中…":""}</span></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">ヤフーニュース・トピックス${H.data&&H.data.updated?` ・ 更新 ${hm2(H.data.updated)}`:""}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
  h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div><div id="hlpg">`;
  const L=hlList().filter(x=>hurl(x.u)&&x.t);
  if(!L.length){h+=H.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h+"</div>";hlTab();return}
@@ -368,7 +371,10 @@ function hlRender(force){
  hb.innerHTML=h+"</div>";hlTab();
 }
 // 選んでいる分類のボタンが見えるように、分類の列を横に動かす(描き直すと列が左に戻るため)
-function hlTab(){const p=hb.querySelector(".hlt [aria-pressed=true]");if(!p)return;const t=p.parentNode;t.scrollLeft=Math.max(0,p.offsetLeft-(t.clientWidth-p.offsetWidth)/2)}
+// 分類の列が上に止まり始めるスクロール位置(列の本来の位置。止まっているときの offsetTop は使えないので、すぐ上の行から求める)
+function hlStkY(){const t=hb.querySelector(".hlt"),u=t&&t.previousElementSibling;if(!u)return 0;return Math.max(0,u.offsetTop+u.offsetHeight+12-(parseFloat(getComputedStyle(hb).paddingTop)||0))}
+function hlStk(){const t=hb.querySelector(".hlt");if(t)t.classList.toggle("stk",hb.scrollTop>0&&hb.scrollTop>=hlStkY()-.5)}
+function hlTab(){hlStk();const p=hb.querySelector(".hlt [aria-pressed=true]");if(!p)return;const t=p.parentNode;t.scrollLeft=Math.max(0,p.offsetLeft-(t.clientWidth-p.offsetWidth)/2)}
 // a に b を合わせる(記事ごとに、取った時刻 s が新しい方の中身。36時間より古いものは捨て、1分類20件まで)
 const HL_H=48,HL_N=40; // 見出しを残す時間(2日)と1分類の件数(tools/headlines.py と同じ)
 function hlMerge(a,b){
@@ -407,7 +413,7 @@ function hlOpen(sw){
 }
 function hlClose(fromPop){if(!H.open)return;H.open=false;$("hl").hidden=true;$("hl").style.display="none";document.documentElement.style.overflow="";scrollTo(0,hlY);hbtn.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.hl)try{history.back()}catch(e){}}
 badge();
-ptr(hb,()=>{H.at=0;return hlLoad()});
+
 $("hlx").addEventListener("click",()=>hlClose());
 addEventListener("popstate",()=>hlClose(true));
 addEventListener("keydown",e=>{if(e.key==="Escape"&&H.open)hlClose()});
@@ -431,14 +437,14 @@ hb.addEventListener("click",e=>{const b=e.target.closest(".hlt button");if(!b||H
   if(busy&&fin)fin(); // 切り替えの動きの途中で次を払ったら、今の動きをすぐ終わらせて受ける
   sx=e.touches[0].clientX;sy=e.touches[0].clientY;lock=0;dx=0;lt=performance.now();lx=sx;vx=0},{passive:true});
  hb.addEventListener("touchmove",e=>{if(sx==null)return;dx=e.touches[0].clientX-sx;const dy=e.touches[0].clientY-sy,now=performance.now(),x=e.touches[0].clientX;if(now-lt>0){vx=vx*.4+(x-lx)/(now-lt)*.6;lx=x;lt=now}
-  if(!lock&&(Math.abs(dx)>8||Math.abs(dy)>8)){lock=Math.abs(dx)>Math.abs(dy)*1.2?1:2;if(lock===1){HSW.on=true;tm.forEach(clearTimeout);tm=[]}}
+  if(!lock&&(Math.abs(dx)>6||Math.abs(dy)>6)){lock=Math.abs(dx)>Math.abs(dy)*.8?1:2;if(lock===1){HSW.on=true;tm.forEach(clearTimeout);tm=[]}}
   if(lock!==1)return;if(e.cancelable)e.preventDefault();if(!rm.matches)set(dx)},{passive:false});
  const end=()=>{if(sx==null)return;sx=null;if(lock!==1)return;
   const W=hb.clientWidth||360,ad=Math.abs(dx),fl=performance.now()-lt<120&&Math.abs(vx)>.4&&Math.sign(vx)===Math.sign(dx);
   if(ad<W*.22&&!(ad>30&&fl)){back();return} // 少しだけ・ゆっくりなら元へ戻す(速く払えば短くても次へ)
   const n=HKEYS.length,i=HKEYS.indexOf(H.cat),j=(i+(dx<0?1:-1)+n)%n,dir=dx<0?-1:1;
   let shown=false;
-  const show=()=>{if(shown)return;shown=true;const t=hb.querySelector(".hlt"),y=hb.scrollTop,ty=t?Math.max(0,t.offsetTop-8):0;H.cat=HKEYS[j];LS.set("mg-hl-c",H.cat);HSW.pend=false;hlRender(true);
+  const show=()=>{if(shown)return;shown=true;const y=hb.scrollTop,ty=hlStkY();H.cat=HKEYS[j];LS.set("mg-hl-c",H.cat);HSW.pend=false;hlRender(true);
    // 下まで読んでいたら、分類ボタンの列が上に来る位置へ(いちばん上まで飛ばない)
    hb.scrollTop=Math.min(y,ty)};
   if(rm.matches){show();done();return}
