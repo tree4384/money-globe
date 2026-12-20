@@ -121,14 +121,14 @@ body:not(.mfull) #yrbar{display:none!important}body:not(.mfull) #gbtn .z{display
 #globe .lo{cursor:pointer;stroke:#9fb6d4;stroke-width:.4;vector-effect:non-scaling-stroke}#globe .lo.on{stroke:#fff;stroke-width:1.4}
 #globe g.glo{display:none}#globe .mv g.glo{display:inline}#globe .mv g.ghi{display:none}#globe .mv .ap,#globe .mv .glow{display:none}
 /* ウィキペディア(国のカード) */
-#ciw{margin-left:auto;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--ink);font-size:12px;line-height:1.2;white-space:nowrap}#ciw[aria-expanded="true"]{color:var(--acc)}#ciw+#cix{margin-left:0}
+#ciw,#cit{flex:none;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--ink);font-size:12px;line-height:1.2;white-space:nowrap}#ciw{margin-left:auto}#ciw[aria-expanded="true"],#cit[aria-expanded="true"]{color:var(--acc)}#cit+#cix{margin-left:0;flex:none}#cinfo .ch b{min-width:0}
 /* カードの中身は横に2ページ(指標 ⇄ Wikipedia)。指で横にすべらせるか「Wikipedia」で切り替え、右下の点が今のページ */
 #cisw{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}#cisw::-webkit-scrollbar{display:none}
 #cisw>.cipg{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
 #cidots{display:flex;justify-content:flex-end;gap:6px;padding:4px 2px 0}#cidots i{width:7px;height:7px;border-radius:50%;background:var(--line)}#cidots i.on{background:var(--acc)}
-#ciwb{padding:6px 2px 0 8px;font-size:13px;line-height:1.55;color:var(--ink)}#ciwb p{margin:0}
-#ciwb .cwt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:11;overflow:hidden}
-#ciwb .cws{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;margin-top:5px;font-size:11px;color:var(--sub)}#ciwb .cws a{color:var(--acc);font-size:12px;font-weight:600;padding:4px 0}
+.cwp{padding:6px 2px 0 8px;font-size:13px;line-height:1.55;color:var(--ink)}.cwp p{margin:0}
+.cwp .cwt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:11;overflow:hidden}
+.cwp .cws{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;margin-top:5px;font-size:11px;color:var(--sub)}.cwp .cws a{color:var(--acc);font-size:12px;font-weight:600;padding:4px 0}
 body.mfull #mfo{display:none}
 body.mfull #home{display:block}
 /* 2026-12-20 持ち主の希望: ふつうの画面の「全体」を「全画面」ボタンに。全画面の中では「全体」(元の大きさに戻す)と「閉じる」 */
@@ -523,31 +523,42 @@ function csrc(k){var s=window.CSTAT&&CSTAT.c[k];if(!s)return"";var a=[],tw=CSTAT
 if(!tw&&(s.p||s.g||s.pc||s.gr))a.push("世界銀行");if(tw||s.cp||s.ue||s.db)a.push("IMF(直近は推計を含む)");if(s.r)a.push(rval(s,k).p?"各国中央銀行・BIS":"BIS");var ms=[];["cp","ue","gr","lt","ms","mb","dep"].forEach(function(h){var o=mget(k,h);if(o){var n=o.s.replace(/\(.*\)/,"");if(ms.indexOf(n)<0)ms.push(n)}});return a.length?"指標: "+a.join("・")+(ms.length?"(最新の月・四半期は "+ms.join("・")+")":""):""}
 /* 選んだ国の情報カード(地図のすぐ下) */
 function cinfo(D){var e=$("cinfo"),k=SEL;mapFill();if(!k){e.hidden=true;return}
-if(WKO===k&&WK[k]&&WK[k].st===3)wkLoad(k);
-e.innerHTML='<div class="ch"><b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="ciw" aria-expanded="'+(WKO===k)+'" aria-controls="ciwb">Wikipedia</button><button type="button" id="cix" aria-label="閉じる">×</button></div><div id="cisw"><div class="cipg">'+ciBody(k,D)+'</div><div class="cipg" id="ciwb">'+wkHTML(k)+'</div></div><div id="cidots" aria-hidden="true"><i'+(WKO===k?'':' class="on"')+'></i><i'+(WKO===k?' class="on"':'')+'></i></div>';e.hidden=false;
-var sw=$("cisw");if(WKO===k)sw.scrollLeft=sw.clientWidth;sw.addEventListener("scroll",ciScr,{passive:true})}
+var pg=cpg(k);if(pg===1&&WK[k]&&WK[k].st===3)wkLoad(k);if(pg===2&&GD[k]&&GD[k].st===3)gdLoad(k);
+e.innerHTML='<div class="ch"><b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="ciw" aria-expanded="'+(pg===1)+'" aria-controls="ciwb">Wikipedia</button><button type="button" id="cit" aria-expanded="'+(pg===2)+'" aria-controls="citb">旅行</button><button type="button" id="cix" aria-label="閉じる">×</button></div><div id="cisw"><div class="cipg">'+ciBody(k,D)+'</div><div class="cipg cwp" id="ciwb">'+wkHTML(k)+'</div><div class="cipg cwp" id="citb">'+gdHTML(k)+'</div></div><div id="cidots" aria-hidden="true">'+[0,1,2].map(function(i){return '<i'+(pg===i?' class="on"':'')+'></i>'}).join("")+'</div>';e.hidden=false;
+var sw=$("cisw");if(pg)sw.scrollLeft=sw.clientWidth*pg;sw.addEventListener("scroll",ciScr,{passive:true})}
 /* 横にすべらせたとき: 2ページ目に入りかけたら Wikipedia を読み始め、止まったページを覚える(WKO) */
 var CIR=0;
 function ciScr(){if(CIR)return;CIR=requestAnimationFrame(function(){CIR=0;var sw=$("cisw"),k=SEL;if(!sw||!k)return;var w=sw.clientWidth||1,x=sw.scrollLeft;
-if(x>24&&(!WK[k]||WK[k].st===3)){wkLoad(k);$("ciwb").innerHTML=wkHTML(k)}
-var pg=x>w/2?1:0,was=WKO===k?1:0;if(pg===was)return;WKO=pg?k:null;var d=$("cidots").children;d[0].className=pg?"":"on";d[1].className=pg?"on":"";$("ciw").setAttribute("aria-expanded",String(!!pg))})}
+if(x>24&&x<w*1.5&&(!WK[k]||WK[k].st===3)){wkLoad(k);$("ciwb").innerHTML=wkHTML(k)}
+if(x>w+24&&(!GD[k]||GD[k].st===3)){gdLoad(k);$("citb").innerHTML=gdHTML(k)}
+var pg=Math.max(0,Math.min(2,Math.round(x/w))),was=cpg(k);if(pg===was)return;WKO=pg?k:null;WKP=pg||1;var d=$("cidots").children;for(var i=0;i<d.length;i++)d[i].className=i===pg?"on":"";$("ciw").setAttribute("aria-expanded",String(pg===1));$("cit").setAttribute("aria-expanded",String(pg===2))})}
 /* ウィキペディア(2026-12-20 持ち主の希望): カードの「Wikipedia」を押すと、その国の記事の冒頭と記事へのリンクを出す。
    日本語版の要約 API を、押したときだけ読む(国名だけを送る)。記事名が国名と違う国は WKT。曖昧さ回避のページ・無いページは次の候補(かっこを取った名前・「(国)」付き)へ */
-var WK={},WKO=null,WKT={"中国":"中華人民共和国","ジョージア":"ジョージア (国)","マリ":"マリ共和国","タイ":"タイ王国","パレスチナ":"パレスチナ国","ジャージー":"ジャージー代官管轄区","ピトケアン":"ピトケアン諸島","バミューダ":"バミューダ諸島","フォークランド（マルビナス）諸島":"フォークランド諸島","サン・マルタン（フランス領）":"サン・マルタン (フランス領)","シント・マールテン（オランダ領）":"シント・マールテン","セントビンセントおよびグレナディーン諸島":"セントビンセント・グレナディーン","スワジランド":"エスワティニ","バチカン市国":"バチカン","ミクロネシア":"ミクロネシア連邦","キュラソー":"キュラソー (オランダ王国)"};
+var WK={},GD={},WKO=null,WKP=1,WKT={"中国":"中華人民共和国","ジョージア":"ジョージア (国)","マリ":"マリ共和国","タイ":"タイ王国","パレスチナ":"パレスチナ国","ジャージー":"ジャージー代官管轄区","ピトケアン":"ピトケアン諸島","バミューダ":"バミューダ諸島","フォークランド（マルビナス）諸島":"フォークランド諸島","サン・マルタン（フランス領）":"サン・マルタン (フランス領)","シント・マールテン（オランダ領）":"シント・マールテン","セントビンセントおよびグレナディーン諸島":"セントビンセント・グレナディーン","スワジランド":"エスワティニ","バチカン市国":"バチカン","ミクロネシア":"ミクロネシア連邦","キュラソー":"キュラソー (オランダ王国)"};
 /* ホーム画面のアプリで Wikipedia のリンクを開いて戻ったとき用(news.js の mg-ret が使う): 選んでいた国・Wikipedia の開閉・全画面 */
-window.MG_RET={get:function(){return {k:SEL,w:!!SEL&&WKO===SEL,f:FULL}},set:function(g){try{if(!g)return;if(g.f)mfOpen();if(g.k&&typeof g.k==="string"&&(WORLD_TOT.c[g.k]||EN[g.k])){SEL=g.k;if(g.w){WKO=g.k;wkLoad(g.k)}render()}}catch(e){}}};
+window.MG_RET={get:function(){return {k:SEL,w:SEL?cpg(SEL):0,f:FULL}},set:function(g){try{if(!g)return;if(g.f)mfOpen();if(g.k&&typeof g.k==="string"&&(WORLD_TOT.c[g.k]||EN[g.k])){SEL=g.k;if(g.w){WKO=g.k;WKP=g.w===2?2:1;if(WKP===2)gdLoad(g.k);else wkLoad(g.k)}render()}}catch(e){}}};
 function wkUrl(t){return "https://ja.wikipedia.org/wiki/"+encodeURIComponent(String(t).replace(/ /g,"_"))}
 function wkHTML(k){var w=WK[k],lk=function(u,t){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+t+' ›</a>'};
 if(!w)return '';if(w.st===0)return '<p class="cwt">読み込み中…</p>';
 if(w.st===1)return '<p class="cwt">'+esc(w.x)+'</p><p class="cws">'+lk(wkUrl(w.t),"Wikipedia で続きを読む")+'<span>出典: Wikipedia「'+esc(w.t)+'」(CC BY-SA 4.0)</span></p>';
 return '<p class="cwt">'+(w.st===3?"読み込めませんでした。通信の状態を確かめてください。":"この国・地域の記事が見つかりませんでした。")+'</p><p class="cws">'+lk("https://ja.wikipedia.org/w/index.php?search="+encodeURIComponent(k),"Wikipedia で探す")+'</p>'}
 function wkShow(k){if(SEL!==k)return;var b=$("ciwb");if(b)b.innerHTML=wkHTML(k)}
-function wkLoad(k){var w=WK[k];if(w&&w.st!==3)return;WK[k]={st:0};var s=k.replace(/[（(].*?[）)]/g,""),c=[WKT[k]||k];if(c.indexOf(k)<0)c.push(k);if(c.indexOf(s)<0)c.push(s);c.push(s+" (国)");
-(function nx(i){if(i>=c.length){WK[k]={st:2};wkShow(k);return}
+function cpg(k){return WKO===k?WKP:0}
+/* 要約 API を候補の記事名の順に読む(曖昧さ回避・無いページは次へ) */
+function sumLoad(st,k,host,c,show){var w=st[k];if(w&&w.st!==3)return;st[k]={st:0};
+(function nx(i){if(i>=c.length){st[k]={st:2};show(k);return}
  var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},9000);
- fetch("https://ja.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(c[i].replace(/ /g,"_")),ac?{signal:ac.signal}:{}).then(function(r){clearTimeout(tm);if(r.status===404)return null;if(!r.ok)throw 0;return r.json()})
- .then(function(j){if(j&&j.type==="standard"&&j.extract&&j.title){WK[k]={st:1,t:String(j.title),x:String(j.extract).replace(/\s+/g," ").trim()};wkShow(k)}else nx(i+1)})
- .catch(function(){clearTimeout(tm);WK[k]={st:3};wkShow(k)})})(0)}
+ fetch("https://"+host+"/api/rest_v1/page/summary/"+encodeURIComponent(c[i].replace(/ /g,"_")),ac?{signal:ac.signal}:{}).then(function(r){clearTimeout(tm);if(r.status===404)return null;if(!r.ok)throw 0;return r.json()})
+ .then(function(j){if(j&&j.type==="standard"&&j.extract&&j.title){st[k]={st:1,t:String(j.title),x:String(j.extract).replace(/\s+/g," ").trim()};show(k)}else nx(i+1)})
+ .catch(function(){clearTimeout(tm);st[k]={st:3};show(k)})})(0)}
+function wkLoad(k){var s=k.replace(/[（(].*?[）)]/g,""),c=[WKT[k]||k];if(c.indexOf(k)<0)c.push(k);if(c.indexOf(s)<0)c.push(s);c.push(s+" (国)");sumLoad(WK,k,"ja.wikipedia.org",c,wkShow)}
+/* 旅行(2026-12-20 持ち主の希望): 3ページ目。旅行ガイド Wikivoyage 日本語版のその国の記事の冒頭と、外務省 海外安全ホームページへのリンク。開いたときだけ読む(国名だけを送る) */
+function gdLoad(k){var s=k.replace(/[（(].*?[）)]/g,""),c=[k];if(c.indexOf(s)<0)c.push(s);sumLoad(GD,k,"ja.wikivoyage.org",c,gdShow)}
+function gdShow(k){if(SEL!==k)return;var b=$("citb");if(b)b.innerHTML=gdHTML(k)}
+function gdHTML(k){var w=GD[k],lk=function(u,t){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+t+' ›</a>'},mo=k==="日本"?"":lk("https://www.anzen.mofa.go.jp/","外務省 海外安全情報");
+if(!w)return '';if(w.st===0)return '<p class="cwt">読み込み中…</p>';
+if(w.st===1)return '<p class="cwt">'+esc(w.x)+'</p><p class="cws">'+lk("https://ja.wikivoyage.org/wiki/"+encodeURIComponent(w.t.replace(/ /g,"_")),"旅行ガイドの続きを読む")+mo+'<span>出典: Wikivoyage「'+esc(w.t)+'」(CC BY-SA 4.0)</span></p>';
+return '<p class="cwt">'+(w.st===3?"読み込めませんでした。通信の状態を確かめてください。":"この国・地域の旅行ガイドはまだありません。")+'</p><p class="cws">'+lk("https://ja.wikivoyage.org/w/index.php?search="+encodeURIComponent(k),"Wikivoyage で探す")+mo+'</p>'}
 /* 地図の下の情報カードが出たり消えたりしても、下の一覧を見ているときは見ている所がずれないようにする */
 function render(){$("yrbar").hidden=false;var y=window.scrollY,off=$("gwrap").getBoundingClientRect().bottom<($("yrbar").getBoundingClientRect().bottom||0),a=$("panel").getBoundingClientRect().top,hh=rAll().split("<!--SPLIT-->");$("panel1").innerHTML=hh[0];$("panel").innerHTML=hh[1]||"";if(window.scrollY!==y)window.scrollTo(0,y);
 if(off){var d=$("panel").getBoundingClientRect().top-a;if(d)window.scrollBy(0,d)}}
@@ -568,7 +579,7 @@ $("panel").addEventListener("click",function(e){var cx=e.target.closest("[data-c
 if(e.target.closest("#allc")){ALLC=!ALLC;render();return}
 var r=e.target.closest(".row");if(!r)return;var pk=r.getAttribute("data-p");if(pk){PSEL=PSEL===pk?null:pk;render();return}pick(r.getAttribute("data-k"))});
 $("cinfo").addEventListener("click",function(e){if(e.target.closest("#cix")){SEL=null;render();return}
-if(e.target.closest("#ciw")){var sw=$("cisw"),to=WKO===SEL?0:sw.clientWidth;if(to){wkLoad(SEL);$("ciwb").innerHTML=wkHTML(SEL)}
+var tb=e.target.closest("#ciw,#cit");if(tb){var sw=$("cisw"),n=tb.id==="cit"?2:1,to=cpg(SEL)===n?0:sw.clientWidth*n;if(to){if(n===2){gdLoad(SEL);$("citb").innerHTML=gdHTML(SEL)}else{wkLoad(SEL);$("ciwb").innerHTML=wkHTML(SEL)}}
  try{sw.scrollTo({left:to,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}catch(x){sw.scrollLeft=to}return}
 /* 指標のマスを押すと、下の行にその意味を出す(もう一度押すと消す) */
 var c=e.target.closest(".cg4>div[data-h]");if(!c)return;var on=c.classList.contains("on"),q=$("cinfo").querySelector(".cih");
