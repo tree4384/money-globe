@@ -347,7 +347,7 @@ a.hll{display:block;color:inherit;text-decoration:none;padding:12px 0 14px;borde
 a.hll h3{margin:8px 0 4px;font-size:22px;line-height:1.35;font-weight:900}
 .hlm{font-size:12.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}.hlm b{color:var(--acc)}
 .hlc{white-space:nowrap}.hlc::before{content:"";display:inline-block;width:11px;height:10px;margin-right:4px;vertical-align:-1px;border:1.6px solid currentColor;border-radius:3px 3px 3px 0}
-a.hlr{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:11px 0;border-bottom:1px solid var(--line);min-height:76px}
+a.hlx{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:10px 12px;margin:10px 0 2px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.hlx b{width:40px;height:40px;border-radius:10px;background:#000;color:#fff;display:grid;place-items:center;font:700 20px/1 system-ui,sans-serif}.hlx .h{font-weight:700;font-size:15px}.hlx i{font-style:normal;color:var(--sub);font-size:20px}.hlr{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:11px 0;border-bottom:1px solid var(--line);min-height:76px}
 a.hlr span.h{font-size:16px;line-height:1.45;font-weight:700}
 a.hlr .ph{width:88px;height:60px;border-radius:6px;overflow:hidden;background:#1a2531;position:relative}
 a.hlr .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -418,6 +418,9 @@ function hlRender(force){
  const top=H.cat==="top-picks"?L[0]:L.find(x=>url(x.img))||L[0], rest=L.filter(x=>x!==top);
  const meta=x=>`<span class="hlm">${x.c?`<b>${esc(HCL[x.c]||"")}</b>`:""}${esc(ago(x.d))}${Number.isInteger(x.n)&&x.n>=0?`<span class="hlc">コメント ${x.n.toLocaleString("ja-JP")}</span>`:""}</span>`;
  h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;
+ /* 主要に X の話題への入口(持ち主「主要に X の話題も」2026-12-20)。X の話題そのものは、X の決まりで自動では取れない(無料の公式の取り方が無く、勝手に読み取るのは不可)ので、
+    X の投稿のトレンドが見られる Yahoo!リアルタイム検索を開く行を、いちばん上の記事のすぐ下に置く */
+ if(H.cat==="top-picks")h+=`<a class="hlx" href="https://search.yahoo.co.jp/realtime" target="_blank" rel="noopener"><b>X</b><span><span class="h">X(旧Twitter)で今話題のこと</span><br><span class="hlm">リアルタイムのトレンド ・ Yahoo!リアルタイム検索で開く</span></span><i>›</i></a>`;
  h+=`<div class="hlg">${rest.map(x=>`<a class="hlr" href="${esc(hurl(x.u))}" target="_blank" rel="noopener"><span><span class="h">${esc(x.t)}</span><br>${meta(x)}</span><span class="ph">${url(x.img)?`<img src="${esc(url(x.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></a>`).join("")}</div>`;
  h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。主要は2日以内の見出しをコメントの多い順に並べています。タップするとヤフーニュースの記事を開きます。開いたときと、開いている間は5分ごとに新しくなります。</p>`;
  hb.innerHTML=h+"</div>";hlTab();
