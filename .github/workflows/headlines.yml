@@ -1,5 +1,5 @@
 name: ニュースの見出し
-# ヤフーニュース・トピックス(国内・国際・経済)の見出しを1時間ごとに取り、news-data ブランチの headlines.json だけを置きかえる。
+# ヤフーニュース・トピックス(主要・国内・国際・経済・エンタメ・スポーツ・IT・科学・地域)の見出しを1時間ごとに取り、news-data ブランチの headlines.json だけを置きかえる。
 # アプリは raw.githubusercontent.com から読む(main の履歴を増やさないため、news-data は毎回1コミットだけの枝)。
 on:
   schedule:

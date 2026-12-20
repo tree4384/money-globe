@@ -1,4 +1,4 @@
-// お金の流れアプリの「ニュース」用: ヤフーニュース・トピックス(国内・国際・経済)の今の見出しを返す(2026-12-20)。
+// お金の流れアプリの「ニュース」用: ヤフーニュース・トピックス(主要・国内・国際・経済・エンタメ・スポーツ・IT・科学・地域)の今の見出しを返す(2026-12-20)。
 // GitHub の予定実行が何時間も遅れることがあるため、アプリを開いたとき・更新のときにここから最新を取る。
 // 入れるのは 見出し・記事のURL・時刻・代表写真のURL・コメント数だけ(本文は入れない)。同じ結果を5分覚えて、取りに行く回数を増やさない。
 // 入れ方(iPhone でも可): script.google.com →「新しいプロジェクト」→ 元からある myFunction の下にこのファイルの中身を全部貼る(myFunction は消さなくてよい)
@@ -7,9 +7,9 @@
 function doGet() { return headlines(); }
 function headlines() {
   const cache = CacheService.getScriptCache();
-  const hit = cache.get('hl2');
+  const hit = cache.get('hl3');
   if (hit) return json(hit);
-  const CATS = ['domestic', 'world', 'business'];
+  const CATS = ['top-picks', 'domestic', 'world', 'business', 'entertainment', 'sports', 'it', 'science', 'local'];
   const opt = u => ({ url: u, muteHttpExceptions: true, followRedirects: true });
   const iso = d => Utilities.formatDate(d, 'UTC', "yyyy-MM-dd'T'HH:mm") + '+00:00';
   const rss = UrlFetchApp.fetchAll(CATS.map(k => opt('https://news.yahoo.co.jp/rss/topics/' + k + '.xml')));
@@ -41,7 +41,7 @@ function headlines() {
   });
   all.forEach(x => { const o = info[x.u]; if (!o) return; x.img = o.img; if (o.n != null) x.n = o.n; });
   const s = JSON.stringify({ ok: true, live: 1, updated: iso(new Date()), src: 'Yahoo!ニュース・トピックス', cats: cats });
-  if (s.length < 95000) cache.put('hl2', s, 300);
+  if (s.length < 99000) cache.put('hl3', s, 300);
   return json(s);
 }
 function json(s) { return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON); }

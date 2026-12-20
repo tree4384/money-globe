@@ -1,9 +1,10 @@
-# ヤフーニュース・トピックス(国内・国際・経済)の見出しを取り、headlines.json を作る(GitHub Actions「ニュースの見出し」が1時間ごとに実行)。
+# ヤフーニュース・トピックス(主要・国内・国際・経済・エンタメ・スポーツ・IT・科学・地域。2026-12-20 に全分類へ)の見出しを取り、headlines.json を作る(GitHub Actions「ニュースの見出し」が1時間ごとに実行)。
 # 使い方: python3 tools/headlines.py <前回の headlines.json(なければ {} のファイル)> <出力先>
 # 入れるのは 見出し・記事のURL・時刻・代表写真のURL・コメント数(n) だけ(本文や説明文は入れない)。前回から36時間以内の見出しは残す(1分類20件まで)。
 import json, sys, re, time, html, urllib.request, email.utils, datetime
 from xml.etree import ElementTree as ET
-CATS = [("domestic", "国内"), ("world", "国際"), ("business", "経済")]
+CATS = [("top-picks", "主要"), ("domestic", "国内"), ("world", "国際"), ("business", "経済"), ("entertainment", "エンタメ"),
+        ("sports", "スポーツ"), ("it", "IT"), ("science", "科学"), ("local", "地域")]
 UA = {"User-Agent": "Mozilla/5.0 (compatible; money-globe-headlines)"}
 prev_path, out_path = sys.argv[1], sys.argv[2]
 try: prev = json.load(open(prev_path, encoding="utf-8"))
@@ -22,7 +23,7 @@ def page_info(url):
     c = re.search(r'"totalCommentCount":(\d+)', t) or re.search(r'コメント(?:<!-- -->)?(\d+)(?:<!-- -->)?件', t)
     return (html.unescape(m.group(1)) if m else ""), (int(c.group(1)) if c else None)
 now = datetime.datetime.now(datetime.timezone.utc)
-cats, ok = {}, 0
+cats, ok, info = {}, 0, {}
 for key, _ in CATS:
     items = []
     try:
@@ -34,7 +35,8 @@ for key, _ in CATS:
             try: d = email.utils.parsedate_to_datetime(it.findtext("pubDate")).astimezone(datetime.timezone.utc)
             except Exception: d = now
             # コメント数は毎回読み直す(写真もまだ無ければここで入れる)
-            img, n = page_info(u); time.sleep(0.5)
+            if u not in info: info[u] = page_info(u); time.sleep(0.5)
+            img, n = info[u]
             if img is None: img = pimg.get(u) or ""
             elif not img: img = pimg.get(u) or ""
             if n is None: n = pn.get(u)

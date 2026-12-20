@@ -285,19 +285,20 @@ let lastLoad=0;const soon=()=>{lastLoad=Date.now();load();wkLoad()};
 setTimeout(soon,2500);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastLoad>3600e3)soon()});
 
-/* ===== ニュース(ヤフーニュース・トピックスの国内・国際・経済の見出し) =====
+/* ===== ニュース(ヤフーニュース・トピックスの主要・国内・国際・経済・エンタメ・スポーツ・IT・科学・地域の見出し) =====
    headlines.json は GitHub Actions「ニュースの見出し」が1時間ごとに news-data ブランチへ置く。raw.githubusercontent.com から読む。
    最後に読めた分は localStorage mg-hl に残し、電波がないときはそれを出す。見出しをタップするとヤフーニュースの記事を開く。 */
 const HL_URL="https://raw.githubusercontent.com/tree4384/money-globe/news-data/headlines.json";
 /* 今の見出し(2026-12-20): GitHub の予定実行は何時間も遅れることがあるので、開いたとき・引っ張ったときに
    ニュース専用の Google Apps Script(tools/headlines.gs。空のときは使わない)からも取り、headlines.json と合わせる(同じ記事は新しく取った方のコメント数・写真)。 */
 const HL_LIVE="https://script.google.com/macros/s/AKfycbxv4-dd9LLieupRZjJelno2QvAmw8cFClRnlqps1MoYmCRgpQZ2f4IyDPKLVCo7m86hnQ/exec";
-const HCATS=[["all","すべて"],["domestic","国内"],["world","国際"],["business","経済"]], HCL=Object.fromEntries(HCATS);
-const H={data:null,cat:LS.get("mg-hl-c")||"all",open:false,st:"idle",at:0};
+/* 分類はヤフーニュース・トピックスと同じ並び(2026-12-20 持ち主の希望。「すべて」はやめて「主要」から) */
+const HCATS=[["top-picks","主要"],["domestic","国内"],["world","国際"],["business","経済"],["entertainment","エンタメ"],["sports","スポーツ"],["it","IT"],["science","科学"],["local","地域"]], HCL=Object.fromEntries(HCATS), HKEYS=HCATS.map(x=>x[0]);
+const H={data:null,cat:HKEYS.includes(LS.get("mg-hl-c"))?LS.get("mg-hl-c"):"top-picks",open:false,st:"idle",at:0};
 try{const c=JSON.parse(LS.get("mg-hl")||"null");if(c&&c.cats)H.data=c}catch(e){}
 document.head.insertAdjacentHTML("beforeend",`<style id="hl-css">
-.hlt{display:flex;gap:6px;margin:12px 0 0;overflow-x:auto}
-.hlt button{flex:1 0 auto;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700}
+.hlt{position:relative;display:flex;gap:6px;margin:12px -14px 0;padding:0 14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.hlt::-webkit-scrollbar{display:none}
+.hlt button{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700}
 .hlt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 a.hll{display:block;color:inherit;text-decoration:none;padding:12px 0 14px;border-bottom:1px solid var(--line)}
 a.hll h3{margin:8px 0 4px;font-size:22px;line-height:1.35;font-weight:900}
@@ -318,27 +319,29 @@ const ago=d=>{const t=new Date(d);if(isNaN(t))return"";const m=Math.round((Date.
 const hm2=d=>{const t=new Date(d);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
 function hlList(){
  const c=(H.data&&H.data.cats)||{};
- if(H.cat!=="all")return arr(c[H.cat]).map(x=>({...x,c:H.cat}));
- const seen=new Set(),o=[];for(const k of ["domestic","world","business"])for(const x of arr(c[k]))if(x&&x.u&&!seen.has(x.u)){seen.add(x.u);o.push({...x,c:k})}
- return o.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+ // 主要の見出しには、ほかの分類にも出ていればその分類名を付ける
+ if(H.cat==="top-picks"){const m={};for(const k of HKEYS.slice(1))for(const x of arr(c[k]))if(x&&x.u&&!m[x.u])m[x.u]=k;return arr(c[H.cat]).map(x=>({...x,c:m[x&&x.u]||""}))}
+ return arr(c[H.cat]).map(x=>({...x,c:H.cat}));
 }
 const hurl=u=>typeof u==="string"&&/^https:\/\/news\.yahoo\.co\.jp\//.test(u)?u:null;
 function hlRender(){
  let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><span id="hlrf" aria-hidden="true" style="flex:none;font-size:12px;color:var(--sub);opacity:${hlLoading?.9:.55};white-space:nowrap">${hlLoading?"更新中…":"↓ 引っ張って更新"}</span></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">ヤフーニュース・トピックス${H.data&&H.data.updated?` ・ 更新 ${hm2(H.data.updated)}`:""}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
  h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div>`;
  const L=hlList().filter(x=>hurl(x.u)&&x.t);
- if(!L.length){h+=H.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h;return}
+ if(!L.length){h+=H.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h;hlTab();return}
  const top=L.find(x=>url(x.img))||L[0], rest=L.filter(x=>x!==top);
- const meta=x=>`<span class="hlm"><b>${esc(HCL[x.c]||"")}</b>${esc(ago(x.d))}${Number.isInteger(x.n)&&x.n>=0?`<span class="hlc">コメント ${x.n.toLocaleString("ja-JP")}</span>`:""}</span>`;
+ const meta=x=>`<span class="hlm">${x.c?`<b>${esc(HCL[x.c]||"")}</b>`:""}${esc(ago(x.d))}${Number.isInteger(x.n)&&x.n>=0?`<span class="hlc">コメント ${x.n.toLocaleString("ja-JP")}</span>`:""}</span>`;
  h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;
  h+=`<div class="hlg">${rest.map(x=>`<a class="hlr" href="${esc(hurl(x.u))}" target="_blank" rel="noopener"><span><span class="h">${esc(x.t)}</span><br>${meta(x)}</span><span class="ph">${url(x.img)?`<img src="${esc(url(x.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></a>`).join("")}</div>`;
- h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。タップするとヤフーニュースの記事を開きます。開いたとき・「更新」を押したとき・上で下に引っ張ったときと、開いている間は5分ごとに新しくなります。</p>`;
- hb.innerHTML=h;
+ h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。タップするとヤフーニュースの記事を開きます。開いたとき・上で下に引っ張ったときと、開いている間は5分ごとに新しくなります。</p>`;
+ hb.innerHTML=h;hlTab();
 }
+// 選んでいる分類のボタンが見えるように、分類の列を横に動かす(描き直すと列が左に戻るため)
+function hlTab(){const p=hb.querySelector(".hlt [aria-pressed=true]");if(!p)return;const t=p.parentNode;t.scrollLeft=Math.max(0,p.offsetLeft-(t.clientWidth-p.offsetWidth)/2)}
 // a に b を合わせる(記事ごとに、取った時刻 s が新しい方の中身。36時間より古いものは捨て、1分類20件まで)
 function hlMerge(a,b){
  const bs=b.updated||"",now=Date.now(),cats={};
- for(const k of ["domestic","world","business"]){
+ for(const k of HKEYS){
   const m=new Map();
   for(const x of arr(a&&a.cats&&a.cats[k]))if(x&&x.u)m.set(x.u,{...x,s:x.s||(a.updated||"")});
   for(const x of arr(b.cats&&b.cats[k]))if(x&&x.u){const o=m.get(x.u);if(!o||bs>=o.s)m.set(x.u,{...o,...x,img:x.img||(o&&o.img)||"",s:bs})}

@@ -204,3 +204,10 @@
 - 全画面(body.mfull): #gwrap を position:fixed で画面いっぱい、年のゲージは上に固定、地図は preserveAspectRatio slice(縦長のスマホで高さいっぱい)。見えている範囲を d3.zoom の extent にする(mfExt。左右に動かせるように)。labUpd の倍率は全画面では幅と高さの大きいほう。
 - 全画面では国のタップで国を選び、情報カード(#cinfo)が地図の下に出る(高さ48%まで、中でスクロール)。fitCard は全画面では動かさない。
 - 「閉じる」(#mfx。全画面のときだけ出る)・iPhone の戻る操作(pushState {mf:1}/popstate)・Esc で戻る。元のスクロール位置へ。
+
+## ニュースの分類をヤフーニュースと同じに(2026-12-20)
+- 持ち主の希望: 分類のボタンをヤフーニュース・トピックスと同じ「主要・国内・国際・経済・エンタメ・スポーツ・IT・科学・地域」に(「すべて」はやめた。はじめは主要。mg-hl-c が古い値なら主要)。ボタンの列は横に流れる(左寄せ・スクロールバーなし)。選んだボタンが見えるように列を動かす(hlTab)。
+- RSS は top-picks・domestic・world・business・entertainment・sports・it・science・local。tools/headlines.py・tools/headlines.gs(キャッシュの名前 hl3)の CATS、news.js の HCATS/HKEYS。同じ記事のページは1回だけ読む。
+- 主要の見出しには、ほかの分類にも出ていればその分類名を付ける(無ければ付けない)。
+- headlines.gs は持ち主が貼りかえて「新バージョン」でデプロイするまで古い3分類のまま(そのあいだ ほかの分類は headlines.json の分だけ)。
+- 注意: Yahoo!ニュースの RSS のページには「個人利用に限る、RSS を使ったサイト・アプリの公開や再配信は不可」とある。このアプリと news-data の headlines.json は公開なので、持ち主に伝えた(2026-12-20)。
