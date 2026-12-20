@@ -327,7 +327,14 @@ try{const c=JSON.parse(LS.get("mg-hl")||"null");if(c&&c.cats)H.data=c}catch(e){}
 document.head.insertAdjacentHTML("beforeend",`<style id="hl-css">
 .hlt{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:6px;margin:12px -14px 0;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.hlt::-webkit-scrollbar{display:none}
 /* 分類の列が上に止まっているときだけ、その上(時計の所)を背景でかくす(.stk) */
-#hlbd>.hlt.stk{box-shadow:0 -24px 0 0 var(--bg),0 -48px 0 0 var(--bg),0 1px 0 var(--line)}
+#hlbd>.hlq{display:flex;align-items:center;gap:8px;margin:10px 0 0;height:30px;border-radius:8px;background:#1a0f12;border:1px solid #6b2630;overflow:hidden}
+.hlq>b{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 10px;background:#e5383b;color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em}
+.hlqw{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.hlqs{display:inline-block;padding-left:100%;font-size:14px;font-weight:700;color:var(--ink);animation:hlq 14s linear infinite;will-change:transform}
+.hlqs a{color:inherit;text-decoration:underline;text-underline-offset:3px}.hlqs i{font-style:normal;color:#e5383b;margin:0 14px;font-size:10px;vertical-align:middle}
+@keyframes hlq{from{transform:translate3d(0,0,0)}to{transform:translate3d(-100%,0,0)}}
+@media(prefers-reduced-motion:reduce){.hlqw{overflow-x:auto}.hlqs{animation:none;padding-left:0}}
+.hlt.stk{box-shadow:0 -24px 0 0 var(--bg),0 -48px 0 0 var(--bg),0 1px 0 var(--line)}
 .hlt button{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700}
 .hlt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 a.hll{display:block;color:inherit;text-decoration:none;padding:12px 0 14px;border-bottom:1px solid var(--line)}
@@ -366,14 +373,16 @@ const HSW={on:false,pend:false};
 /* 持ち主からのお知らせ(2026-12-20 持ち主の希望): notice.json の items [{t:文, at:出した時刻, h:出しておく時間(はじめ24), u:https のリンク(任意)}] のうち、
    出してから h 時間以内のものを、主要のいちばん上に出す。ヤフーニュースの見出しとは別のものと分かるように「お知らせ」の札を付ける */
 const NT={items:[],at:0,loading:null};
-function ntLoad(){if(NT.loading||Date.now()-NT.at<60000)return;NT.loading=fetch("notice.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{NT.items=arr(j&&j.items).filter(x=>x&&typeof x.t==="string"&&x.t.trim()&&x.at);NT.at=Date.now()}).catch(()=>{}).finally(()=>{NT.loading=null;if(H.open&&H.cat==="top-picks")hlRender()})}
+function ntLoad(){if(NT.loading||Date.now()-NT.at<60000)return;NT.loading=fetch("notice.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{NT.items=arr(j&&j.items).filter(x=>x&&typeof x.t==="string"&&x.t.trim()&&x.at);NT.at=Date.now()}).catch(()=>{}).finally(()=>{NT.loading=null;if(H.open)hlRender()})}
 function ntH(){const now=Date.now(),L=NT.items.filter(x=>{const t=Date.parse(x.at),h=Math.min(168,Math.max(1,+x.h||24));return isFinite(t)&&t<=now+300000&&now<t+h*3600e3}).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,3);
- return L.map(x=>`<div class="hln" style="margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--acc)"><b style="display:inline-block;padding:1px 8px;border-radius:999px;background:var(--acc);color:#04121f;font-size:11px">お知らせ</b><span style="margin-left:8px;font-size:11px;color:var(--sub)">${esc(hm2(x.at))}</span><p style="margin:6px 0 0;font-size:15px;line-height:1.5;font-weight:700;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.t.trim().slice(0,300))}</p>${url(x.u)?`<a href="${esc(url(x.u))}" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;padding:4px 0;font-size:13px;font-weight:600;color:var(--acc)">開く ›</a>`:""}</div>`).join("")}
+ if(!L.length)return"";
+ const tx=L.map(x=>{const t=esc(x.t.trim().replace(/\s+/g," ").slice(0,300));return url(x.u)?`<a href="${esc(url(x.u))}" target="_blank" rel="noopener">${t}</a>`:t}).join('<i aria-hidden="true">◆</i>'),n=L.reduce((a,x)=>a+x.t.trim().length,0)+L.length*3;
+ return `<div class="hlq" role="marquee" aria-label="速報"><b>速報</b><div class="hlqw"><span class="hlqs" style="animation-duration:${Math.max(9,Math.round(6+n*.28))}s">${tx}</span></div></div>`}
 function hlRender(force){
  if(HSW.on&&!force){HSW.pend=true;return}
  let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><span id="hlrf" aria-hidden="true" style="flex:none;font-size:12px;color:var(--sub);opacity:${hlLoading?.9:.55};white-space:nowrap">${hlLoading?"更新中…":""}</span></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">ヤフーニュース・トピックス${H.data&&H.data.updated?` ・ 更新 ${hm2(H.data.updated)}`:""}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
+ h+=ntH();
  h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div><div id="hlpg">`;
- if(H.cat==="top-picks")h+=ntH();
  const L=hlList().filter(x=>hurl(x.u)&&x.t);
  if(!L.length){h+=H.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h+"</div>";hlTab();return}
  const top=H.cat==="top-picks"?L[0]:L.find(x=>url(x.img))||L[0], rest=L.filter(x=>x!==top);

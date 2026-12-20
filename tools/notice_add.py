@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""持ち主からのお知らせを notice.json に足す(ニュースの「主要」のいちばん上に出る)。
+"""持ち主からの「速報」を notice.json に足す(ニュースの画面の分類ボタンの上を、1行で右から左へ流れる)。
 使い方: python3 -I tools/notice_add.py notice.json "文" [出しておく時間(はじめ24)] [https のリンク]
 文を "" にすると、今出ているお知らせを全部消す。公開ページなので、名前・連絡先などは書かない。"""
 import json,sys,datetime
