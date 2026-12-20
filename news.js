@@ -35,7 +35,7 @@ try{const c=JSON.parse(LS.get("mg-vi")||"null");if(c&&c.now)VI.data=c}catch(e){}
 document.head.insertAdjacentHTML("beforeend",`<style id="nw-css">
 /* iPhone のホーム画面アプリは画面の上(時計の所とその少し下)がぼける。そこに文字が入らないよう、ぼける分(安全領域の約1.8倍)を何も置かない余白にする */
 :root{--st:calc(env(safe-area-inset-top,0px)*1.8)}
-#nw{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding-top:var(--st)}
+#nw,#hl{height:var(--vhp,auto);box-sizing:border-box}#nw{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding-top:var(--st)}
 #nw[hidden]{display:none}
 #nwb{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 14px 20px}
 #nwb>*{max-width:1040px;margin-left:auto;margin-right:auto}
