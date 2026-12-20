@@ -165,7 +165,7 @@ main{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:4px 0
 /* パソコン: 下のバーはまん中に小さく */
 @media(min-width:701px){#dock{left:50%;right:auto;transform:translateX(-50%);width:min(520px,100%);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
 /* 横向き(高さが低い): ヘッダーは止めず、地図を画面の高さに合わせ、下のバーを小さく */
-@media(max-height:500px) and (orientation:landscape){:root{--dock:46px}header{position:static}#yrbar{top:0}#globe{aspect-ratio:auto;height:calc(100svh - 104px - var(--dock))}#dock{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}html:has(body.vshort){background:#111925}body.vshort.mfull #gwrap{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) + 6px - var(--vgap,0px)))}body.vshort #dock{padding-bottom:max(4px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))}#dock>*{min-height:36px}}
+@media(max-height:500px) and (orientation:landscape){:root{--dock:46px}header{position:static}#yrbar{top:0}#globe{aspect-ratio:auto;height:calc(100svh - 104px - var(--dock))}#dock{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}#dock>*{min-height:36px}}
 #globe svg{display:block;width:100%;height:100%;transform-origin:0 0}body.mfull #globe{background:#173f68}body.mfull #globe svg{will-change:transform}#globe .gz .ap{animation-play-state:paused}#globe .gz .mk{display:none}
 /* 地図の全画面(2026-12-20 持ち主の希望: 地図をタップすると全画面に)。年のゲージは上に固定、国の情報は下に重ねる */
 #mfx,#home{display:none}
@@ -206,6 +206,9 @@ body:not(.mfull) #globe .mk{display:none}#globe .mk use{pointer-events:none}
 @keyframes apulse{from{stroke-dashoffset:96}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){#globe .ap{animation:none;opacity:0}}
 #globe .pil{fill:rgba(150,220,255,.85)}#globe .lb{fill:#e7ecf3;paint-order:stroke;stroke:rgba(13,19,28,.85);stroke-width:.24em;stroke-linejoin:round;stroke-linecap:round;font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+
+/* ホーム画面アプリで高さが短いとき(vhp())。向きに関係なく効くよう @media の外に置く */
+html:has(body.vshort){background:#111925}body.vshort #dock{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))}body.vshort.mfull #gwrap{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) + 6px - var(--vgap,0px)))}
 </style>
 <style id="ds-yb-css">
 /* 開発者への要望(5つのアプリで同じ中身。ds-yb と組) */
@@ -400,6 +403,8 @@ function pgInert(){var on=PG===1&&getComputedStyle($("pgt")).display!=="none"&&!
 if(window.MutationObserver)new MutationObserver(pgInert).observe(document.body,{attributes:true,attributeFilter:["class"]});
 function pgSet(){var n=PG;if(n===1){if(PLAYT)stopPlay();pgEdge();vidInit()}document.body.classList.toggle("pgv",n===1);pgInert();[].forEach.call($("pgt").children,function(b,i){b.setAttribute("aria-pressed",String(i===n))})}
 function pwFit(){var w=$("pw"),t=$("tv"),g=$("pg2");if(!w||!g)return;if(getComputedStyle(g).position!=="absolute"){g.style.top="";return}g.style.top=Math.max(w.clientHeight,t.offsetHeight)+"px";g.style.height=w.clientHeight+"px"}
+/* 起動のときは必ず相場のページ(上)から(持ち主「開くと2ページ目から始まる」2026-12-20)。高さが落ち着くまで何回か上に戻す。指でさわったら・戻す印(MG_RET)があればやめる */
+var PWH=true;function pwHome(){[0,120,400,900,1600,2600].forEach(function(t){setTimeout(function(){if(!PWH)return;var w=$("pw");if(w&&w.scrollTop){w.scrollTop=0;pwDots()}},t)});setTimeout(function(){PWH=false},2700)}
 function pwDots(){var w=$("pw"),d=$("vdots");if(!w||!d)return;var on=w.scrollTop>w.clientHeight/2?1:0;d.children[0].className=on?"":"on";d.children[1].className=on?"on":""}
 function pgGo(n){PG=n===1?1:0;pgSet()}
 function mapVB(){if(!MAP)return;var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H,vw=FULL?W:Math.max(W/1.12,Math.min(W,H*cw/ch));MAP.svg.attr("viewBox",((W-vw)/2)+" 0 "+vw+" "+H)}
@@ -653,7 +658,7 @@ var pg=Math.max(0,Math.min(2,Math.round(x/w))),was=cpg(k);if(pg===was)return;WKO
    日本語版の要約 API を、押したときだけ読む(国名だけを送る)。記事名が国名と違う国は WKT。曖昧さ回避のページ・無いページは次の候補(かっこを取った名前・「(国)」付き)へ */
 var WK={},GD={},WKO=null,WKP=1,WKT={"中国":"中華人民共和国","ジョージア":"ジョージア (国)","マリ":"マリ共和国","タイ":"タイ王国","パレスチナ":"パレスチナ国","ジャージー":"ジャージー代官管轄区","ピトケアン":"ピトケアン諸島","バミューダ":"バミューダ諸島","フォークランド（マルビナス）諸島":"フォークランド諸島","サン・マルタン（フランス領）":"サン・マルタン (フランス領)","シント・マールテン（オランダ領）":"シント・マールテン","セントビンセントおよびグレナディーン諸島":"セントビンセント・グレナディーン","スワジランド":"エスワティニ","バチカン市国":"バチカン","ミクロネシア":"ミクロネシア連邦","キュラソー":"キュラソー (オランダ王国)"};
 /* ホーム画面のアプリで Wikipedia のリンクを開いて戻ったとき用(news.js の mg-ret が使う): 選んでいた国・Wikipedia の開閉・全画面 */
-window.MG_RET={get:function(){return {k:SEL,w:SEL?cpg(SEL):0,f:FULL,p:pgNow(),v:$("pw").scrollTop,vs:VD.si||0,vy:$("vidb").scrollTop||0}},set:function(g){try{if(!g)return;if(g.vs>0)VD.si=+g.vs||0;if(g.vy>0){if(VD.st===1)$("vidb").scrollTop=g.vy;else VD.rs=g.vy}if(g.p>0||g.v>0)setTimeout(function(){pwFit();if(g.p>0)pgGo(g.p);if(g.v>0)$("pw").scrollTop=g.v;pgSet();pwDots()},60);if(g.f)mfOpen();if(g.k&&typeof g.k==="string"&&(WORLD_TOT.c[g.k]||EN[g.k])){SEL=g.k;if(g.w){WKO=g.k;WKP=g.w===2?2:1;if(WKP===2)gdLoad(g.k);else wkLoad(g.k)}render()}}catch(e){}}};
+window.MG_RET={get:function(){return {k:SEL,w:SEL?cpg(SEL):0,f:FULL,p:pgNow(),v:$("pw").scrollTop,vs:VD.si||0,vy:$("vidb").scrollTop||0}},set:function(g){try{if(!g)return;if(g.v>0)PWH=false;if(g.vs>0)VD.si=+g.vs||0;if(g.vy>0){if(VD.st===1)$("vidb").scrollTop=g.vy;else VD.rs=g.vy}if(g.p>0||g.v>0)setTimeout(function(){pwFit();if(g.p>0)pgGo(g.p);if(g.v>0)$("pw").scrollTop=g.v;pgSet();pwDots()},60);if(g.f)mfOpen();if(g.k&&typeof g.k==="string"&&(WORLD_TOT.c[g.k]||EN[g.k])){SEL=g.k;if(g.w){WKO=g.k;WKP=g.w===2?2:1;if(WKP===2)gdLoad(g.k);else wkLoad(g.k)}render()}}catch(e){}}};
 function wkUrl(t){return "https://ja.wikipedia.org/wiki/"+encodeURIComponent(String(t).replace(/ /g,"_"))}
 function wkHTML(k){var w=WK[k],lk=function(u,t){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+t+' ›</a>'};
 if(!w)return '';if(w.st===0)return '<p class="cwt">読み込み中…</p>';
@@ -742,7 +747,7 @@ addEventListener("popstate",function(){if(FULL)mfClose(true)});
 addEventListener("keydown",function(e){if(e.key==="Escape"&&FULL)mfClose()});
 window.addEventListener("resize",function(){if(FULL){mfExt();MAP.svg.call(MAP.zoom.translateBy,0,0);labUpd()}else{mapVB()}});try{new ResizeObserver(function(){if(!FULL)mapVB()}).observe($("globe"))}catch(x){}
 $("pgt").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var n=+b.getAttribute("data-pg");if(n===0&&pgNow()===0){var w=$("pw");try{w.scrollTo({top:0,behavior:smooth()})}catch(x){w.scrollTop=0}return}pgGo(n)});
-$("pw").addEventListener("scroll",pwDots,{passive:true});if(window.ResizeObserver){var pwRO=new ResizeObserver(pwFit);pwRO.observe($("pw"));pwRO.observe($("tv"))}window.addEventListener("resize",pwFit);window.addEventListener("resize",function(){if(document.body.classList.contains("pgv"))pgEdge();pgInert();if(getComputedStyle($("pgt")).display==="none")vidInit()});
+$("pw").addEventListener("scroll",pwDots,{passive:true});["touchstart","wheel","pointerdown","keydown"].forEach(function(n){$("pw").addEventListener(n,function(){PWH=false},{passive:true})});if(window.ResizeObserver){var pwRO=new ResizeObserver(pwFit);pwRO.observe($("pw"));pwRO.observe($("tv"))}window.addEventListener("resize",pwFit);window.addEventListener("resize",function(){if(document.body.classList.contains("pgv"))pgEdge();pgInert();if(getComputedStyle($("pgt")).display==="none")vidInit()});
 $("ysl").addEventListener("change",function(){ysGo(+this.value)});$("yprev").addEventListener("click",function(){ysGo(Math.floor(TF+1e-6)-1)});$("ynext").addEventListener("click",function(){ysGo(Math.floor(TF+1e-6)+1)});
 /* 映像(持ち主の希望 2026-12-20): NHK の番組の回の一覧(videos.json)。NHK 公式の動画があればアプリの中で再生、なければ NHK の公式ページを開く。本編を無断で上げた動画は使わない */
 var VD={st:-1,j:null,q:""};
@@ -803,7 +808,7 @@ if(v===VHP)return;VHP=v;if(v)d.style.setProperty("--vhp",v);else d.style.removeP
 function vhpSettle(){vhp();[80,250,600,1200,2500].forEach(function(t){setTimeout(vhp,t)})}
 vhp();window.addEventListener("resize",vhp);window.addEventListener("orientationchange",vhpSettle);window.addEventListener("pageshow",vhpSettle);document.addEventListener("visibilitychange",function(){if(!document.hidden)vhpSettle()});if(window.visualViewport)visualViewport.addEventListener("resize",vhp);
 function hh(){document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px")}hh();window.addEventListener("resize",hh);
-mkGlobe();yrInit();fxLoad();$("tv").hidden=false;$("pgs").scrollLeft=0;requestAnimationFrame(function(){requestAnimationFrame(tvLoad)});render();home();pgSet();pwFit();ysUpd();if(getComputedStyle($("pgt")).display==="none")vidInit();
+mkGlobe();yrInit();fxLoad();$("tv").hidden=false;$("pgs").scrollLeft=0;requestAnimationFrame(function(){requestAnimationFrame(tvLoad)});render();home();pgSet();pwFit();pwHome();ysUpd();if(getComputedStyle($("pgt")).display==="none")vidInit();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
 </script>
