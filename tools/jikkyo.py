@@ -45,9 +45,9 @@ def main():
         S.append({'k': k, 'n': name, 'sn': name, 'g': 'c' + str(n), 'ep': ep, 'w': [{'n': 'YouTube', 'u': u}]})
         time.sleep(1)
     G = [{'k': s['g'], 'n': s['n']} for s in S]
-    if len(S) > 1:  # いちばん左に、全部まとめた新着
+    if S:  # いちばん左に「ミックス」(アプリが全部のチャンネルからまぜて出す。ここの ep は古いアプリ用の新着)
         allv = sorted([dict(e, c=s['n']) for s in S for e in s['ep']], key=lambda e: (e['d'], e['yt']), reverse=True)[:40]
-        S.insert(0, {'k': 'all', 'n': '新着', 'sn': '新着', 'g': 'all', 'ep': allv, 'w': []}); G.insert(0, {'k': 'all', 'n': '新着\nぜんぶ'})
+        S.insert(0, {'k': 'all', 'n': 'ミックス', 'sn': 'ミックス', 'g': 'all', 'ep': allv, 'w': []}); G.insert(0, {'k': 'all', 'n': 'ミックス\nいろいろ'})
     out = {'src': cur.get('src') or [], 'note': NOTE, 'g': G, 's': S}
     json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('チャンネル・再生リスト', len(src), '動画', sum(len(s['ep']) for s in S if s['k'] != 'all'))
