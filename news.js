@@ -291,7 +291,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now(
 const HL_URL="https://raw.githubusercontent.com/tree4384/money-globe/news-data/headlines.json";
 /* 今の見出し(2026-12-20): GitHub の予定実行は何時間も遅れることがあるので、開いたとき・引っ張ったときに
    ニュース専用の Google Apps Script(tools/headlines.gs。空のときは使わない)からも取り、headlines.json と合わせる(同じ記事は新しく取った方のコメント数・写真)。 */
-const HL_LIVE="https://script.google.com/macros/s/AKfycbxv4-dd9LLieupRZjJelno2QvAmw8cFClRnlqps1MoYmCRgpQZ2f4IyDPKLVCo7m86hnQ/exec";
+const HL_LIVE="https://script.google.com/macros/s/AKfycbyhdWqRAW5aEo0uqLpl8xenRM1oVavDfvEkyUaLcOyhh07ZNJlz1vQm-nZYu9gwYiaBzw/exec";
 /* 分類はヤフーニュース・トピックスと同じ並び(2026-12-20 持ち主の希望。「すべて」はやめて「主要」から) */
 const HCATS=[["top-picks","主要"],["domestic","国内"],["world","国際"],["business","経済"],["entertainment","エンタメ"],["sports","スポーツ"],["it","IT"],["science","科学"],["local","地域"]], HCL=Object.fromEntries(HCATS), HKEYS=HCATS.map(x=>x[0]);
 const H={data:null,cat:HKEYS.includes(LS.get("mg-hl-c"))?LS.get("mg-hl-c"):"top-picks",open:false,st:"idle",at:0};
