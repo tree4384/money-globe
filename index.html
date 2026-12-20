@@ -13,11 +13,11 @@
 <link rel="icon" href="icon-192.png">
 <title>お金の流れ</title>
 <style>
-:root{--bg:#0d131c;--card:#151d29;--card2:#1b2533;--line:#263245;--ink:#e7ecf3;--sub:#93a0b4;--acc:#5aa2ff;--out:#ff9f5a;--in:#4fd1a5;--ng:#ff7a6b;--pil:rgb(150,220,255);--dock:56px;
+:root{--bg:#0d131c;--card:#151d29;--card2:#1b2533;--line:#263245;--ink:#e7ecf3;--sub:#93a0b4;--acc:#5aa2ff;--out:#ff9f5a;--in:#4fd1a5;--yb-in:var(--card2);--ng:#ff7a6b;--pil:rgb(150,220,255);--dock:56px;
 --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;overflow-x:clip}
-/* 下のバー(#dock)の分だけ下を空ける(開発者への要望のボタンは ds-yb の fit が空ける) */
+/* 下のバー(#dock)の分だけ下を空ける(要望・改善依頼のボタンは ds-yb の fit が空ける) */
 body{padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom))}
 button,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
 /* ヘッダーと年のゲージは不透明(すりガラス+sticky だと iPhone で文字がぼやけた) */
@@ -138,7 +138,7 @@ main{max-width:760px;margin:auto;padding:4px 14px 28px}
 #ybDlg .yb-l{display:flex;justify-content:space-between;gap:8px;font-size:.72rem;font-weight:700;color:var(--sub,#6f6e69)}
 #ybDlg .yb-l small{font-weight:500;font-size:.7rem}
 #ybDlg .yb-l label{all:unset;font:inherit;color:inherit;cursor:default}
-#ybDlg textarea,#ybDlg input.yb-name{width:100%;max-width:100%;margin:0;font:inherit;font-size:16px;line-height:1.5;color:var(--ink,#141413);background:var(--in,var(--fill,#f2f1ec));border:1px solid var(--line,#e6e3da);border-radius:10px;padding:9px 11px;box-shadow:none;outline:0;-webkit-appearance:none;appearance:none}
+#ybDlg textarea,#ybDlg input.yb-name{width:100%;max-width:100%;margin:0;font:inherit;font-size:16px;line-height:1.5;color:var(--ink,#141413);background:var(--yb-in,var(--in,var(--fill,#f2f1ec)));border:1px solid var(--line,#e6e3da);border-radius:10px;padding:9px 11px;box-shadow:none;outline:0;-webkit-appearance:none;appearance:none}
 #ybDlg textarea{min-height:7.5em;height:9em;resize:vertical}
 #ybDlg textarea:focus,#ybDlg input.yb-name:focus{outline:0;background:var(--card,#fff);border-color:var(--acc,#0b7a65);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc,#0b7a65) 18%,transparent)}
 #ybDlg .yb-hp{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important}
@@ -488,7 +488,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 <script>window.YB_APP='お金の流れ'</script>
 <script id="ds-yb">
 /* 開発者への要望(5つのアプリで同じ中身。アプリ名は前の行の window.YB_APP)
-   画面の一番下の「開発者への要望」→ 書いて「送信」→ YB_URL(Google Apps Script)へ送る。受け取り側は kigu-hiroi/tools/youbou.gs。
+   画面の一番下の「要望・改善依頼」→ 書いて「送信」→ YB_URL(Google Apps Script)へ送る。受け取り側は kigu-hiroi/tools/youbou.gs。
    送るのは 本文・お名前(任意)・アプリ名・アプリの版・端末の種類 だけ。YB_URL が空のときはボタンを出さない。
    電波がないとき・送れなかったときは localStorage "yb-q" にためて、電波が戻ったとき・アプリを開いたときに送る。
    書きかけは localStorage "yb-draft"({アプリ名:{msg,name}}。同じサイトのアプリで共用のため、アプリ名ごと)。 */
@@ -552,7 +552,7 @@ function cnt(){var t=$('.yb-t');$('.yb-c').textContent='残り '+(MAXM-t.value.l
 function build(){
  dlg=document.createElement('dialog');dlg.id='ybDlg';dlg.setAttribute('aria-labelledby','ybH');
  dlg.innerHTML='<form class="yb-in" method="dialog" novalidate>'+
-  '<h2 id="ybH" tabindex="-1">開発者への要望</h2>'+
+  '<h2 id="ybH" tabindex="-1">要望・改善依頼</h2>'+
   '<p class="yb-lead">アプリの不具合やご要望をご記入ください。開発者に届きます。</p>'+
   '<div class="yb-f"><div class="yb-l"><label for="ybT">要望</label><small class="yb-c" id="ybC" aria-live="off"></small></div><textarea id="ybT" class="yb-t" name="msg" maxlength="'+MAXM+'" required rows="6" aria-describedby="ybC" placeholder="例: ○○の画面で△△ができるとうれしいです"></textarea></div>'+
   '<div class="yb-f"><div class="yb-l"><label for="ybN">お名前</label><small id="ybNs">任意</small></div><input id="ybN" class="yb-name" name="name" type="text" maxlength="'+MAXN+'" autocomplete="name" enterkeyhint="done" aria-describedby="ybNs"></div>'+
@@ -610,7 +610,7 @@ function fitSoon(){if(!fitR)fitR=(window.requestAnimationFrame||setTimeout)(fit)
 function init(){
  if(document.querySelector('.yb-foot'))return;
  var f=foot=document.createElement('div');f.className='yb-foot';
- f.innerHTML='<button type="button" class="yb-open">開発者への要望</button>';
+ f.innerHTML='<button type="button" class="yb-open">要望・改善依頼</button>';
  f.firstChild.addEventListener('click',open);
  document.body.appendChild(f);
  window.addEventListener('online',function(){setTimeout(flush,800)});
