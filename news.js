@@ -289,6 +289,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now(
    headlines.json は GitHub Actions「ニュースの見出し」が1時間ごとに news-data ブランチへ置く。raw.githubusercontent.com から読む。
    最後に読めた分は localStorage mg-hl に残し、電波がないときはそれを出す。見出しをタップするとヤフーニュースの記事を開く。 */
 const HL_URL="https://raw.githubusercontent.com/tree4384/money-globe/news-data/headlines.json";
+/* 今の見出し(2026-12-20): GitHub の予定実行は何時間も遅れることがあるので、開いたとき・引っ張ったときに
+   要望・改善依頼と同じ Google Apps Script(?hl=1)からも取り、headlines.json と合わせる(同じ記事は新しく取った方のコメント数・写真)。 */
+const HL_LIVE="https://script.google.com/macros/s/AKfycbyjUUeEqg67-src2SV29OAnBWvYBcniuSfPk22I6tIYyFaJ7CEHr0HonRCyoDRNhVg/exec?hl=1";
 const HCATS=[["all","すべて"],["domestic","国内"],["world","国際"],["business","経済"]], HCL=Object.fromEntries(HCATS);
 const H={data:null,cat:LS.get("mg-hl-c")||"all",open:false,st:"idle",at:0};
 try{const c=JSON.parse(LS.get("mg-hl")||"null");if(c&&c.cats)H.data=c}catch(e){}
@@ -329,14 +332,32 @@ function hlRender(){
  const meta=x=>`<span class="hlm"><b>${esc(HCL[x.c]||"")}</b>${esc(ago(x.d))}${Number.isInteger(x.n)&&x.n>=0?`<span class="hlc">コメント ${x.n.toLocaleString("ja-JP")}</span>`:""}</span>`;
  h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;
  h+=`<div class="hlg">${rest.map(x=>`<a class="hlr" href="${esc(hurl(x.u))}" target="_blank" rel="noopener"><span><span class="h">${esc(x.t)}</span><br>${meta(x)}</span><span class="ph">${url(x.img)?`<img src="${esc(url(x.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></a>`).join("")}</div>`;
- h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。タップするとヤフーニュースの記事を開きます。1時間ごとに新しくなります。</p>`;
+ h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。タップするとヤフーニュースの記事を開きます。開いたときと、上で下に引っ張ったときに新しくなります。</p>`;
  hb.innerHTML=h;
+}
+// a に b を合わせる(記事ごとに、取った時刻 s が新しい方の中身。36時間より古いものは捨て、1分類20件まで)
+function hlMerge(a,b){
+ const bs=b.updated||"",now=Date.now(),cats={};
+ for(const k of ["domestic","world","business"]){
+  const m=new Map();
+  for(const x of arr(a&&a.cats&&a.cats[k]))if(x&&x.u)m.set(x.u,{...x,s:x.s||(a.updated||"")});
+  for(const x of arr(b.cats&&b.cats[k]))if(x&&x.u){const o=m.get(x.u);if(!o||bs>=o.s)m.set(x.u,{...o,...x,img:x.img||(o&&o.img)||"",s:bs})}
+  cats[k]=[...m.values()].filter(x=>{const t=new Date(x.d);return !isNaN(t)&&now-t<36*3600e3}).sort((p,q)=>p.d<q.d?1:p.d>q.d?-1:0).slice(0,20);
+ }
+ const up=[a&&a.updated,b.updated].filter(Boolean).sort().pop()||"";
+ return {updated:up,src:b.src||(a&&a.src)||"",cats};
 }
 let hlLoading=null;
 function hlLoad(){
  if(hlLoading)return hlLoading;
  if(!H.data)H.st="load";
- hlLoading=fetch(HL_URL+"?t="+Math.floor(Date.now()/300000),{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||!j.cats)throw 0;H.data=j;H.st="ok";H.at=Date.now();LS.set("mg-hl",JSON.stringify(j))}).catch(()=>{H.st="err"}).finally(()=>{hlLoading=null;if(H.open)hlRender()});
+ let got=0;
+ const take=j=>{if(!j||!j.cats)throw 0;H.data=hlMerge(H.data,j);got++;H.st="ok";H.at=Date.now();LS.set("mg-hl",JSON.stringify(H.data));if(H.open)hlRender()};
+ const ac=typeof AbortController==="function"?new AbortController():null,tm=setTimeout(()=>ac&&ac.abort(),30000);
+ hlLoading=Promise.allSettled([
+  fetch(HL_URL+"?t="+Math.floor(Date.now()/300000),{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(take),
+  fetch(HL_LIVE,{cache:"no-store",signal:ac?ac.signal:undefined}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||j.ok!==true||!j.live)throw 0;take(j)})
+ ]).then(()=>{clearTimeout(tm);if(!got)H.st="err"}).finally(()=>{hlLoading=null;if(H.open)hlRender()});
  return hlLoading;
 }
 let hlY=0;
