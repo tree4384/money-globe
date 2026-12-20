@@ -1,6 +1,6 @@
 # ヤフーニュース・トピックス(主要・国内・国際・経済・エンタメ・スポーツ・IT・科学・地域。2026-12-20 に全分類へ)の見出しを取り、headlines.json を作る(GitHub Actions「ニュースの見出し」が1時間ごとに実行)。
 # 使い方: python3 tools/headlines.py <前回の headlines.json(なければ {} のファイル)> <出力先>
-# 入れるのは 見出し・記事のURL・時刻・代表写真のURL・コメント数(n) だけ(本文や説明文は入れない)。前回から36時間以内の見出しは残す(1分類20件まで)。
+# 入れるのは 見出し・記事のURL・時刻・代表写真のURL・コメント数(n) だけ(本文や説明文は入れない)。前回から48時間以内の見出しは残す(1分類40件まで。2026-12-20 主要をコメント順・2日分にしたため)。
 import json, sys, re, time, html, urllib.request, email.utils, datetime
 from xml.etree import ElementTree as ET
 CATS = [("top-picks", "主要"), ("domestic", "国内"), ("world", "国際"), ("business", "経済"), ("entertainment", "エンタメ"),
@@ -48,11 +48,11 @@ for key, _ in CATS:
         print(key, "取得できませんでした", e)
     seen = {x["u"] for x in items}
     for x in (prev.get("cats") or {}).get(key, []):
-        try: old = now - datetime.datetime.fromisoformat(x["d"]) > datetime.timedelta(hours=36)
+        try: old = now - datetime.datetime.fromisoformat(x["d"]) > datetime.timedelta(hours=48)
         except Exception: old = True
         if x.get("u") not in seen and not old: items.append(x); seen.add(x["u"])
     items.sort(key=lambda x: x["d"], reverse=True)
-    cats[key] = items[:20]
+    cats[key] = items[:40]
 if ok == 0: sys.exit("どの分類も取得できなかったため書きかえません")
 json.dump({"updated": now.isoformat(timespec="minutes"), "src": "Yahoo!ニュース・トピックス", "cats": cats},
           open(out_path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

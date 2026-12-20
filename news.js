@@ -319,8 +319,14 @@ const ago=d=>{const t=new Date(d);if(isNaN(t))return"";const m=Math.round((Date.
 const hm2=d=>{const t=new Date(d);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
 function hlList(){
  const c=(H.data&&H.data.cats)||{};
- // 主要の見出しには、ほかの分類にも出ていればその分類名を付ける
- if(H.cat==="top-picks"){const m={};for(const k of HKEYS.slice(1))for(const x of arr(c[k]))if(x&&x.u&&!m[x.u])m[x.u]=k;return arr(c[H.cat]).map(x=>({...x,c:m[x&&x.u]||""}))}
+ // 主要(2026-12-20 持ち主の希望): 全部の分類の見出しのうち2日(48時間)以内のものを、コメントの多い順に。分類名は主要以外で最初に出た分類
+ if(H.cat==="top-picks"){const m=new Map(),now=Date.now();
+  for(const k of HKEYS)for(const x of arr(c[k])){if(!x||!x.u)continue;const t=new Date(x.d);if(isNaN(t)||now-t>=HL_H*3600e3)continue;
+   const o=m.get(x.u),n=Number.isInteger(x.n)?x.n:-1;
+   if(!o)m.set(x.u,{...x,n:n<0?undefined:n,c:k==="top-picks"?"":k});
+   else{if(n>(Number.isInteger(o.n)?o.n:-1))o.n=n;if(!o.c&&k!=="top-picks")o.c=k;if(!o.img&&x.img)o.img=x.img}}
+  const cn=x=>Number.isInteger(x.n)?x.n:-1;
+  return [...m.values()].sort((p,q)=>cn(q)-cn(p)||(p.d<q.d?1:p.d>q.d?-1:0))}
  return arr(c[H.cat]).map(x=>({...x,c:H.cat}));
 }
 const hurl=u=>typeof u==="string"&&/^https:\/\/news\.yahoo\.co\.jp\//.test(u)?u:null;
@@ -329,23 +335,24 @@ function hlRender(){
  h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div>`;
  const L=hlList().filter(x=>hurl(x.u)&&x.t);
  if(!L.length){h+=H.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h;hlTab();return}
- const top=L.find(x=>url(x.img))||L[0], rest=L.filter(x=>x!==top);
+ const top=H.cat==="top-picks"?L[0]:L.find(x=>url(x.img))||L[0], rest=L.filter(x=>x!==top);
  const meta=x=>`<span class="hlm">${x.c?`<b>${esc(HCL[x.c]||"")}</b>`:""}${esc(ago(x.d))}${Number.isInteger(x.n)&&x.n>=0?`<span class="hlc">コメント ${x.n.toLocaleString("ja-JP")}</span>`:""}</span>`;
  h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;
  h+=`<div class="hlg">${rest.map(x=>`<a class="hlr" href="${esc(hurl(x.u))}" target="_blank" rel="noopener"><span><span class="h">${esc(x.t)}</span><br>${meta(x)}</span><span class="ph">${url(x.img)?`<img src="${esc(url(x.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></a>`).join("")}</div>`;
- h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。タップするとヤフーニュースの記事を開きます。開いたとき・上で下に引っ張ったときと、開いている間は5分ごとに新しくなります。</p>`;
+ h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。主要は2日以内の見出しをコメントの多い順に並べています。タップするとヤフーニュースの記事を開きます。開いたとき・上で下に引っ張ったときと、開いている間は5分ごとに新しくなります。</p>`;
  hb.innerHTML=h;hlTab();
 }
 // 選んでいる分類のボタンが見えるように、分類の列を横に動かす(描き直すと列が左に戻るため)
 function hlTab(){const p=hb.querySelector(".hlt [aria-pressed=true]");if(!p)return;const t=p.parentNode;t.scrollLeft=Math.max(0,p.offsetLeft-(t.clientWidth-p.offsetWidth)/2)}
 // a に b を合わせる(記事ごとに、取った時刻 s が新しい方の中身。36時間より古いものは捨て、1分類20件まで)
+const HL_H=48,HL_N=40; // 見出しを残す時間(2日)と1分類の件数(tools/headlines.py と同じ)
 function hlMerge(a,b){
  const bs=b.updated||"",now=Date.now(),cats={};
  for(const k of HKEYS){
   const m=new Map();
   for(const x of arr(a&&a.cats&&a.cats[k]))if(x&&x.u)m.set(x.u,{...x,s:x.s||(a.updated||"")});
   for(const x of arr(b.cats&&b.cats[k]))if(x&&x.u){const o=m.get(x.u);if(!o||bs>=o.s)m.set(x.u,{...o,...x,img:x.img||(o&&o.img)||"",s:bs})}
-  cats[k]=[...m.values()].filter(x=>{const t=new Date(x.d);return !isNaN(t)&&now-t<36*3600e3}).sort((p,q)=>p.d<q.d?1:p.d>q.d?-1:0).slice(0,20);
+  cats[k]=[...m.values()].filter(x=>{const t=new Date(x.d);return !isNaN(t)&&now-t<HL_H*3600e3}).sort((p,q)=>p.d<q.d?1:p.d>q.d?-1:0).slice(0,HL_N);
  }
  const up=[a&&a.updated,b.updated].filter(Boolean).sort().pop()||"";
  return {updated:up,src:b.src||(a&&a.src)||"",cats};
