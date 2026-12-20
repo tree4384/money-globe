@@ -313,7 +313,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now(
 /* ===== ニュース(ヤフーニュース・トピックスの主要・国内・国際・経済・エンタメ・スポーツ・IT・科学・地域の見出し) =====
    headlines.json は GitHub Actions「ニュースの見出し」が1時間ごとに news-data ブランチへ置く。raw.githubusercontent.com から読む。
    最後に読めた分は localStorage mg-hl に残し、電波がないときはそれを出す。見出しをタップするとヤフーニュースの記事を開く。 */
-const HL_URL="https://raw.githubusercontent.com/tree4384/money-globe/news-data/headlines.json";
+/* 2026-12-20 持ち主の判断(A案): 見出しを GitHub の公開ファイル(news-data の headlines.json)に置くのをやめた。
+   見出しは持ち主の Google Apps Script(HL_LIVE)からだけ取り、2日分はそれぞれの端末(localStorage mg-hl)にためる */
 /* 今の見出し(2026-12-20): GitHub の予定実行は何時間も遅れることがあるので、開いたとき・引っ張ったときに
    ニュース専用の Google Apps Script(tools/headlines.gs。空のときは使わない)からも取り、headlines.json と合わせる(同じ記事は新しく取った方のコメント数・写真)。 */
 const HL_LIVE="https://script.google.com/macros/s/AKfycbyhdWqRAW5aEo0uqLpl8xenRM1oVavDfvEkyUaLcOyhh07ZNJlz1vQm-nZYu9gwYiaBzw/exec";
@@ -406,7 +407,6 @@ function hlLoad(){ntLoad();
  const take=j=>{if(!j||!j.cats)throw 0;H.data=hlMerge(H.data,j);got++;H.st="ok";H.at=Date.now();LS.set("mg-hl",JSON.stringify(H.data));if(H.open)hlRender()};
  const ac=typeof AbortController==="function"?new AbortController():null,tm=setTimeout(()=>ac&&ac.abort(),30000);
  hlLoading=Promise.allSettled([
-  fetch(HL_URL+"?t="+Math.floor(Date.now()/300000),{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(take),
   !HL_LIVE?Promise.reject(0):fetch(HL_LIVE,{cache:"no-store",signal:ac?ac.signal:undefined}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||j.ok!==true||!j.live)throw 0;take(j)})
  ]).then(()=>{clearTimeout(tm);if(!got)H.st="err"}).finally(()=>{hlLoading=null;if(H.open)hlRender()});
  if(H.open)hlRender();
