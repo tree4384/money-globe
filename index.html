@@ -122,6 +122,8 @@ body.mfull{overflow:hidden}
 body.mfull #gwrap{position:fixed;inset:0;z-index:20;max-width:none;margin:0;display:flex;flex-direction:column;background:var(--bg);padding:calc(env(safe-area-inset-top) + 82px) 0 calc(env(safe-area-inset-bottom) + 6px)}
 body.mfull #globe{flex:1 1 auto;min-height:0;height:auto;aspect-ratio:auto}
 body.mfull #cinfo{flex:0 1 auto;max-height:48%;overflow:auto;-webkit-overflow-scrolling:touch;margin:6px 10px 0}
+body:not(.mfull) #yrv,body:not(.mfull) #play{display:none}
+body:not(.mfull) #yrbar{grid-template-columns:1fr}body:not(.mfull) .yrl{grid-column:1}
 body.mfull #yrbar{position:fixed;top:calc(env(safe-area-inset-top) + 30px);left:10px;right:10px;width:auto;margin:0 auto;z-index:21}
 body.mfull #mfx{display:block;color:var(--ink)}
 body.mfull #mbar{padding-bottom:8px}
@@ -257,7 +259,7 @@ FULL=true;MF_Y=window.scrollY;document.body.classList.add("mfull");MAP.svg.attr(
 try{history.pushState({mf:1},"")}catch(x){}
 MAP.svg.call(MAP.zoom.transform,d3.zoomIdentity.translate(MAP.W/2,MAP.H/2).scale(t.k).translate(-p[0],-p[1]));labUpd()}
 var MF_Y=0;
-function mfClose(fromPop){if(!FULL)return;FULL=false;document.body.classList.remove("mfull");MAP.svg.attr("preserveAspectRatio","xMidYMid meet");mfExt();
+function mfClose(fromPop){if(!FULL)return;FULL=false;if(PLAYT)stopPlay();document.body.classList.remove("mfull");MAP.svg.attr("preserveAspectRatio","xMidYMid meet");mfExt();
 MAP.svg.call(MAP.zoom.translateBy,0,0);labUpd();window.scrollTo(0,MF_Y);
 if(!fromPop){try{if(history.state&&history.state.mf)history.back()}catch(x){}}}
 function mapPts(pts){if(!MAP||!MAP.land)return;MAP.gP.selectAll("rect").data(pts,function(d){return d.k}).join("rect").attr("class","pil")
