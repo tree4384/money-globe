@@ -421,14 +421,27 @@ document.addEventListener("click",e=>{
  e.preventDefault();
  SS.set("mg-ret",JSON.stringify(H.open?{s:"hl",y:hb.scrollTop}:N.open?{s:"nw",wk:W.on,y:body.scrollTop}:{s:"home",y:scrollY}));
  SS.set("mg-ret-t",String(Date.now()));
- location.href=u.href;
+ // タップしたらすぐ反応を見せる(行を光らせ「開いています…」)。表示が出てから移る(2026-12-20 持ち主「スムーズじゃない」)
+ a.classList.add("opening");opMsg(true);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{location.href=u.href}));
 },true);
+// 記事を開いている合図。戻ってきたら消す
+function opMsg(on){let m=document.getElementById("opmsg");
+ if(!on){if(m)m.remove();for(const x of document.querySelectorAll("a.opening"))x.classList.remove("opening");return}
+ if(!m){m=document.createElement("div");m.id="opmsg";m.setAttribute("role","status");m.innerHTML="<i></i>開いています…";document.body.appendChild(m)}}
+document.head.insertAdjacentHTML("beforeend",`<style id="op-css">
+a.opening{background:rgba(90,162,255,.16)!important;transition:background .1s}
+#opmsg{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#1d2a3a;color:var(--ink);font-size:13.5px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none}
+#opmsg i{width:14px;height:14px;border:2px solid var(--acc);border-top-color:transparent;border-radius:50%;animation:ptrs .8s linear infinite}
+@media(prefers-reduced-motion:reduce){#opmsg i{animation:none}}
+</style>`);
+document.addEventListener("touchstart",()=>{},{passive:true}); // iPhone で押したときの :active の色を出すため
 /* 記事を開いたあと読み直されずに戻ると、途中で止まった写真が「？」のまま残る(iPhone)。開いている画面を描き直して写真を読み直す(位置はそのまま)。
    それでも出ない写真(読み込み済みで大きさ0)は消して、写真の枠だけにする */
 const fixImgs=()=>{for(const im of document.querySelectorAll("#hl img,#nw img"))if(im.complete&&!im.naturalWidth){const n=im.nextElementSibling;if(n&&n.tagName==="I")n.remove();im.remove()}};
 const reshow=()=>{if(H.open){const y=hb.scrollTop;hlRender();hb.scrollTop=y}if(N.open){const y=body.scrollTop;render();body.scrollTop=y}setTimeout(fixImgs,8000)};
-addEventListener("pageshow",e=>{if(e.persisted)reshow()});
-document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(SS.get("mg-ret"))reshow();else setTimeout(fixImgs,3000);setTimeout(()=>{SS.del("mg-ret");SS.del("mg-ret-t")},1500)});
+addEventListener("pageshow",e=>{opMsg(false);if(e.persisted)reshow()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;opMsg(false);if(SS.get("mg-ret"))reshow();else setTimeout(fixImgs,3000);setTimeout(()=>{SS.del("mg-ret");SS.del("mg-ret-t")},1500)});
 {const r=SS.get("mg-ret"),t=+SS.get("mg-ret-t")||0;SS.del("mg-ret");SS.del("mg-ret-t");
  let o=null;try{o=JSON.parse(r||"null")}catch(e){}
  if(o&&Date.now()-t<1800e3){const y=+o.y||0;
