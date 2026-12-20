@@ -225,10 +225,12 @@ function render(){
  let h=`<h2 class="t" id="nwt" tabindex="-1">先端技術ウォッチ</h2><p class="up">${up||"毎朝の定期チェックが記録した先端技術のニュース"}</p>`;
  if(!N.items.length){h+=N.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':N.st==="load"?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>まだ記事はありません</b></div>';body.innerHTML=h;return}
  const [d,l]=byDay(N.items)[0], rest=l.slice(1);
- h+=`<h3 class="sec">${fdate(d)}の一面<small>${l.length}件</small></h3>${leadH(l[0])}${rest.length?`<div class="nwg">${rest.map(cardH).join("")}</div>`:""}`;
+ h+=`<h3 class="sec">${fdate(d)}の一面<small>${l.length}件</small></h3>${leadH(l[0])}${XROW}${rest.length?`<div class="nwg">${rest.map(cardH).join("")}</div>`:""}`;
  h+=`<div class="nwf"><div class="nwch" role="group" aria-label="分野で絞り込む">${chipsH()}</div><input type="search" id="nwq" placeholder="企業名・技術名で検索" aria-label="企業名・技術名で検索" value="${esc(N.q)}"></div><div id="nwback">${backH()}</div><p class="nwft">記事は毎朝の定期チェックが重要な新情報のあった日だけ追加します。写真と出典は掲載元のものです。</p>`;
  body.innerHTML=h;
 }
+/* X の話題への入口の行(主要のニュースと先端技術の両方に出す。持ち主「X の話題は先端でもある」2026-12-20) */
+const XROW=`<a class="hlx" href="https://search.yahoo.co.jp/realtime" target="_blank" rel="noopener"><b>X</b><span><span class="h">X(旧Twitter)で今話題のこと</span><br><span class="hlm" style="color:var(--sub);font-size:12px">リアルタイムのトレンド ・ Yahoo!リアルタイム検索で開く</span></span><i>›</i></a>`;
 function badge(){const d=N.items[0]?.date||"",nw=!!d&&d>(LS.get("mg-nw-seen")||"");TWN=nw;hubDot()}
 let loading=null;
 function load(){
@@ -420,7 +422,7 @@ function hlRender(force){
  h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;
  /* 主要に X の話題への入口(持ち主「主要に X の話題も」2026-12-20)。X の話題そのものは、X の決まりで自動では取れない(無料の公式の取り方が無く、勝手に読み取るのは不可)ので、
     X の投稿のトレンドが見られる Yahoo!リアルタイム検索を開く行を、いちばん上の記事のすぐ下に置く */
- if(H.cat==="top-picks")h+=`<a class="hlx" href="https://search.yahoo.co.jp/realtime" target="_blank" rel="noopener"><b>X</b><span><span class="h">X(旧Twitter)で今話題のこと</span><br><span class="hlm">リアルタイムのトレンド ・ Yahoo!リアルタイム検索で開く</span></span><i>›</i></a>`;
+ if(H.cat==="top-picks")h+=XROW;
  h+=`<div class="hlg">${rest.map(x=>`<a class="hlr" href="${esc(hurl(x.u))}" target="_blank" rel="noopener"><span><span class="h">${esc(x.t)}</span><br>${meta(x)}</span><span class="ph">${url(x.img)?`<img src="${esc(url(x.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></a>`).join("")}</div>`;
  h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。主要は2日以内の見出しをコメントの多い順に並べています。タップするとヤフーニュースの記事を開きます。開いたときと、開いている間は5分ごとに新しくなります。</p>`;
  hb.innerHTML=h+"</div>";hlTab();
