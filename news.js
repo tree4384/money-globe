@@ -419,7 +419,7 @@ hb.addEventListener("click",e=>{const b=e.target.closest(".hlt button");if(!b)re
  const end=e=>{if(sx==null)return;const t=e.changedTouches&&e.changedTouches[0],dx=t?t.clientX-sx:0;sx=null;const els=L();
   const back=()=>{for(const el of els){el.style.transition="transform .18s,opacity .18s";el.style.transform="";el.style.opacity=""}};
   if(lock!==1||Math.abs(dx)<60){back();return}
-  const i=HKEYS.indexOf(H.cat),j=i+(dx<0?1:-1);if(j<0||j>=HKEYS.length){back();return}
+  const n=HKEYS.length,i=HKEYS.indexOf(H.cat),j=(i+(dx<0?1:-1)+n)%n; // 端はつながっている(地域の次は主要、主要の前は地域。2026-12-20 持ち主の希望)
   H.cat=HKEYS[j];LS.set("mg-hl-c",H.cat);hlRender();hb.scrollTop=0;
   if(!rm.matches)for(const el of L()){el.style.transition="none";el.style.transform=`translateX(${dx<0?40:-40}px)`;el.style.opacity=".4";requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition="transform .2s,opacity .2s";el.style.transform="";el.style.opacity=""}))}};
  hb.addEventListener("touchend",end);hb.addEventListener("touchcancel",()=>{sx=null;for(const el of L()){el.style.transform="";el.style.opacity=""}});}
