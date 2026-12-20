@@ -237,9 +237,10 @@ const XT={items:[],at:"",t:0,loading:null};
 function xtLoad(force){if(XT.loading||(!force&&Date.now()-XT.t<600000))return;XT.loading=fetch("xtopics.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const was=JSON.stringify(XT.items)+XT.at;XT.items=arr(j&&j.items).filter(x=>x&&typeof x.t==="string"&&x.t.trim()&&url(x.u)).slice(0,6);XT.at=typeof(j&&j.at)==="string"?j.at:"";XT.t=Date.now();if(was!==JSON.stringify(XT.items)+XT.at&&H.open&&H.cat==="top-picks")hlRender()}).catch(()=>{}).finally(()=>{XT.loading=null})}
 function xtH(){const t=Date.parse(XT.at);if(!XT.items.length||!(t>0)||Date.now()-t>30*3600e3||t-Date.now()>3600e3)return "";const d=new Date(t+9*3600e3);
  return `<section class="xt" aria-label="けさ X で話題"><h4>けさ X で話題<small>${d.getUTCMonth()+1}/${d.getUTCDate()} の朝に報道の記事で確かめた分</small></h4>${XT.items.map(x=>`<a href="${esc(url(x.u))}" target="_blank" rel="noopener"><span class="h">${esc(x.t)}</span>${x.s?`<span class="s">${esc(x.s)}</span>`:""}<span class="m">${esc(x.src||"")} の記事 ›</span></a>`).join("")}</section>`}
-/* X の行は X そのものを開く(持ち主「話題を開くと Yahoo に行くんかい」2026-12-20)。X のアプリが入っていれば iPhone がアプリの話題のページを開く。
+/* X の行は X そのものを開く(持ち主「話題を開くと Yahoo に行くんかい」2026-12-20)。
+   持ち主「アプリを変えないで行ける? ウェブ版とか」→ data-app を付けず、ほかの外のリンクと同じく、ホーム画面のアプリでは上に重なる画面でウェブ版の X を開く(X のアプリへは移らない。初めの1回はその画面で X にログイン)。
    ログインなしで見たい人のために、下に小さく Yahoo!リアルタイム検索も残す */
-const XROW=`<a class="hlx" data-app href="https://x.com/explore/tabs/trending" target="_blank" rel="noopener"><b>X</b><span><span class="h">X(旧Twitter)で今話題のこと</span><br><span class="hlm" style="color:var(--sub);font-size:12px">X のトレンドを開く</span></span><i>›</i></a><p class="hlx2"><a href="https://search.yahoo.co.jp/realtime" target="_blank" rel="noopener">X にログインしないで見る(Yahoo!リアルタイム検索) ›</a></p>`;
+const XROW=`<a class="hlx" href="https://x.com/explore/tabs/trending" target="_blank" rel="noopener"><b>X</b><span><span class="h">X(旧Twitter)で今話題のこと</span><br><span class="hlm" style="color:var(--sub);font-size:12px">X のトレンドを開く(ウェブ版・アプリの上に重ねて)</span></span><i>›</i></a><p class="hlx2"><a href="https://search.yahoo.co.jp/realtime" target="_blank" rel="noopener">X にログインしないで見る(Yahoo!リアルタイム検索) ›</a></p>`;
 function badge(){const d=N.items[0]?.date||"",nw=!!d&&d>(LS.get("mg-nw-seen")||"");TWN=nw;hubDot()}
 let loading=null;
 function load(){
