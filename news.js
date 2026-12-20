@@ -371,7 +371,12 @@ document.addEventListener("click",e=>{
  SS.set("mg-ret-t",String(Date.now()));
  location.href=u.href;
 },true);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>{SS.del("mg-ret");SS.del("mg-ret-t")},1500)});
+/* 記事を開いたあと読み直されずに戻ると、途中で止まった写真が「？」のまま残る(iPhone)。開いている画面を描き直して写真を読み直す(位置はそのまま)。
+   それでも出ない写真(読み込み済みで大きさ0)は消して、写真の枠だけにする */
+const fixImgs=()=>{for(const im of document.querySelectorAll("#hl img,#nw img"))if(im.complete&&!im.naturalWidth){const n=im.nextElementSibling;if(n&&n.tagName==="I")n.remove();im.remove()}};
+const reshow=()=>{if(H.open){const y=hb.scrollTop;hlRender();hb.scrollTop=y}if(N.open){const y=body.scrollTop;render();body.scrollTop=y}setTimeout(fixImgs,8000)};
+addEventListener("pageshow",e=>{if(e.persisted)reshow()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(SS.get("mg-ret"))reshow();else setTimeout(fixImgs,3000);setTimeout(()=>{SS.del("mg-ret");SS.del("mg-ret-t")},1500)});
 {const r=SS.get("mg-ret"),t=+SS.get("mg-ret-t")||0;SS.del("mg-ret");SS.del("mg-ret-t");
  let o=null;try{o=JSON.parse(r||"null")}catch(e){}
  if(o&&Date.now()-t<1800e3){const y=+o.y||0;
