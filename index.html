@@ -98,7 +98,7 @@ main{max-width:760px;margin:auto;padding:4px 14px 28px}
 /* 下のバー(よく使う操作を親指の届くところに。不透明: すりガラスは iPhone で文字がぼやけた) */
 #dock{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)}
 #dock>*{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 8px;border-radius:11px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-#dock>*:active{background:var(--card2)}#dock>#ybq{flex:0 0 auto;padding:0 14px;font-size:13px;font-weight:500;color:var(--sub)}
+#dock>*:active{background:var(--card2)}
 #dock .pri{flex:1.6 1 0;background:var(--acc);border-color:var(--acc);color:#04121f}
 #dock .pri:active{filter:brightness(.9);background:var(--acc)}
 #dock .pri::after{content:"";width:7px;height:7px;border-top:1.8px solid currentColor;border-right:1.8px solid currentColor;transform:rotate(45deg);margin-left:1px}
@@ -107,7 +107,22 @@ main{max-width:760px;margin:auto;padding:4px 14px 28px}
 @media(max-width:359px){#dock{gap:6px;padding-left:8px;padding-right:8px}#dock>*{font-size:13px;padding:0 4px}}
 /* スマホ: 最初の画面(ヘッダー・年のゲージ・地図・相場10枚)が下のバーの上にスクロールなしで収まるように、地図の高さを画面に合わせる。
    --fx = 地図以外の高さの合計(下のバーを含む)。上の部品の高さを変えたら測り直す(390×763 で最後の相場の箱の下端 ≦ 763 − 下のバー) */
-@media(max-width:700px){#globe{aspect-ratio:auto;height:clamp(170px,calc(100svh - var(--fx,531px) - max(env(safe-area-inset-top),calc(env(safe-area-inset-top)*1.8 - 8px)) - env(safe-area-inset-bottom)),80vw)}}
+header h1{margin-right:auto}#pgt{display:none}#ybl{display:none}
+#ybq{all:unset;box-sizing:border-box;cursor:pointer;font-size:12px;color:var(--sub);padding:6px 4px;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+/* スマホ(縦): 画面は縦に動かさない。上から 題名・地図(余った高さを全部)・横にすべらせる2ページ(相場 ⇄ 数字カード〜一覧〜出典)。2ページ目は中で縦にスクロール */
+@media(max-width:700px) and (min-height:501px){html,body{height:100%}body{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden}
+header{position:static;flex:0 0 auto}body:not(.mfull) #gwrap{flex:1 1 170px;min-height:170px;width:100%;display:flex;flex-direction:column}body:not(.mfull) #cinfo{display:none}
+#globe{aspect-ratio:auto;height:auto;flex:1 1 auto;min-height:0}
+main{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:4px 0 7px;margin:0;max-width:none;width:100%;box-sizing:border-box}
+#pgs{flex:1 1 auto;min-height:0;display:flex;overflow-anchor:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}#pgs::-webkit-scrollbar{display:none}
+#pgs>*{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always}
+#tv{padding:0 14px;overflow-y:auto;overscroll-behavior-y:contain}
+#pg2{position:relative}#pg2i{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:0 14px 10px}
+#pgt{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--card);border:1px solid var(--line)}
+#pgt button{all:unset;box-sizing:border-box;cursor:pointer;font-size:12px;line-height:1;padding:6px 9px;border-radius:7px;color:var(--sub);white-space:nowrap}#pgt button[aria-pressed="true"]{background:var(--acc);color:#06121f;font-weight:600}
+#ybl{display:block;margin:14px 0 4px;text-align:center}#ybl button{all:unset;cursor:pointer;font-size:12px;color:var(--sub);padding:6px 10px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.yb-foot{display:none!important}}
+@media(max-width:359px){header{gap:6px}header h1{font-size:16px}#pgt button{padding:6px 7px}}
 /* パソコン: 下のバーはまん中に小さく */
 @media(min-width:701px){#dock{left:50%;right:auto;transform:translateX(-50%);width:min(520px,100%);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
 /* 横向き(高さが低い): ヘッダーは止めず、地図を画面の高さに合わせ、下のバーを小さく */
@@ -183,11 +198,11 @@ body.mfull #mbar{padding-bottom:8px}
 </head>
 <body>
 <header>
-<h1>一は全、全は一</h1>
+<h1>一は全、全は一</h1><span id="pgt" role="group" aria-label="ページ"><button type="button" data-pg="0" aria-pressed="true">相場</button><button type="button" data-pg="1" aria-pressed="false">一覧</button></span><button type="button" id="ybq" data-yb>要望</button>
 </header>
 <div id="yrbar" hidden><b id="yrv">2025</b><button type="button" id="play" aria-label="年を順に再生">▶</button><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="mfo" aria-label="地図を全画面で見る">全画面</button><button type="button" id="home">全体</button><button type="button" id="mfx">閉じる</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
-<main><section id="tv" hidden aria-label="相場"><div id="tvw"></div></section><div id="panel1"></div><div id="panel"></div></main>
-<nav id="dock" aria-label="よく使う操作"><button type="button" class="pri" id="twl">ニュース</button><button type="button" id="ybq">要望</button></nav>
+<main><div id="pgs"><section id="tv" hidden aria-label="相場"><div id="tvw"></div></section><div id="pg2"><div id="pg2i"><div id="panel1"></div><div id="panel"></div><p id="ybl"><button type="button" data-yb>要望・改善依頼</button></p></div></div></div></main>
+<nav id="dock" aria-label="よく使う操作"><button type="button" class="pri" id="twl">ニュース</button></nav>
 <script src="vendor/d3.min.js"></script>
 <script src="data.js"></script>
 <script src="stats.js"></script>
@@ -290,6 +305,10 @@ function home(){view(20,10,3)}
    全画面は地図を画面いっぱいに(slice)して、見えている範囲を d3.zoom の extent にする(左右に動かせるように)。タップした所をまん中に。
    全画面では国のタップで国を選ぶ(情報は下に重ねて出る)。「閉じる」・iPhone の戻る操作で戻る */
 var FULL=false;
+/* スマホの2ページ(#pgs): 今のページをヘッダーのボタンに出す。ボタンで切り替え */
+function pgNow(){var g=$("pgs");return g&&g.clientWidth&&g.scrollWidth>g.clientWidth+4?Math.round(g.scrollLeft/g.clientWidth):0}
+function pgSet(){var n=pgNow();[].forEach.call($("pgt").children,function(b,i){b.setAttribute("aria-pressed",String(i===n))})}
+function pgGo(n){var g=$("pgs");try{g.scrollTo({left:g.clientWidth*n,behavior:smooth()})}catch(x){g.scrollLeft=g.clientWidth*n}}
 function mapVB(){if(!MAP)return;var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H,vw=FULL?W:Math.max(W/1.12,Math.min(W,H*cw/ch));MAP.svg.attr("viewBox",((W-vw)/2)+" 0 "+vw+" "+H)}
 function mfExt(){if(!MAP)return;mapVB();var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H;
 if(!FULL){MAP.zoom.extent([[0,0],[W,H]]);return}
@@ -579,12 +598,13 @@ if(!w)return '';if(w.st===0)return rk+'<p class="cwt">読み込み中…</p>';
 if(w.st===1)return rk+'<p class="cwt">'+esc(w.x)+'</p><p class="cws">'+lk("https://ja.wikivoyage.org/wiki/"+encodeURIComponent(w.t.replace(/ /g,"_")),"旅行ガイドの続きを読む")+'<span>出典: Wikivoyage「'+esc(w.t)+'」(CC BY-SA 4.0)</span></p>';
 return rk+'<p class="cwt">'+(w.st===3?"旅行ガイドを読み込めませんでした。":"この国・地域の旅行ガイドはまだありません。")+'</p><p class="cws">'+lk("https://ja.wikivoyage.org/w/index.php?search="+encodeURIComponent(k),"Wikivoyage で探す")+'</p>'}
 /* 地図の下の情報カードが出たり消えたりしても、下の一覧を見ているときは見ている所がずれないようにする */
-function render(){$("yrbar").hidden=false;var y=window.scrollY,off=$("gwrap").getBoundingClientRect().bottom<($("yrbar").getBoundingClientRect().bottom||0),a=$("panel").getBoundingClientRect().top,hh=rAll().split("<!--SPLIT-->");$("panel1").innerHTML=hh[0];$("panel").innerHTML=hh[1]||"";if(window.scrollY!==y)window.scrollTo(0,y);
+function render(){$("yrbar").hidden=false;var q2=$("pg2i"),qy=q2.scrollTop;try{return render0()}finally{if(q2.scrollTop!==qy)q2.scrollTop=qy}}
+function render0(){var y=window.scrollY,off=$("gwrap").getBoundingClientRect().bottom<($("yrbar").getBoundingClientRect().bottom||0),a=$("panel").getBoundingClientRect().top,hh=rAll().split("<!--SPLIT-->");$("panel1").innerHTML=hh[0];$("panel").innerHTML=hh[1]||"";if(window.scrollY!==y)window.scrollTo(0,y);
 if(off){var d=$("panel").getBoundingClientRect().top-a;if(d)window.scrollBy(0,d)}}
 /* 国を選ぶ(同じ国をもう一度で外す)。一覧から選んだときは地図をその国へ寄せる */
 /* 地図で国を選んだとき: カードの下端が下のバーに隠れる・画面の外になるときだけ、カード全体が見える所まで動かす
    (上端はヘッダーと年のゲージより下に。カードの方が高いときは上端を合わせる) */
-function fitCard(el){if(FULL)return;var e=el&&el.nodeType?el:$("cinfo");if(!e||e.hidden)return;var r=e.getBoundingClientRect(),dk=$("dock"),bot=dk&&getComputedStyle(dk).position==="fixed"?dk.getBoundingClientRect().top:window.innerHeight,
+function fitCard(el){if(FULL)return;var e=el&&el.nodeType?el:$("cinfo");if(!e||e.hidden)return;var q=$("pg2i");if(q.contains(e)&&getComputedStyle(q).position==="absolute"){var a=e.getBoundingClientRect(),b=q.getBoundingClientRect(),dd=a.bottom+6-b.bottom;if(dd>0){dd=Math.min(dd,a.top-b.top-6);if(dd>0)q.scrollBy({top:dd,behavior:smooth()})}return}var r=e.getBoundingClientRect(),dk=$("dock"),bot=dk&&getComputedStyle(dk).position==="fixed"?dk.getBoundingClientRect().top:window.innerHeight,
 yb=$("yrbar"),top=Math.max(document.querySelector("header").getBoundingClientRect().bottom,yb&&!yb.hidden&&getComputedStyle(yb).position==="sticky"?yb.getBoundingClientRect().bottom:0),d=r.bottom+6-bot;
 if(d<=0)return;d=Math.min(d,r.top-top-6);if(d>0)window.scrollBy({top:d,behavior:smooth()})}
 /* 一覧の行から選んだときは、開いた行(中のカード)が下のバーに隠れるときだけ同じように動かす */
@@ -610,16 +630,17 @@ $("mfx").addEventListener("click",function(){mfClose()});
 $("mfo").addEventListener("click",function(){mfOpen()});
 addEventListener("popstate",function(){if(FULL)mfClose(true)});
 addEventListener("keydown",function(e){if(e.key==="Escape"&&FULL)mfClose()});
-window.addEventListener("resize",function(){if(FULL){mfExt();MAP.svg.call(MAP.zoom.translateBy,0,0);labUpd()}else mapVB()});
+window.addEventListener("resize",function(){if(FULL){mfExt();MAP.svg.call(MAP.zoom.translateBy,0,0);labUpd()}else{mapVB()}});try{new ResizeObserver(function(){if(!FULL)mapVB()}).observe($("globe"))}catch(x){}
+$("pgs").addEventListener("scroll",pgSet,{passive:true});$("pgt").addEventListener("click",function(e){var b=e.target.closest("button");if(b)pgGo(+b.getAttribute("data-pg"))});
 $("zin").addEventListener("click",function(){zoom(.6)});$("zout").addEventListener("click",function(){zoom(1.6)});
 /* 下のバー(親指の届くところ): 地図(いちばん上へ。上にいるときは地図を全体に戻す)・国一覧・先端技術ウォッチ */
 function smooth(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}
 function hh(){document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px")}hh();window.addEventListener("resize",hh);
-mkGlobe();yrInit();fxLoad();$("tv").hidden=false;requestAnimationFrame(function(){requestAnimationFrame(tvLoad)});render();home();
+mkGlobe();yrInit();fxLoad();$("tv").hidden=false;$("pgs").scrollLeft=0;requestAnimationFrame(function(){requestAnimationFrame(tvLoad)});render();home();pgSet();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
 </script>
-<script>document.getElementById("ybq").addEventListener("click",function(){var b=document.querySelector(".yb-open");if(b)b.click()});</script>
+<script>document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-yb]")){var b=document.querySelector(".yb-open");if(b)b.click()}});</script>
 <script>window.YB_APP='お金の流れ'</script>
 <script id="ds-yb">
 /* 開発者への要望(5つのアプリで同じ中身。アプリ名は前の行の window.YB_APP)
