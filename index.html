@@ -401,10 +401,10 @@ var MK=[],MKR=0,MKT=0;
 function mkSet(list){if(!MAP||!MAP.gM)return;var L=SEL?list:list.slice(0,25),D=[];
 L.forEach(function(o){if(!o.cp)return;D.push({k:o.key+"#b",o:o,bill:false},{k:o.key+"#m",o:o,bill:true})});
 MK=MAP.gM.selectAll("use").data(D,function(d){return d.k}).join(function(en){return en.append("use").attr("href",function(d){return d.bill?"#mkBill":"#mkBox"})}).nodes().map(function(n){return n.__data__.el=n,n.__data__});mkKick()}
-function mkOn(){return FULL&&MAP&&!GZ.on&&!document.hidden&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
+function mkOn(){return FULL&&MAP&&!document.hidden&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
 function mkFix(){if(!MAP||!MK.length)return;var el=$("globe"),r=Math.max((el.clientWidth||390)/MAP.W,(el.clientHeight||390)/MAP.H),s=(1/(MAP.k*r)).toFixed(4);for(var i=0;i<MK.length;i++){var d=MK[i];if(d.px!=null&&d.el)d.el.setAttribute("transform","translate("+d.px+","+d.py+") scale("+s+")")}}
 function mkKick(){if(!MKR&&mkOn()&&MK.length)MKR=requestAnimationFrame(mkTick)}
-function mkTick(ts){MKR=0;if(!mkOn())return;MKR=requestAnimationFrame(mkTick);if(ts-MKT<33)return;MKT=ts;
+function mkTick(ts){MKR=0;if(!mkOn())return;MKR=requestAnimationFrame(mkTick);if(ts-MKT<(GZ.on?50:33))return;MKT=ts;/* 指で動かしている間も動かす(持ち主 2026-12-21)。その間は少し間引く(1秒に20回) */
 var el=$("globe"),r=Math.max((el.clientWidth||390)/MAP.W,(el.clientHeight||390)/MAP.H),s=(1/(MAP.k*r)).toFixed(4);
 for(var i=0;i<MK.length;i++){var d=MK[i],o=d.o,c=o.cp;if(!c)continue;var T=o.mt||(o.mt=5200+(o.t-2200)*1.6),u=(ts/T+(o.ph||(o.ph=(o.t%997)/997))+(d.bill?.5:0))%1;
  if(o.rev?!d.bill:d.bill)u=1-u;var v=1-u,x=v*v*c[0][0]+2*v*u*c[1][0]+u*u*c[2][0],y=v*v*c[0][1]+2*v*u*c[1][1]+u*u*c[2][1],f=u<.08?u/.08:u>.92?(1-u)/.08:1;
