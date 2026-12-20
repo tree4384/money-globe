@@ -10,6 +10,9 @@ import json, re, sys, time, urllib.request, datetime
 SERIES = {  # videos.json の番組名 → NHK ONE の番組ID
     "映像の世紀バタフライエフェクト": ("9N81M92LXV", "https://www.web.nhk/tv/an/butterfly/pl/series-tep-9N81M92LXV/ep/"),
     "新プロジェクトX〜挑戦者たち〜": ("P1124VMJ6R", "https://www.web.nhk/tv/pl/series-tep-P1124VMJ6R/ep/"),
+    # 朝ドラ(連続テレビ小説)は回の名前の頭の「(65)」が回の番号。番号の無い回は土曜の1週間ダイジェスト。
+    # 次の朝ドラ(2027年度前期「巡るスワン」、2027年3月末から)が始まったら、ここと videos.json に足す(g:"asa")。
+    "連続テレビ小説「ブラッサム」": ("R769G71XJ6", "https://www.web.nhk/tv/an/blossom/pl/series-tep-R769G71XJ6/ep/"),
 }
 JST = datetime.timezone(datetime.timedelta(hours=9))
 
@@ -91,17 +94,28 @@ def main(path):
                 continue
             if d < latest:  # 古い回(再放送の一覧のずれなど)は足さない
                 continue
-            ep = {"t": (x.get("name") or "").strip(), "d": d, "u": base + eid}
+            nm = (x.get("name") or "").strip()
+            m = re.match(r"^\((\d+)\)\s*(.*)$", nm)
+            no = None
+            if se.get("g") == "asa":
+                if m:
+                    no, nm = m.group(1), m.group(2)
+                elif "ダイジェスト" not in nm and "週" in nm:
+                    nm = "1週間ダイジェスト " + nm
+            ep = {"t": nm, "d": d, "u": base + eid}
             if not ep["t"]:
                 continue
+            if no:
+                ep = {"no": no, **ep}
             if i: ep["i"] = i
             if p: ep["p"] = p
             if t > now: ep["nx"] = 1
             new.append((t, ep))
         for t, ep in sorted(new, key=lambda z: z[0]):
-            ep = {"no": str(nxt), **ep}; nxt += 1
+            if se.get("g") != "asa":  # 朝ドラは名前の番号を使い、ダイジェストには番号を付けない
+                ep = {"no": str(nxt), **ep}; nxt += 1
             se["ep"].append(ep); changed += 1
-            print("add", se["n"], ep["no"], ep["t"], ep["d"], "次回" if ep.get("nx") else "")
+            print("add", se["n"], ep.get("no", "-"), ep["t"], ep["d"], "次回" if ep.get("nx") else "")
         se["ep"].sort(key=lambda e: (e.get("d", ""), int(e["no"]) if str(e.get("no", "")).isdigit() else 0), reverse=True)
     if changed:
         v["note"] = re.sub(r"\d{4}年\d{1,2}月\d{1,2}日 確認", now.strftime("%Y年") + str(now.month) + "月" + str(now.day) + "日 確認", v["note"])
