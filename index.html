@@ -48,6 +48,10 @@ header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-spa
 #cinfo .ch{display:flex;align-items:center;gap:8px}#cinfo .ch b{font-size:16px;color:var(--ink)}
 #cix{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--card2);color:var(--ink);font-size:16px;line-height:1}
 .ci .cg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}.ci .cg div{display:flex;flex-direction:column;min-width:0}.ci .cg small{font-size:12px}.ci .cg b{font-size:14px;color:var(--ink);white-space:nowrap}.ci .cg b.up{color:var(--in)}.ci .cg b.dn{color:var(--ng)}
+.ci .cg4{grid-template-columns:repeat(4,1fr);margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}
+.ci .cg4 small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .cg4 b{font-size:13px}
+@media (max-width:359px){.ci .cg4{grid-template-columns:repeat(2,1fr)}}
 .ci i{font-style:normal;font-size:11px}.ci i.up{color:var(--in)}.ci i.dn{color:var(--ng)}
 .ci .trd{margin-top:6px}.ci .trd svg{display:block;width:100%;height:56px}.ci .trl{display:flex;justify-content:space-between;font-size:10px;color:var(--sub)}.ci .trl i{display:inline-block;width:10px;height:2px;margin:0 3px 3px 6px;vertical-align:middle}
 .ci p{margin:4px 0 0;line-height:1.45}.ci p span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -146,6 +150,7 @@ main{max-width:760px;margin:auto;padding:4px 14px 28px}
 <nav id="dock" aria-label="よく使う操作"><button type="button" id="hlo">ニュース</button><button type="button" class="pri" id="twl">先端技術<span class="tw2">ウォッチ</span></button></nav>
 <script src="vendor/d3.min.js"></script>
 <script src="data.js"></script>
+<script src="stats.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -361,14 +366,23 @@ var o3=D.F.filter(function(f){return f[0]===k}).slice(0,2),i3=D.F.filter(functio
 if(x==null&&m==null){var j=-1;if(c)for(var q=ti-1;q>=0;q--)if(c.x[q]!=null||c.m[q]!=null){j=q;break}
  h+='<p>この年の貿易統計は国連に報告されていません。'+(j>=0?'<br>最後の報告は'+WORLD_TOT.years[j]+'年(輸出 '+(c.x[j]==null?'—':oku(c.x[j]))+'、輸入 '+(c.m[j]==null?'—':oku(c.m[j]))+')です。':'')+'</p>'}
 else{var bal=(x||0)-(m||0);h+='<div class="cg">'+v("輸出",x,pct(x,px))+v("輸入",m,pct(m,pm))+'<div><small>貿易収支</small><b class="'+(bal>=0?'up':'dn')+'">'+(bal>=0?'+':'−')+oku(Math.abs(bal))+'</b></div></div>'}
+h+=cstat(k);
 h+=trend(c,ti);
 var ex=[];if(o3.length)ex.push('主な輸出先: '+o3.map(function(f){return esc(sn(f[1]))+' '+oku(f[2])}).join('、'));
 /* 輸入元は、主要16か国が報告した輸出から見たもの */
 if(i3.length)ex.push('主な輸入元(主要16か国): '+i3.map(function(f){return esc(sn(f[0]))+' '+oku(f[2])}).join('、'));
 if(D.FD[k])ex.push('対内直接投資('+FDIY+'年): '+usdM(D.FD[k]));
+if(window.CSTAT&&CSTAT.c[k])ex.push('人口・GDP: '+(CSTAT.src.imf.indexOf(k)>=0?'IMF':'世界銀行'));
 if(fx)ex.push('為替レート: 1'+CURJ[fx.c]+' '+fx.y+(fx.ch==null?'':'(前日比 '+(fx.ch>=0?'+':'')+fx.ch.toFixed(2)+'%)'));
 if(ex.length)h+='<p><span>'+ex.join('</span><span>')+'</span></p>';
 return h}
+/* 国の基本データ(人口・GDP・1人あたりGDP・実質経済成長率)。その年の値が無いときは、それより前の最新の値と年を出す */
+function cstat(k){var s=window.CSTAT&&CSTAT.c[k];if(!s)return"";var yi=+YR-CSTAT.y0;
+function at(a){if(!a||yi<0)return null;for(var i=Math.min(yi,a.length-1);i>=0;i--)if(a[i]!=null)return[a[i],CSTAT.y0+i];return null}
+function cell(t,a,f,cl){return '<div><small>'+t+'</small><b'+(cl&&a?' class="'+cl(a[0])+'"':'')+'>'+(a?f(a[0]):'—')+'</b>'+(a&&a[1]!==+YR?'<i>('+a[1]+'年)</i>':'')+'</div>'}
+function pop(p){return p>=1e8?(p/1e8).toFixed(2)+"億人":p>=1e6?n0(p/1e4)+"万人":p>=1e4?(p/1e4).toFixed(1)+"万人":n0(p)+"人"}
+function pc(v){return v>=1e4?(v/1e4).toFixed(1)+"万ドル":n0(v)+"ドル"}
+return '<div class="cg cg4">'+cell("人口",at(s.p),pop)+cell("GDP",at(s.g),usdM)+cell("1人あたりGDP",at(s.pc),pc)+cell("経済成長率",at(s.gr),function(v){return(v>=0?"+":"−")+Math.abs(v).toFixed(1)+"%"},function(v){return v>=0?"up":"dn"})+'</div>'}
 /* 選んだ国の情報カード(地図のすぐ下) */
 function cinfo(D){var e=$("cinfo"),k=SEL;mapFill();if(!k){e.hidden=true;return}
 e.innerHTML='<div class="ch"><b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="cix" aria-label="閉じる">×</button></div>'+ciBody(k,D);e.hidden=false}
