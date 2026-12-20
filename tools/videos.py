@@ -72,6 +72,9 @@ def main(path):
         nxt = max(nums) + 1 if nums else 1
         latest = max((e.get("d", "") for e in se["ep"] if not e.get("nx")), default="")
         new = []
+        asa = se.get("g") == "asa"
+        byno = {e["no"]: e for e in se["ep"] if asa and e.get("no")}  # 朝ドラは同じ回が別の id で2件来ることがある(BS と総合)
+        seen = set()
         for x in api:
             eid, rel = x.get("id"), (x.get("releasedEvent") or {}).get("startDate") or ""
             if not eid or not rel:
@@ -83,8 +86,11 @@ def main(path):
             d = t.astimezone(JST).strftime("%Y-%m-%d")
             i = img_name(x.get("eyecatch"), eid)
             p = [f for f in (img_name(o, eid) for o in x.get("eyecatchList") or []) if f]
+            seen.add(eid)
             if eid in have:  # 入っている回: 画像の追加と「次回」の印を外すだけ(題名・番号は変えない)
                 e = have[eid]
+                if e.get("nx") and e.get("d") != d:  # 放送予定の日がずれたら合わせる
+                    e["d"] = d; changed += 1
                 if e.get("nx") and t <= now:
                     e.pop("nx", None); e["d"] = d; changed += 1
                 if i and not e.get("i"):
@@ -107,10 +113,26 @@ def main(path):
                 continue
             if no:
                 ep = {"no": no, **ep}
+                old = byno.get(no)
+                if old is not None:  # 同じ番号の回がもうある: 画像のある方だけ入れかえ、無ければ足さない
+                    if i and not old.get("i"):
+                        old.clear(); old.update(ep)
+                        if p: old["p"] = p
+                        old["i"] = i
+                        if t > now: old["nx"] = 1
+                        changed += 1
+                    continue
+                byno[no] = ep
             if i: ep["i"] = i
             if p: ep["p"] = p
             if t > now: ep["nx"] = 1
             new.append((t, ep))
+        # NHK の一覧から消えた放送予定の回は外す(id の付け替え・放送の取りやめ)。一覧が取れたときだけ
+        if api:
+            gone = [e for e in se["ep"] if e.get("nx") and (re.search(r"/ep/([A-Za-z0-9]+)$", e.get("u", "")) or [None, None])[1] not in seen]
+            for e in gone:
+                se["ep"].remove(e); changed += 1
+                print("drop", se["n"], e.get("no", "-"), e.get("t"), e.get("d"))
         for t, ep in sorted(new, key=lambda z: z[0]):
             if se.get("g") != "asa":  # 朝ドラは名前の番号を使い、ダイジェストには番号を付けない
                 ep = {"no": str(nxt), **ep}; nxt += 1
