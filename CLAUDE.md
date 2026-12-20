@@ -262,3 +262,6 @@
 - 見出しは持ち主の Google Apps Script(news.js の HL_LIVE、tools/headlines.gs)からだけ取る。2日分・コメント数は、それぞれの端末が自分で取った分を localStorage mg-hl にためる(hlMerge。初めて開いた人は今 RSS に出ている分から)。
 - 上のほうの古いメモの「headlines.json」「news-data」「headlines.yml」は、もう無いものとして読む。コメント数を出すかぎり見出しを取って見せるのは同じなので、心配がゼロになったわけではない(持ち主に伝えてある)。
 
+## 国のカードを横にすべらせて Wikipedia へ(2026-12-20)
+- 持ち主の希望: カードの中身は横に2ページ(#cisw の .cipg: 指標 ⇄ Wikipedia #ciwb。scroll-snap)。指で横にすべらせるか見出しの「Wikipedia」(#ciw)で切り替え、右下の点(#cidots)が今のページ。2ページ目に入りかけたら読み始める(ciScr)。止まったページは WKO に覚え、年を変えてカードが作り直されても同じページのまま。高さは指標のページに合わせる(Wikipedia は11行まで)。
+
