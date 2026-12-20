@@ -293,7 +293,7 @@ function wkH(){
  let h=`<h2 class="t" id="nwt" tabindex="-1">今週のAI・ガジェット・展示会</h2>`;
  const w=W.weeks[W.i];
  if(!w){h+=`<p class="up">毎週月曜の朝に更新</p>`+(W.st==="err"?'<div class="nwmsg"><b>読み込めませんでした</b>電波のある場所で開き直してください。</div>':W.st==="load"?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>まだありません</b></div>');return h}
- h+=`<p class="up">${wkDate(w.date)}の週 ・ 毎週月曜の朝に更新</p>`;
+ h+=`<p class="up">最終更新 ${wkDate(w.date)}(毎週月曜日更新)</p>`;
  if(W.weeks.length>1)h+=`<div class="wkw" role="group" aria-label="週を選ぶ">${W.weeks.slice(0,12).map((x,i)=>`<button type="button" data-wk="${i}" aria-pressed="${i===W.i}">${wkDate(x.date)}</button>`).join("")}</div>`;
  if(w.intro)h+=`<p class="wki">${esc(w.intro)}</p>`;
  const ai=w.ai||{};
