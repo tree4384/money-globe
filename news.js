@@ -344,7 +344,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="hl-css">
 #hlrf::after{content:"";position:absolute;inset:-6px}#hlrf:active{background:var(--card2)}#hlrf.on{color:var(--acc)}#hlrf.on svg{animation:hlrs .9s linear infinite}
 @keyframes hlrs{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#hlrf.on svg{animation:none}}
 #ntlb{cursor:pointer;-webkit-tap-highlight-color:transparent}#ntlb::after{content:"";display:inline-block;width:5px;height:5px;margin-left:5px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px)}
-#ntlp{position:relative;z-index:4;margin:6px 0 0;padding:8px 12px;max-height:46vh;overflow:auto;border-radius:10px;background:var(--card,#151d29);border:1px solid #6b2630;box-shadow:0 8px 22px rgba(0,0,0,.5)}#ntlp .ntlh{margin:0 0 4px;font-size:12px;font-weight:700;color:#ff8a8c}#ntlp ol{list-style:none;margin:0;padding:0}#ntlp li{padding:6px 0;border-top:1px solid var(--line,#253246);font-size:13px;line-height:1.45;color:var(--ink,#e8edf4)}#ntlp li:first-child{border-top:0}#ntlp small{display:block;font-size:11px;color:var(--sub,#8b98ab)}#ntlp .ntln{margin:0;font-size:12px;color:var(--sub,#8b98ab)}
+#ntlp{position:relative;z-index:4;margin:6px 0 0;padding:8px 12px;max-height:46vh;overflow:auto;border-radius:10px;background:var(--card,#151d29);border:1px solid #6b2630;box-shadow:0 8px 22px rgba(0,0,0,.5)}#ntlp .ntlt{margin:2px 0;font-size:14px;line-height:1.5;color:var(--ink,#e8edf4)}#ntlp .ntlt+.ntlt{margin-top:8px;padding-top:8px;border-top:1px solid var(--line,#253246)}#ntlp .ntlh{margin:0 0 4px;font-size:12px;font-weight:700;color:#ff8a8c}#ntlp ol{list-style:none;margin:0;padding:0}#ntlp li{padding:6px 0;border-top:1px solid var(--line,#253246);font-size:13px;line-height:1.45;color:var(--ink,#e8edf4)}#ntlp li:first-child{border-top:0}#ntlp small{display:block;font-size:11px;color:var(--sub,#8b98ab)}#ntlp .ntln{margin:0;font-size:12px;color:var(--sub,#8b98ab)}
 #hlbd>.hlq{display:flex;align-items:center;gap:8px;margin:10px 0 0;height:30px;border-radius:8px;background:#1a0f12;border:1px solid #6b2630;overflow:hidden}
 .hlq>b{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 10px;background:#e5383b;color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em}
 .hlqw{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
@@ -409,12 +409,14 @@ function ntGet(){const pg=()=>fetch("notice.json?t="+Date.now(),{cache:"no-store
 function ntLoad(force){if(NT.loading||(!force&&Date.now()-NT.at<10000))return;const was=JSON.stringify(NT.items);NT.loading=ntGet().then(j=>{NT.items=arr(j&&j.items).filter(x=>x&&typeof x.t==="string"&&x.t.trim()&&x.at);NT.log=arr(j&&j.log).filter(x=>x&&typeof x.t==="string"&&x.t.trim()&&x.at).slice(0,50);NT.at=Date.now()}).catch(()=>{}).finally(()=>{NT.loading=null;if(H.open&&JSON.stringify(NT.items)!==was)hlRender()})}
 setInterval(()=>{if(H.open&&!document.hidden)ntLoad()},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&H.open)ntLoad(true)});setTimeout(()=>ntLoad(),2500);
 /* 速報の履歴(持ち主の希望 2026-12-20): 赤い「速報」を押すと、今までの速報を新しい順に小さな吹き出しで出す。外を押すと閉じる */
-function ntLog(){const o=document.getElementById("ntlp");if(o){o.remove();return}const L=NT.log.length?NT.log:NT.items,q=document.querySelector("#hlbd>.hlq");if(!q)return;
- const d=document.createElement("div");d.id="ntlp";d.setAttribute("role","dialog");d.setAttribute("aria-label","速報の履歴");
- d.innerHTML=`<p class="ntlh">速報の履歴</p>`+(L.length?`<ol>${L.map(x=>{const t=new Date(x.at);return `<li><small>${isFinite(t)?`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`:""}</small>${esc(String(x.t).slice(0,300))}</li>`}).join("")}</ol>`:`<p class="ntln">まだありません</p>`);
+function ntLog(){const o=document.getElementById("ntlp");if(o){o.remove();return}const L=ntNow(),q=document.querySelector("#hlbd>.hlq");if(!q||!L.length)return;
+ /* 持ち主の希望(2026-12-20): 履歴ではなく、いま流れている文の全文だけを出す */
+ const d=document.createElement("div");d.id="ntlp";d.setAttribute("role","dialog");d.setAttribute("aria-label","速報の全文");
+ d.innerHTML=L.map(x=>`<p class="ntlt">${esc(String(x.t).trim().slice(0,300))}</p>`).join("");
  q.insertAdjacentElement("afterend",d)}
 document.addEventListener("pointerdown",e=>{const o=document.getElementById("ntlp");if(o&&!e.target.closest("#ntlp,#ntlb"))o.remove()},true);
-function ntH(){const now=Date.now(),L=NT.items.filter(x=>{const t=Date.parse(x.at),h=x.h===0?Infinity:Math.min(168,Math.max(1,+x.h||24));return isFinite(t)&&t<=now+300000&&now<t+h*3600e3}).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,3);
+function ntNow(){const now=Date.now();return NT.items.filter(x=>{const t=Date.parse(x.at),h=x.h===0?Infinity:Math.min(168,Math.max(1,+x.h||24));return isFinite(t)&&t<=now+300000&&now<t+h*3600e3}).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,3)}
+function ntH(){const now=Date.now(),L=ntNow();
  if(!L.length)return"";
  const tx=L.map(x=>{const t=esc(x.t.trim().replace(/\s+/g," ").slice(0,300));return url(x.u)?`<a href="${esc(url(x.u))}" target="_blank" rel="noopener">${t}</a>`:t}).join('<i aria-hidden="true">◆</i>'),n=L.reduce((a,x)=>a+x.t.trim().length,0)+L.length*3;
  /* 画面を描き直しても(見出しの読み込み・分類の切り替え)、流れを最初からやり直さない: 流し始めた時刻を覚え、その続きの位置から始める */
