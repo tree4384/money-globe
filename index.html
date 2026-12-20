@@ -107,7 +107,7 @@ main{max-width:760px;margin:auto;padding:4px 14px 28px}
 @media(max-width:359px){#dock{gap:6px;padding-left:8px;padding-right:8px}#dock>*{font-size:13px;padding:0 4px}}
 /* スマホ: 最初の画面(ヘッダー・年のゲージ・地図・相場10枚)が下のバーの上にスクロールなしで収まるように、地図の高さを画面に合わせる。
    --fx = 地図以外の高さの合計(下のバーを含む)。上の部品の高さを変えたら測り直す(390×763 で最後の相場の箱の下端 ≦ 763 − 下のバー) */
-@media(max-width:700px){#globe{aspect-ratio:auto;height:clamp(170px,calc(100svh - var(--fx,578px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),51vw)}}
+@media(max-width:700px){#globe{aspect-ratio:auto;height:clamp(170px,calc(100svh - var(--fx,538px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),51vw)}}
 /* パソコン: 下のバーはまん中に小さく */
 @media(min-width:701px){#dock{left:50%;right:auto;transform:translateX(-50%);width:min(520px,100%);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
 /* 横向き(高さが低い): ヘッダーは止めず、地図を画面の高さに合わせ、下のバーを小さく */
@@ -115,6 +115,16 @@ main{max-width:760px;margin:auto;padding:4px 14px 28px}
 #globe svg{display:block;width:100%;height:100%}
 /* 地図の全画面(2026-12-20 持ち主の希望: 地図をタップすると全画面に)。年のゲージは上に固定、国の情報は下に重ねる */
 #mfx,#home{display:none}
+/* 2026-12-20 持ち主の希望: 最初の画面の地図は動かさない(＋ − なし・年のゲージなし。さわると全画面)。操作は全画面で */
+body:not(.mfull) #yrbar{display:none!important}body:not(.mfull) #gbtn .z{display:none}body:not(.mfull) #globe{touch-action:manipulation;cursor:pointer}
+/* 動かしている間(.mv)は軽くする: 国は間引いた形(.lo)、走る光とにじみは止める */
+#globe .lo{cursor:pointer;stroke:#9fb6d4;stroke-width:.4;vector-effect:non-scaling-stroke}#globe .lo.on{stroke:#fff;stroke-width:1.4}
+#globe g.glo{display:none}#globe .mv g.glo{display:inline}#globe .mv g.ghi{display:none}#globe .mv .ap,#globe .mv .glow{display:none}
+/* ウィキペディア(国のカード) */
+#ciw{margin-left:auto;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--ink);font-size:12px;line-height:1.2;white-space:nowrap}#ciw[aria-expanded="true"]{color:var(--acc)}#ciw+#cix{margin-left:0}
+#ciwb{margin:6px 0 4px;padding:7px 9px;border-radius:9px;background:var(--card2);font-size:12px;line-height:1.5;color:var(--ink)}#ciwb p{margin:0}
+#ciwb .cwt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden}
+#ciwb .cws{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;margin-top:5px;font-size:11px;color:var(--sub)}#ciwb .cws a{color:var(--acc);font-size:12px;font-weight:600;padding:4px 0}
 body.mfull #mfo{display:none}
 body.mfull #home{display:block}
 /* 2026-12-20 持ち主の希望: ふつうの画面の「全体」を「全画面」ボタンに。全画面の中では「全体」(元の大きさに戻す)と「閉じる」 */
@@ -210,17 +220,24 @@ function mkGlobe(){var el=$("globe"),W=1000,H=510;
 var svg=d3.select(el).append("svg").attr("viewBox","0 0 "+W+" "+H).attr("preserveAspectRatio","xMidYMid meet");
 var root=svg.append("g"),proj=d3.geoNaturalEarth1(),path=d3.geoPath(proj);
 var gS=root.append("path").attr("class","sea"),gL=root.append("g"),gA=root.append("g"),gP=root.append("g"),gT=root.append("g");
-var zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[W,H]]).on("zoom",function(e){root.attr("transform",e.transform);MAP.k=e.transform.k;labUpd()});
+var gLo=root.insert("g","g").attr("class","glo");gL.attr("class","ghi");
+/* 動かすのは全画面のときだけ。1コマに1回だけ書きかえ、動かしている間は国名を拡大率が変わったときだけ直す */
+var ZT=null,ZR=0,ZK=1;function zApply(){ZR=0;if(!ZT)return;root.attr("transform",ZT);MAP.k=ZT.k;if(LOD.on)lodFit();if(!LOD.on||Math.abs(ZT.k-ZK)/ZK>.05){ZK=ZT.k;labUpd()}}
+var zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[W,H]]).filter(function(e){return FULL&&(!e.ctrlKey||e.type==="wheel")&&!e.button})
+ .on("zoom",function(e){var o=ZT||d3.zoomIdentity,n=e.transform;if(!LOD.why.z&&(n.k!==o.k||n.x!==o.x||n.y!==o.y))lod("z",true);ZT=n;if(!ZR)ZR=requestAnimationFrame(zApply)})
+ .on("end",function(){if(ZR){cancelAnimationFrame(ZR);zApply()}ZK=MAP.k;labUpd();lod("z",false)});
 svg.call(zoom).on("dblclick.zoom",null);
 /* 海(と地図の外)をタップすると、選んだ国を外す */
 svg.on("click",function(e){if((e.target===svg.node()||e.target===gS.node())&&SEL){SEL=null;render()}});
-MAP={svg:svg,root:root,proj:proj,path:path,gL:gL,gA:gA,gP:gP,gT:gT,gS:gS,zoom:zoom,W:W,H:H,k:1,land:null};
+MAP={svg:svg,root:root,proj:proj,path:path,gL:gL,gLo:gLo,gA:gA,gP:gP,gT:gT,gS:gS,zoom:zoom,W:W,H:H,k:1,land:null,lo:null};
 fetch("countries.json").then(function(r){return r.json()}).then(function(g){COUNTRIES=g.features;
  proj.fitExtent([[6,6],[W-6,H-6]],{type:"FeatureCollection",features:COUNTRIES.filter(function(f){return f.properties.n!=="Fr. S. Antarctic Lands"})});
  gS.attr("d",path({type:"Sphere"}));
  MAP.land=gL.selectAll("path").data(COUNTRIES).join("path").attr("class","land").attr("d",path).attr("fill",capCol)
   .on("click",function(e,f){var ja=JA[f.properties.n];if(ja)pick(ja,true)});
  MAP.land.append("title").text(function(f){return JA[f.properties.n]||f.properties.n});
+ /* 軽い形もタップを受ける(年の再生中などは軽い形が出ているため) */
+ MAP.lo=gLo.selectAll("path").data(COUNTRIES).join("path").attr("class","lo").on("click",function(e,f){var ja=JA[f.properties.n];if(ja)pick(ja,true)});
  COUNTRIES.forEach(function(f){f.__c=path.centroid(f);f.__a=path.area(f)});
  MAP.lab=gT.selectAll("text").data(COUNTRIES.filter(function(f){return JA[f.properties.n]&&isFinite(f.__c[0])})).join("text").attr("class","lb")
   .attr("x",function(f){return f.__c[0]}).attr("y",function(f){return f.__c[1]}).text(function(f){return JA[f.properties.n]});
@@ -229,7 +246,25 @@ fetch("countries.json").then(function(r){return r.json()}).then(function(g){COUN
 /* 国名: 近づいたときだけ、画面の上で十分に大きい国に出す(文字は画面の上で11px。r=画面の大きさ÷地図の大きさ) */
 function labUpd(){if(!MAP||!MAP.lab)return;var k=MAP.k,r=Math[FULL?"max":"min"](($("globe").clientWidth||390)/MAP.W,($("globe").clientHeight||199)/MAP.H),fs=11/(k*r);
 MAP.lab.attr("font-size",fs).attr("display",function(f){return k>=1.8&&Math.sqrt(f.__a)*k*r>(JA[f.properties.n]||"").length*9?null:"none"})}
-function mapFill(){if(MAP&&MAP.land)MAP.land.attr("fill",capCol).classed("on",function(f){return SEL&&JA[f.properties.n]===SEL})}
+function mapFill(){if(!MAP||!MAP.land)return;function on(f){return SEL&&JA[f.properties.n]===SEL}MAP.land.attr("fill",capCol).classed("on",on);if(LOD.on)MAP.lo.attr("fill",capCol).classed("on",on)}
+/* 動かしている間の軽い形: 国の形の点を、画面で2pxほどより近いものは間引く(拡大率の段ごとに作って覚える)。
+   指で動かす・拡大縮小(z)、年のつまみ(y)、再生(p)の間だけ出し、終わったら元の細かい形に戻す。形を持ち替えるだけで、元の形は作り直さない */
+var LOD={on:false,why:{},pts:null,d:{},band:0,t:0};
+function lodBand(k){return k<2?1:k<4?2:k<8?4:8}
+function lodD(b){if(LOD.d[b])return LOD.d[b];
+if(!LOD.pts)LOD.pts=COUNTRIES.map(function(f){var d=MAP.path(f)||"";return d.split("M").slice(1).map(function(r){return r.replace(/Z/g,"").split("L").map(function(q){var c=q.split(",");return [+c[0],+c[1]]})})});
+var tol=1.5/b,t2=tol*tol,nd=b>2?2:1;
+return LOD.d[b]=LOD.pts.map(function(rs){var o="";rs.forEach(function(a){var n=a.length;if(n<3)return;var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,i,p;
+ for(i=0;i<n;i++){p=a[i];if(!isFinite(p[0])||!isFinite(p[1]))return;if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}
+ if(x1-x0<tol&&y1-y0<tol)return;var k=[a[0]],l=a[0];
+ for(i=1;i<n-1;i++){p=a[i];var dx=p[0]-l[0],dy=p[1]-l[1];if(dx*dx+dy*dy>=t2){k.push(p);l=p}}
+ if(k.length<3){k=[a[0],a[Math.floor(n/3)],a[Math.floor(n*2/3)]]}
+ o+="M"+k.map(function(p){return p[0].toFixed(nd)+","+p[1].toFixed(nd)}).join("L")+"Z"});return o})}
+function lodFit(){var b=lodBand(MAP.k);if(b!==LOD.band){var D=lodD(b);MAP.lo.attr("d",function(f,i){return D[i]||null});LOD.band=b}}
+function lodShow(){lodFit();
+MAP.lo.attr("fill",capCol).classed("on",function(f){return SEL&&JA[f.properties.n]===SEL});MAP.root.classed("mv",true);LOD.on=true}
+function lod(why,on){if(!MAP||!MAP.lo)return;clearTimeout(LOD.t);if(on){LOD.why[why]=1;if(!LOD.on)lodShow();return}
+delete LOD.why[why];if(Object.keys(LOD.why).length)return;LOD.t=setTimeout(function(){if(Object.keys(LOD.why).length)return;LOD.on=false;MAP.root.classed("mv",false)},160)}
 /* 線: 2つの点を上にふくらんだ曲線で結ぶ。にじみ+芯+走る光の3本 */
 function curve(a,b){var p=MAP.proj([a[1],a[0]]),q=MAP.proj([b[1],b[0]]);if(!p||!q)return null;var dx=q[0]-p[0],dy=q[1]-p[1],d=Math.sqrt(dx*dx+dy*dy),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,h=Math.min(160,d*.28);
 var nx=-dy/d,ny=dx/d;if(ny>0){nx=-nx;ny=-ny}return "M"+p[0]+","+p[1]+"Q"+(mx+nx*h)+","+(my+ny*h)+" "+q[0]+","+q[1]}
@@ -260,7 +295,10 @@ try{history.pushState({mf:1},"")}catch(x){}
 MAP.svg.call(MAP.zoom.transform,d3.zoomIdentity.translate(MAP.W/2,MAP.H/2).scale(t.k).translate(-p[0],-p[1]));labUpd()}
 var MF_Y=0;
 function mfClose(fromPop){if(!FULL)return;FULL=false;if(PLAYT)stopPlay();document.body.classList.remove("mfull");MAP.svg.attr("preserveAspectRatio","xMidYMid meet");mfExt();
-MAP.svg.call(MAP.zoom.translateBy,0,0);labUpd();window.scrollTo(0,MF_Y);
+MAP.svg.interrupt();MAP.svg.call(MAP.zoom.transform,d3.zoomIdentity);LOD.why={};lod("z",false);labUpd();
+/* 最初の画面には年のゲージが無いので、最新の年に戻す */
+var yl=YEARS.length-1;if(TF!==yl||YR!==YEARS[yl]){$("yr").value=yl;setTF(yl,true)}
+window.scrollTo(0,MF_Y);
 if(!fromPop){try{if(history.state&&history.state.mf)history.back()}catch(x){}}}
 function mapPts(pts){if(!MAP||!MAP.land)return;MAP.gP.selectAll("rect").data(pts,function(d){return d.k}).join("rect").attr("class","pil")
  .each(function(d){var p=MAP.proj([d.o,d.a]);d.px=p})
@@ -276,11 +314,12 @@ var YEARS=Object.keys(WORLD_TRADE.years).sort(),YR=YEARS[YEARS.length-1],TF=YEAR
 /* なめらか再生: 線の太さ・色・国の色は、となりの年へ少しずつ変える(TF=小数の年の位置)。数字・一覧は、その年の実際の数字 */
 function setTF(tf,force){TF=tf;var y=YEARS[Math.floor(tf+1e-6)];if(y!==YR||force){YR=y;$("yrv").textContent=YR;render()}else{var n=performance.now();if(n-LASTF>66){LASTF=n;drawAt(TF)}}}
 function yrInit(){var r=$("yr");r.max=YEARS.length-1;r.step="0.01";r.value=TF;$("yrl").innerHTML=YEARS.map(function(y,i){return (y%5&&i&&i<YEARS.length-1)?"":"<span style=\"left:"+(YEARS.length>1?i/(YEARS.length-1)*100:0)+"%\">"+y+"</span>"}).join("");$("yrv").textContent=YR;
-r.addEventListener("input",function(){if(PLAYT)stopPlay();setTF(+r.value)});
-r.addEventListener("change",function(){var i=Math.round(+r.value);r.value=i;TF=i;if(YEARS[i]!==YR){YR=YEARS[i];$("yrv").textContent=YR;render()}else drawAt(TF)});
-$("play").addEventListener("click",function(){if(PLAYT){stopPlay();return}this.textContent="❚❚";this.setAttribute("aria-label","停止");var t0=performance.now();YR=null;
+r.addEventListener("input",function(){if(PLAYT)stopPlay();lod("y",true);clearTimeout(YLT);YLT=setTimeout(function(){lod("y",false)},400);setTF(+r.value)});
+r.addEventListener("change",function(){clearTimeout(YLT);lod("y",false);var i=Math.round(+r.value);r.value=i;TF=i;if(YEARS[i]!==YR){YR=YEARS[i];$("yrv").textContent=YR;render()}else drawAt(TF)});
+$("play").addEventListener("click",function(){if(PLAYT){stopPlay();return}lod("p",true);this.textContent="❚❚";this.setAttribute("aria-label","停止");var t0=performance.now();YR=null;
 (function step(now){var tf=Math.min(YEARS.length-1,Math.max(0,(now-t0)/1000));r.value=tf;setTF(tf);if(tf>=YEARS.length-1){setTF(YEARS.length-1,true);stopPlay();return}PLAYT=requestAnimationFrame(step)})(t0)})}
-function stopPlay(){cancelAnimationFrame(PLAYT);PLAYT=null;$("play").textContent="▶";$("play").setAttribute("aria-label","年を順に再生")}
+var YLT=0;
+function stopPlay(){cancelAnimationFrame(PLAYT);PLAYT=null;lod("p",false);$("play").textContent="▶";$("play").setAttribute("aria-label","年を順に再生")}
 /* 年ごとの集計(キャッシュ) */
 var YDC={};
 function yrData(y){if(YDC[y])return YDC[y];var F=WORLD_TRADE.years[y].flows,pr={},fl={};
@@ -480,7 +519,25 @@ function csrc(k){var s=window.CSTAT&&CSTAT.c[k];if(!s)return"";var a=[],tw=CSTAT
 if(!tw&&(s.p||s.g||s.pc||s.gr))a.push("世界銀行");if(tw||s.cp||s.ue||s.db)a.push("IMF(直近は推計を含む)");if(s.r)a.push(rval(s,k).p?"各国中央銀行・BIS":"BIS");var ms=[];["cp","ue","gr","lt","ms","mb","dep"].forEach(function(h){var o=mget(k,h);if(o){var n=o.s.replace(/\(.*\)/,"");if(ms.indexOf(n)<0)ms.push(n)}});return a.length?"指標: "+a.join("・")+(ms.length?"(最新の月・四半期は "+ms.join("・")+")":""):""}
 /* 選んだ国の情報カード(地図のすぐ下) */
 function cinfo(D){var e=$("cinfo"),k=SEL;mapFill();if(!k){e.hidden=true;return}
-e.innerHTML='<div class="ch"><b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="cix" aria-label="閉じる">×</button></div>'+ciBody(k,D);e.hidden=false}
+if(WKO===k&&WK[k]&&WK[k].st===3)wkLoad(k);
+e.innerHTML='<div class="ch"><b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="ciw" aria-expanded="'+(WKO===k)+'" aria-controls="ciwb">Wikipedia</button><button type="button" id="cix" aria-label="閉じる">×</button></div><div id="ciwb"'+(WKO===k?'':' hidden')+'>'+(WKO===k?wkHTML(k):'')+'</div>'+ciBody(k,D);e.hidden=false}
+/* ウィキペディア(2026-12-20 持ち主の希望): カードの「Wikipedia」を押すと、その国の記事の冒頭と記事へのリンクを出す。
+   日本語版の要約 API を、押したときだけ読む(国名だけを送る)。記事名が国名と違う国は WKT。曖昧さ回避のページ・無いページは次の候補(かっこを取った名前・「(国)」付き)へ */
+var WK={},WKO=null,WKT={"中国":"中華人民共和国","ジョージア":"ジョージア (国)","マリ":"マリ共和国","タイ":"タイ王国","パレスチナ":"パレスチナ国","ジャージー":"ジャージー代官管轄区","ピトケアン":"ピトケアン諸島","バミューダ":"バミューダ諸島","フォークランド（マルビナス）諸島":"フォークランド諸島","サン・マルタン（フランス領）":"サン・マルタン (フランス領)","シント・マールテン（オランダ領）":"シント・マールテン","セントビンセントおよびグレナディーン諸島":"セントビンセント・グレナディーン","スワジランド":"エスワティニ","バチカン市国":"バチカン","ミクロネシア":"ミクロネシア連邦","キュラソー":"キュラソー (オランダ王国)"};
+/* ホーム画面のアプリで Wikipedia のリンクを開いて戻ったとき用(news.js の mg-ret が使う): 選んでいた国・Wikipedia の開閉・全画面 */
+window.MG_RET={get:function(){return {k:SEL,w:!!SEL&&WKO===SEL,f:FULL}},set:function(g){try{if(!g)return;if(g.f)mfOpen();if(g.k&&typeof g.k==="string"&&(WORLD_TOT.c[g.k]||EN[g.k])){SEL=g.k;if(g.w){WKO=g.k;wkLoad(g.k)}render()}}catch(e){}}};
+function wkUrl(t){return "https://ja.wikipedia.org/wiki/"+encodeURIComponent(String(t).replace(/ /g,"_"))}
+function wkHTML(k){var w=WK[k],lk=function(u,t){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+t+' ›</a>'};
+if(!w||w.st===0)return '<p class="cwt">読み込み中…</p>';
+if(w.st===1)return '<p class="cwt">'+esc(w.x)+'</p><p class="cws">'+lk(wkUrl(w.t),"Wikipedia で続きを読む")+'<span>出典: Wikipedia「'+esc(w.t)+'」(CC BY-SA 4.0)</span></p>';
+return '<p class="cwt">'+(w.st===3?"読み込めませんでした。通信の状態を確かめてください。":"この国・地域の記事が見つかりませんでした。")+'</p><p class="cws">'+lk("https://ja.wikipedia.org/w/index.php?search="+encodeURIComponent(k),"Wikipedia で探す")+'</p>'}
+function wkShow(k){if(SEL!==k||WKO!==k)return;var b=$("ciwb");if(b){b.innerHTML=wkHTML(k);fitCard()}}
+function wkLoad(k){var w=WK[k];if(w&&w.st!==3)return;WK[k]={st:0};var s=k.replace(/[（(].*?[）)]/g,""),c=[WKT[k]||k];if(c.indexOf(k)<0)c.push(k);if(c.indexOf(s)<0)c.push(s);c.push(s+" (国)");
+(function nx(i){if(i>=c.length){WK[k]={st:2};wkShow(k);return}
+ var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},9000);
+ fetch("https://ja.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(c[i].replace(/ /g,"_")),ac?{signal:ac.signal}:{}).then(function(r){clearTimeout(tm);if(r.status===404)return null;if(!r.ok)throw 0;return r.json()})
+ .then(function(j){if(j&&j.type==="standard"&&j.extract&&j.title){WK[k]={st:1,t:String(j.title),x:String(j.extract).replace(/\s+/g," ").trim()};wkShow(k)}else nx(i+1)})
+ .catch(function(){clearTimeout(tm);WK[k]={st:3};wkShow(k)})})(0)}
 /* 地図の下の情報カードが出たり消えたりしても、下の一覧を見ているときは見ている所がずれないようにする */
 function render(){$("yrbar").hidden=false;var y=window.scrollY,off=$("gwrap").getBoundingClientRect().bottom<($("yrbar").getBoundingClientRect().bottom||0),a=$("panel").getBoundingClientRect().top,hh=rAll().split("<!--SPLIT-->");$("panel1").innerHTML=hh[0];$("panel").innerHTML=hh[1]||"";if(window.scrollY!==y)window.scrollTo(0,y);
 if(off){var d=$("panel").getBoundingClientRect().top-a;if(d)window.scrollBy(0,d)}}
@@ -501,6 +558,7 @@ $("panel").addEventListener("click",function(e){var cx=e.target.closest("[data-c
 if(e.target.closest("#allc")){ALLC=!ALLC;render();return}
 var r=e.target.closest(".row");if(!r)return;var pk=r.getAttribute("data-p");if(pk){PSEL=PSEL===pk?null:pk;render();return}pick(r.getAttribute("data-k"))});
 $("cinfo").addEventListener("click",function(e){if(e.target.closest("#cix")){SEL=null;render();return}
+if(e.target.closest("#ciw")){WKO=WKO===SEL?null:SEL;var wb=$("ciwb"),bt=$("ciw");bt.setAttribute("aria-expanded",String(!!WKO));wb.hidden=!WKO;if(WKO){wkLoad(WKO);wb.innerHTML=wkHTML(WKO);if(FULL)$("cinfo").scrollTop=0}fitCard();return}
 /* 指標のマスを押すと、下の行にその意味を出す(もう一度押すと消す) */
 var c=e.target.closest(".cg4>div[data-h]");if(!c)return;var on=c.classList.contains("on"),q=$("cinfo").querySelector(".cih");
 $("cinfo").querySelectorAll(".cg4>div.on").forEach(function(x){x.classList.remove("on")});

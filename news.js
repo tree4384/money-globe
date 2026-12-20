@@ -213,11 +213,14 @@ function chipsH(){
  if(N.field!=="all"&&!c[N.field])N.field="all";
  return [["all","すべて",N.items.length],...FIELDS.filter(x=>c[x[0]]).map(x=>[x[0],x[1],c[x[0]]])].map(([k,l,n])=>`<button type="button" data-f="${k}" aria-pressed="${N.field===k}">${esc(l)}<span>${n}</span></button>`).join("");
 }
+// VIM: 日経平均VIだけのページ(2026-12-20 持ち主の希望で、先端技術ウォッチの上から別のページに分けた)
+let VIM=false;
 function render(){
+ if(VIM){body.innerHTML=`<h2 class="t" id="nwt" tabindex="-1">日経平均VI</h2><p class="up">日経平均の予想変動率(取引時間中は約15分ごとに更新)</p>`+viH();return}
  if(W.on){body.innerHTML=wkH();return}
  const hm=v=>{const t=new Date(v);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
  const up=N.checked&&hm(N.checked.at)?`最終チェック ${hm(N.checked.at)} ・ ${N.checked.count>0?N.checked.count+"件を追加":"新しい記事なし"}`:N.updated&&hm(N.updated)?`更新 ${hm(N.updated)}`:"";
- let h=`<h2 class="t" id="nwt" tabindex="-1">先端技術ウォッチ</h2><p class="up">${up||"毎朝の定期チェックが記録した先端技術のニュース"}</p>`+viH();
+ let h=`<h2 class="t" id="nwt" tabindex="-1">先端技術ウォッチ</h2><p class="up">${up||"毎朝の定期チェックが記録した先端技術のニュース"}</p>`;
  if(!N.items.length){h+=N.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':N.st==="load"?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>まだ記事はありません</b></div>';body.innerHTML=h;return}
  const [d,l]=byDay(N.items)[0], rest=l.slice(1);
  h+=`<h3 class="sec">${fdate(d)}の一面<small>${l.length}件</small></h3>${leadH(l[0])}${rest.length?`<div class="nwg">${rest.map(cardH).join("")}</div>`:""}`;
@@ -234,11 +237,11 @@ function load(){
 }
 let lastY=0,from=btn;
 // wk=true: 週のまとめで開く。sw: ニュースの画面から切り替えたとき {y}(履歴は増やさず、閉じたら最初の画面の元の位置へ)
-function open(wk,sw){
- wkMode(!!wk);wkLoad();
- N.open=true;if(sw){lastY=sw.y}else{lastY=scrollY}from=wdock;hubSet(wk?"wk":"tw");
+function open(wk,sw,vi){
+ VIM=!!vi&&!wk;wkMode(!!wk);wkLoad();
+ N.open=true;if(sw){lastY=sw.y}else{lastY=scrollY}from=wdock;hubSet(wk?"wk":VIM?"vi":"tw");
  $("nw").hidden=false;document.documentElement.style.overflow="hidden";render();body.scrollTop=0;
- const seen=()=>{if(!W.on&&N.items[0]){LS.set("mg-nw-seen",N.items[0].date);badge()}};seen();
+ const seen=()=>{if(!W.on&&!VIM&&N.items[0]){LS.set("mg-nw-seen",N.items[0].date);badge()}};seen();
  load().then(seen);
  if(Date.now()-VI.at>60000)viLoad();
  try{sw?history.replaceState({nw:1},""):history.pushState({nw:1},"")}catch(e){}
@@ -247,13 +250,13 @@ function open(wk,sw){
 function close(fromPop){if(!N.open)return;N.open=false;$("nw").hidden=true;document.documentElement.style.overflow="";scrollTo(0,lastY);from.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.nw)try{history.back()}catch(e){}}
 wdock.addEventListener("click",e=>{e.preventDefault();hlOpen()});
 // 3つの切り替え: 押した画面へ(履歴は増やさない。閉じたら最初の画面の元の位置へ)。最後に見た画面を覚え、下のボタンで次もそこから開く
-const HNX={hl:"wk",wk:"tw",tw:"hl"},HNM={hl:"ニュース",wk:"AI・ガジェット",tw:"先端技術"};let HCUR="hl";
+const HNX={hl:"wk",wk:"tw",tw:"vi",vi:"hl"},HNM={hl:"ニュース",wk:"AI・ガジェット",tw:"先端技術",vi:"日経平均VI"};let HCUR="hl";
 function hubSet(v){HCUR=v;hubDot()}
 function hubDot(){const n=HNX[HCUR],nw=n==="tw"?TWN:n==="wk"?WKN:false;for(const b of document.querySelectorAll(".hubn")){b.dataset.v=n;b.textContent=HNM[n];b.classList.toggle("new",nw);b.setAttribute("aria-label","次の画面: "+HNM[n]+(nw?"(新しいものあり)":""))}dockDot()}
 function hubGo(v){
  if(v==="hl"){if(H.open)return;if(N.open){N.open=false;$("nw").hidden=true;hlOpen({y:lastY})}return}
- if(H.open){H.open=false;$("hl").hidden=true;$("hl").style.display="none";open(v==="wk",{y:hlY});return}
- if(N.open&&W.on!==(v==="wk")){hubSet(v);wkMode(v==="wk")}
+ if(H.open){H.open=false;$("hl").hidden=true;$("hl").style.display="none";open(v==="wk",{y:hlY},v==="vi");return}
+ if(N.open&&v!==HCUR){hubSet(v);VIM=v==="vi";wkMode(v==="wk");if(VIM&&Date.now()-VI.at>60000)viLoad();if(v==="tw"&&N.items[0]){LS.set("mg-nw-seen",N.items[0].date);badge()}}
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".hubn");if(b)hubGo(b.dataset.v)});
 /* 週1回(月曜の朝)の「AI性能ランキング・最新ガジェット・展示会」。weekly.json(月曜の定期チェックが更新)を読み、
@@ -357,17 +360,24 @@ function hlList(){
 const hurl=u=>typeof u==="string"&&/^https:\/\/news\.yahoo\.co\.jp\//.test(u)?u:null;
 // HSW: スワイプ中(指で横に動かしている間と切り替えの動きの間)は描き直しを待たせ(pend)、終わったら1回だけ描く
 const HSW={on:false,pend:false};
+/* 持ち主からのお知らせ(2026-12-20 持ち主の希望): notice.json の items [{t:文, at:出した時刻, h:出しておく時間(はじめ24), u:https のリンク(任意)}] のうち、
+   出してから h 時間以内のものを、主要のいちばん上に出す。ヤフーニュースの見出しとは別のものと分かるように「お知らせ」の札を付ける */
+const NT={items:[],at:0,loading:null};
+function ntLoad(){if(NT.loading||Date.now()-NT.at<60000)return;NT.loading=fetch("notice.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{NT.items=arr(j&&j.items).filter(x=>x&&typeof x.t==="string"&&x.t.trim()&&x.at);NT.at=Date.now()}).catch(()=>{}).finally(()=>{NT.loading=null;if(H.open&&H.cat==="top-picks")hlRender()})}
+function ntH(){const now=Date.now(),L=NT.items.filter(x=>{const t=Date.parse(x.at),h=Math.min(168,Math.max(1,+x.h||24));return isFinite(t)&&t<=now+300000&&now<t+h*3600e3}).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,3);
+ return L.map(x=>`<div class="hln" style="margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--acc)"><b style="display:inline-block;padding:1px 8px;border-radius:999px;background:var(--acc);color:#04121f;font-size:11px">お知らせ</b><span style="margin-left:8px;font-size:11px;color:var(--sub)">${esc(hm2(x.at))}</span><p style="margin:6px 0 0;font-size:15px;line-height:1.5;font-weight:700;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.t.trim().slice(0,300))}</p>${url(x.u)?`<a href="${esc(url(x.u))}" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;padding:4px 0;font-size:13px;font-weight:600;color:var(--acc)">開く ›</a>`:""}</div>`).join("")}
 function hlRender(force){
  if(HSW.on&&!force){HSW.pend=true;return}
  let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><span id="hlrf" aria-hidden="true" style="flex:none;font-size:12px;color:var(--sub);opacity:${hlLoading?.9:.55};white-space:nowrap">${hlLoading?"更新中…":""}</span></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">ヤフーニュース・トピックス${H.data&&H.data.updated?` ・ 更新 ${hm2(H.data.updated)}`:""}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
  h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div><div id="hlpg">`;
+ if(H.cat==="top-picks")h+=ntH();
  const L=hlList().filter(x=>hurl(x.u)&&x.t);
  if(!L.length){h+=H.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h+"</div>";hlTab();return}
  const top=H.cat==="top-picks"?L[0]:L.find(x=>url(x.img))||L[0], rest=L.filter(x=>x!==top);
  const meta=x=>`<span class="hlm">${x.c?`<b>${esc(HCL[x.c]||"")}</b>`:""}${esc(ago(x.d))}${Number.isInteger(x.n)&&x.n>=0?`<span class="hlc">コメント ${x.n.toLocaleString("ja-JP")}</span>`:""}</span>`;
  h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;
  h+=`<div class="hlg">${rest.map(x=>`<a class="hlr" href="${esc(hurl(x.u))}" target="_blank" rel="noopener"><span><span class="h">${esc(x.t)}</span><br>${meta(x)}</span><span class="ph">${url(x.img)?`<img src="${esc(url(x.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></a>`).join("")}</div>`;
- h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。主要は2日以内の見出しをコメントの多い順に並べています。タップするとヤフーニュースの記事を開きます。開いたとき・上で下に引っ張ったときと、開いている間は5分ごとに新しくなります。</p>`;
+ h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。主要は2日以内の見出しをコメントの多い順に並べています。タップするとヤフーニュースの記事を開きます。開いたときと、開いている間は5分ごとに新しくなります。</p>`;
  hb.innerHTML=h+"</div>";hlTab();
 }
 // 選んでいる分類のボタンが見えるように、分類の列を横に動かす(描き直すと列が左に戻るため)
@@ -389,7 +399,7 @@ function hlMerge(a,b){
  return {updated:up,src:b.src||(a&&a.src)||"",cats};
 }
 let hlLoading=null;
-function hlLoad(){
+function hlLoad(){ntLoad();
  if(hlLoading)return hlLoading;
  if(!H.data)H.st="load";
  let got=0;
@@ -462,7 +472,7 @@ document.addEventListener("click",e=>{
  let u;try{u=new URL(a.href,location.href)}catch(x){return}
  if(u.protocol!=="https:"||u.origin===location.origin)return;
  e.preventDefault();
- SS.set("mg-ret",JSON.stringify(H.open?{s:"hl",y:hb.scrollTop}:N.open?{s:"nw",wk:W.on,y:body.scrollTop}:{s:"home",y:scrollY}));
+ SS.set("mg-ret",JSON.stringify(H.open?{s:"hl",y:hb.scrollTop}:N.open?{s:"nw",wk:W.on,vi:VIM,y:body.scrollTop}:{s:"home",y:scrollY,g:window.MG_RET&&MG_RET.get()}));
  SS.set("mg-ret-t",String(Date.now()));
  // タップしたらすぐ反応を見せる(行を光らせ「開いています…」)。表示が出てから移る(2026-12-20 持ち主「スムーズじゃない」)
  a.classList.add("opening");opMsg(true);
@@ -489,6 +499,6 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;opMs
  let o=null;try{o=JSON.parse(r||"null")}catch(e){}
  if(o&&Date.now()-t<1800e3){const y=+o.y||0;
   if(o.s==="hl"){hlOpen();const go=()=>{hb.scrollTop=y};go();hlLoad().then(go)}
-  else if(o.s==="nw"){open(!!o.wk);const go=()=>{body.scrollTop=y};go();(o.wk?wkLoad():load()).then(()=>requestAnimationFrame(go))}
-  else if(o.s==="home")addEventListener("load",()=>scrollTo(0,y),{once:true})}}
+  else if(o.s==="nw"){open(!!o.wk,null,!!o.vi);const go=()=>{body.scrollTop=y};go();(o.wk?wkLoad():load()).then(()=>requestAnimationFrame(go))}
+  else if(o.s==="home")addEventListener("load",()=>{scrollTo(0,y);if(o.g&&window.MG_RET)MG_RET.set(o.g)},{once:true})}}
 })();

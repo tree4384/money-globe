@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""持ち主からのお知らせを notice.json に足す(ニュースの「主要」のいちばん上に出る)。
+使い方: python3 -I tools/notice_add.py notice.json "文" [出しておく時間(はじめ24)] [https のリンク]
+文を "" にすると、今出ているお知らせを全部消す。公開ページなので、名前・連絡先などは書かない。"""
+import json,sys,datetime
+def main():
+    if len(sys.argv)<3: sys.exit(__doc__)
+    path,text=sys.argv[1],sys.argv[2].strip()
+    hours=int(sys.argv[3]) if len(sys.argv)>3 and sys.argv[3] else 24
+    link=sys.argv[4].strip() if len(sys.argv)>4 else ""
+    try: d=json.load(open(path,encoding="utf-8"))
+    except Exception: d={}
+    items=[x for x in d.get("items",[]) if isinstance(x,dict)]
+    if not text:
+        json.dump({"items":[]},open(path,"w",encoding="utf-8"),ensure_ascii=False);print("お知らせを消した");return
+    if len(text)>300: sys.exit("見送り: 文が長い(300文字まで)")
+    if not 1<=hours<=168: sys.exit("見送り: 時間は1〜168")
+    if link and not link.startswith("https://"): sys.exit("見送り: リンクは https:// だけ")
+    it={"t":text,"at":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),"h":hours}
+    if link: it["u"]=link
+    items=[it]+items[:4]
+    json.dump({"items":items},open(path,"w",encoding="utf-8"),ensure_ascii=False,indent=1);print("足した:",text,f"({hours}時間)")
+main()
