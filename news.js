@@ -324,7 +324,7 @@ function hlList(){
 }
 const hurl=u=>typeof u==="string"&&/^https:\/\/news\.yahoo\.co\.jp\//.test(u)?u:null;
 function hlRender(){
- let h=`<h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">ヤフーニュース・トピックス${H.data&&H.data.updated?` ・ 更新 ${hm2(H.data.updated)}`:""}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
+ let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><button type="button" id="hlrf"${hlLoading?" disabled":""} style="flex:none;min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700">${hlLoading?"更新中…":"更新"}</button></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">ヤフーニュース・トピックス${H.data&&H.data.updated?` ・ 更新 ${hm2(H.data.updated)}`:""}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
  h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div>`;
  const L=hlList().filter(x=>hurl(x.u)&&x.t);
  if(!L.length){h+=H.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h;return}
@@ -332,7 +332,7 @@ function hlRender(){
  const meta=x=>`<span class="hlm"><b>${esc(HCL[x.c]||"")}</b>${esc(ago(x.d))}${Number.isInteger(x.n)&&x.n>=0?`<span class="hlc">コメント ${x.n.toLocaleString("ja-JP")}</span>`:""}</span>`;
  h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;
  h+=`<div class="hlg">${rest.map(x=>`<a class="hlr" href="${esc(hurl(x.u))}" target="_blank" rel="noopener"><span><span class="h">${esc(x.t)}</span><br>${meta(x)}</span><span class="ph">${url(x.img)?`<img src="${esc(url(x.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></a>`).join("")}</div>`;
- h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。タップするとヤフーニュースの記事を開きます。開いたときと、上で下に引っ張ったときに新しくなります。</p>`;
+ h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。タップするとヤフーニュースの記事を開きます。開いたとき・「更新」を押したとき・上で下に引っ張ったときと、開いている間は5分ごとに新しくなります。</p>`;
  hb.innerHTML=h;
 }
 // a に b を合わせる(記事ごとに、取った時刻 s が新しい方の中身。36時間より古いものは捨て、1分類20件まで)
@@ -358,6 +358,7 @@ function hlLoad(){
   fetch(HL_URL+"?t="+Math.floor(Date.now()/300000),{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(take),
   fetch(HL_LIVE,{cache:"no-store",signal:ac?ac.signal:undefined}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{if(!j||j.ok!==true||!j.live)throw 0;take(j)})
  ]).then(()=>{clearTimeout(tm);if(!got)H.st="err"}).finally(()=>{hlLoading=null;if(H.open)hlRender()});
+ if(H.open)hlRender();
  return hlLoading;
 }
 let hlY=0;
@@ -376,6 +377,10 @@ ptr(hb,()=>{H.at=0;return hlLoad()});
 $("hlx").addEventListener("click",()=>hlClose());
 addEventListener("popstate",()=>hlClose(true));
 addEventListener("keydown",e=>{if(e.key==="Escape"&&H.open)hlClose()});
+hb.addEventListener("click",e=>{if(e.target.closest("#hlrf")){if(!hlLoading){H.at=0;hlLoad();hlRender()}}});
+// ニュースの画面を開いている間は5分ごとに最新を取る(アプリに戻ってきたときも、5分たっていれば取る)
+setInterval(()=>{if(H.open&&!document.hidden&&Date.now()-H.at>=300000)hlLoad()},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&H.open&&Date.now()-H.at>=300000)hlLoad()});
 hb.addEventListener("click",e=>{const b=e.target.closest(".hlt button");if(!b)return;H.cat=b.dataset.c;LS.set("mg-hl-c",H.cat);hlRender()});
 /* ホーム画面のアプリ(standalone)では、外のリンクを「新しい窓」でなく同じ窓で開く(持ち主の希望 2026-12-20)。
    iPhone はアプリの上に重なる画面(左上の「完了」で戻る)で開くので、Safari やヤフーのアプリへ移らない。
