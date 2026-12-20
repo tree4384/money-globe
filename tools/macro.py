@@ -180,9 +180,24 @@ def dep_boe():
         p = time.strftime("%Y-%m", time.strptime(r["DATE"].strip(), "%d %b %Y"))
         if not b or p > b[0]: b = (p, v)
     if b: put("dep", "英国", b[0], b[1], "BoE", True)
+def dep_boj():
+    # 日本銀行 時系列統計データ検索サイトの API(1日1回だけ)。定期預金(300万円未満・1年)とマネタリーベース平均残高の前年比
+    t = json.loads(fetch(f"https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=jp&db=IR02&startDate={Y-1}01&code=DLDR43TL61YN"))
+    for r in t.get("RESULTSET", []):
+        vs = r["VALUES"]
+        for d, v in sorted(zip(vs["SURVEY_DATES"], vs["VALUES"]), reverse=True):
+            if num(v) is not None:
+                d = str(d); put("dep", "日本", d[:4] + "-" + d[4:6], num(v), "日本銀行(定期預金1年・300万円未満)", True); break
+    time.sleep(2)
+    t = json.loads(fetch(f"https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=jp&db=MD01&startDate={Y-1}01&code=MABS1AN11@"))
+    for r in t.get("RESULTSET", []):
+        vs = r["VALUES"]
+        for d, v in sorted(zip(vs["SURVEY_DATES"], vs["VALUES"]), reverse=True):
+            if num(v) is not None:
+                d = str(d); put("mb", "日本", d[:4] + "-" + d[4:6], num(v), "日本銀行", True); break
 
 for n, f in [("cp", cp), ("hicp", hicp), ("ue", ue), ("ilo", ilo), ("gr", gr), ("gr_eu", gr_eu), ("lt", lt), ("ms", ms),
-             ("mb", mb), ("mb_ecb", mb_ecb), ("dep_ecb", dep_ecb), ("dep_imf", dep_imf), ("dep_boe", dep_boe)]:
+             ("mb", mb), ("mb_ecb", mb_ecb), ("dep_ecb", dep_ecb), ("dep_imf", dep_imf), ("dep_boe", dep_boe), ("dep_boj", dep_boj)]:
     step(n, f)
 
 # 取れなかったデータ元の分は、前の macro.json の値を残す
@@ -190,7 +205,7 @@ try:
     old = json.load(open("macro.json", encoding="utf-8"))
 except Exception:
     old = {"c": {}}
-SRCOF = {"cp": ["cp", "hicp"], "ue": ["ue", "ilo"], "gr": ["gr", "gr_eu"], "lt": ["lt"], "ms": ["ms"], "mb": ["mb", "mb_ecb"], "dep": ["dep_ecb", "dep_imf", "dep_boe"]}
+SRCOF = {"cp": ["cp", "hicp"], "ue": ["ue", "ilo"], "gr": ["gr", "gr_eu"], "lt": ["lt"], "ms": ["ms"], "mb": ["mb", "mb_ecb", "dep_boj"], "dep": ["dep_ecb", "dep_imf", "dep_boe", "dep_boj"]}
 for ja, c in old.get("c", {}).items():
     for k, o in c.items():
         if k in SRCOF and not all(OK.get(n) for n in SRCOF[k]) and k not in OUT.get(ja, {}):
