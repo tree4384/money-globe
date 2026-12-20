@@ -1,1 +1,271 @@
-{"weeks":[]}
+{
+ "updated": "2026-12-20T05:57:49+00:00",
+ "weeks": [
+  {
+   "date": "2026-12-14",
+   "intro": "AIはランキングごとに首位が分かれる週。年末に向けて国内発売のガジェットが集中。",
+   "ai": {
+    "note": "GPT-6.3 Astra(OpenAI)が12/15(火)にLMArenaへ加わり首位に。Artificial Analysisでは Claude Fable 5.2(Anthropic)が首位で、ランキングによって1位が違う。",
+    "boards": [
+     {
+      "name": "Artificial Analysis(Intelligence Index)",
+      "url": "https://artificialanalysis.ai/leaderboards/models",
+      "asOf": "12/20(日)",
+      "rows": [
+       {
+        "rank": 1,
+        "model": "Claude Fable 5.2 (Max)",
+        "org": "Anthropic",
+        "score": 62
+       },
+       {
+        "rank": 2,
+        "model": "GPT-6.3 Astra (Max)",
+        "org": "OpenAI",
+        "score": 61
+       },
+       {
+        "rank": 3,
+        "model": "Gemini 4 Neon (Xhigh)",
+        "org": "Google",
+        "score": 59
+       },
+       {
+        "rank": 4,
+        "model": "Claude Opus 5.5 (Max)",
+        "org": "Anthropic",
+        "score": 55
+       },
+       {
+        "rank": 5,
+        "model": "Gemini 4 Carbon (High)",
+        "org": "Google",
+        "score": 55
+       },
+       {
+        "rank": 6,
+        "model": "Gemini Helium (Xhigh)",
+        "org": "Google",
+        "score": 55
+       },
+       {
+        "rank": 7,
+        "model": "GPT-6.2 Sol (Max)",
+        "org": "OpenAI",
+        "score": 54
+       },
+       {
+        "rank": 8,
+        "model": "Claude Sonnet 5.5 (Max)",
+        "org": "Anthropic",
+        "score": 52
+       },
+       {
+        "rank": 9,
+        "model": "Gemini 4 Hydrogen (Xhigh)",
+        "org": "Google",
+        "score": 50
+       },
+       {
+        "rank": 10,
+        "model": "GPT-6.1 Terra (Max)",
+        "org": "OpenAI",
+        "score": 47
+       }
+      ]
+     },
+     {
+      "name": "LMArena(テキスト部門)",
+      "url": "https://arena.ai/leaderboard/text",
+      "asOf": "12/18(金)",
+      "rows": [
+       {
+        "rank": 1,
+        "model": "GPT-6.3 Astra (max)",
+        "org": "OpenAI",
+        "score": 1550
+       },
+       {
+        "rank": 2,
+        "model": "Gemini 4 Carbon (high)",
+        "org": "Google",
+        "score": 1527
+       },
+       {
+        "rank": 3,
+        "model": "Gemini 4 Argon (high)",
+        "org": "Google",
+        "score": 1523
+       },
+       {
+        "rank": 4,
+        "model": "Gemini 4 Neon (xhigh)",
+        "org": "Google",
+        "score": 1514
+       },
+       {
+        "rank": 5,
+        "model": "Muse Wonder (max)",
+        "org": "Meta",
+        "score": 1513
+       },
+       {
+        "rank": 6,
+        "model": "Claude Fable 5.2 (max)",
+        "org": "Anthropic",
+        "score": 1507
+       },
+       {
+        "rank": 7,
+        "model": "Claude Fable 5 (high)",
+        "org": "Anthropic",
+        "score": 1504
+       },
+       {
+        "rank": 8,
+        "model": "Claude Opus 5.5 (high)",
+        "org": "Anthropic",
+        "score": 1504
+       },
+       {
+        "rank": 9,
+        "model": "Claude Opus 4.6 (high)",
+        "org": "Anthropic",
+        "score": 1503
+       },
+       {
+        "rank": 10,
+        "model": "Claude Opus 4.7 (high)",
+        "org": "Anthropic",
+        "score": 1501
+       }
+      ]
+     }
+    ]
+   },
+   "gadgets": [
+    {
+     "name": "REDMAGIC 12 Pro",
+     "maker": "REDMAGIC(Nubia)",
+     "point": "水冷と空冷を組み合わせた冷却、185Hz画面、8,400mAhのゲーミングスマホ",
+     "price": "179,800円〜",
+     "jp": "12/25(金)発売。12/18(金)から予約受付中(おサイフケータイは未発表)",
+     "url": "https://garumax.com/redmagic-12-pro-japan-model-20261211"
+    },
+    {
+     "name": "FUJIFILM X-T6",
+     "maker": "富士フイルム",
+     "point": "約4020万画素の新センサー、8K動画。4年ぶりの新型",
+     "price": "ボディ 350,900円(公式ストア)",
+     "jp": "12/23(水)発売",
+     "url": "https://www.fujifilm-x.com/ja-jp/products/cameras/x-t6/"
+    },
+    {
+     "name": "EDIFIER WH950NB Pro",
+     "maker": "EDIFIER",
+     "point": "2つのドライバーとLDAC、周りに合わせて効く適応型ノイズキャンセリング",
+     "price": "28,980円",
+     "jp": "12/18(金)発売",
+     "url": "https://ggc-japan.com/daily-gadget-news-20261219/"
+    },
+    {
+     "name": "Mibro Watch AeroPace",
+     "maker": "Mibro",
+     "point": "本体約28gと軽いのに2周波GPS・5気圧防水。通勤や外の現場でも使いやすい",
+     "price": "26,800円",
+     "jp": "12/18(金)発売",
+     "url": "https://ggc-japan.com/daily-gadget-news-20261219/"
+    },
+    {
+     "name": "Anker Laptop Charger Pro",
+     "maker": "Anker",
+     "point": "画面つきの100W充電器。充電を80%で止めてノートPCの電池を長持ちさせる",
+     "price": "8,990円(報道)",
+     "jp": "12/25(金)発売予定(報道)",
+     "url": "https://gori.me/iphone-accessories/charging-hub/173875"
+    },
+    {
+     "name": "Eve Thermostat",
+     "maker": "Eve",
+     "point": "Wi-Fi不要(Matter over Thread)の安いスマート温度調節器。Appleの自動温度調整に対応",
+     "price": "130ドル",
+     "jp": "米国で1/4(月)発売。日本は未定",
+     "url": "https://gizmodo.com/eve-thermostat-apple-compatibility-2000854201"
+    }
+   ],
+   "trend": "冷却・電池の寿命など「長く快適に使う」機能が売りに。年末に国内発売が集中。",
+   "expos": [
+    {
+     "name": "AI・人工知能EXPO NEO 2027",
+     "dates": "1/7(木)〜8(金)",
+     "venue": "東京国際フォーラム",
+     "genre": "AI・IT",
+     "entry": "事前登録で無料(1/6(水)まで)。以降は11,000円",
+     "url": "https://www.nextech-week.jp/hub/ja-jp/about/ai.html",
+     "tag": ""
+    },
+    {
+     "name": "テクニカルショウヨコハマ2027",
+     "dates": "2/3(水)〜5(金)",
+     "venue": "パシフィコ横浜 展示ホールA・B・C",
+     "genre": "最新技術",
+     "entry": "事前来場登録を受付中(料金は公式で確認)",
+     "url": "https://www.tech-yokohama.jp/",
+     "tag": ""
+    },
+    {
+     "name": "ネプコン ジャパン 2027(オートモーティブ ワールドなど同時開催)",
+     "dates": "2/17(水)〜19(金)",
+     "venue": "東京ビッグサイト",
+     "genre": "最新技術",
+     "entry": "事前登録で無料(2/14(日)まで)。以降は5,500円",
+     "url": "https://www.nepconjapan.jp/tokyo/ja-jp.html",
+     "tag": ""
+    },
+    {
+     "name": "ファクトリーイノベーション Week 2027(製造業カーボンニュートラル展など)",
+     "dates": "2/17(水)〜19(金)",
+     "venue": "東京ビッグサイト",
+     "genre": "電気・建設",
+     "entry": "事前登録で無料(締切後は有料)",
+     "url": "https://www.fiweek.jp/tokyo/en-gb.html",
+     "tag": ""
+    }
+   ],
+   "sources": [
+    {
+     "title": "Artificial Analysis リーダーボード",
+     "url": "https://artificialanalysis.ai/leaderboards/models"
+    },
+    {
+     "title": "BenchLeader(LMArena テキスト部門の集計)",
+     "url": "https://www.benchleader.com/benchmarks/lmarena_text"
+    },
+    {
+     "title": "今日のガジェット注目ニュース 12/19",
+     "url": "https://ggc-japan.com/daily-gadget-news-20261219/"
+    },
+    {
+     "title": "REDMAGIC 12 Pro 日本版の解説(ガルマックス)",
+     "url": "https://garumax.com/redmagic-12-pro-japan-model-20261211"
+    },
+    {
+     "title": "ギズモード・ジャパン X-T6 発売日",
+     "url": "https://www.gizmodo.jp/article/2612-fujifilm-x-t6-release-date/"
+    },
+    {
+     "title": "Gizmodo Eve Thermostat",
+     "url": "https://gizmodo.com/eve-thermostat-apple-compatibility-2000854201"
+    },
+    {
+     "title": "Expo Eye 関東の展示会一覧",
+     "url": "https://www.expo-eye.com/exhibitions/region/kanto"
+    },
+    {
+     "title": "ネプコン ジャパン 公式",
+     "url": "https://www.nepconjapan.jp/tokyo/ja-jp.html"
+    }
+   ]
+  }
+ ]
+}
