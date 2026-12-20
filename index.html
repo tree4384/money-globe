@@ -119,10 +119,10 @@ body.mfull #mfo{display:none}
 body.mfull #home{display:block}
 /* 2026-12-20 持ち主の希望: ふつうの画面の「全体」を「全画面」ボタンに。全画面の中では「全体」(元の大きさに戻す)と「閉じる」 */
 body.mfull{overflow:hidden}
-body.mfull #gwrap{position:fixed;inset:0;z-index:20;max-width:none;margin:0;display:flex;flex-direction:column;background:var(--bg);padding:calc(env(safe-area-inset-top) + 58px) 0 calc(env(safe-area-inset-bottom) + 6px)}
+body.mfull #gwrap{position:fixed;inset:0;z-index:20;max-width:none;margin:0;display:flex;flex-direction:column;background:var(--bg);padding:calc(env(safe-area-inset-top) + 82px) 0 calc(env(safe-area-inset-bottom) + 6px)}
 body.mfull #globe{flex:1 1 auto;min-height:0;height:auto;aspect-ratio:auto}
 body.mfull #cinfo{flex:0 1 auto;max-height:48%;overflow:auto;-webkit-overflow-scrolling:touch;margin:6px 10px 0}
-body.mfull #yrbar{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:10px;right:10px;width:auto;margin:0 auto;z-index:21}
+body.mfull #yrbar{position:fixed;top:calc(env(safe-area-inset-top) + 30px);left:10px;right:10px;width:auto;margin:0 auto;z-index:21}
 body.mfull #mfx{display:block;color:var(--ink)}
 body.mfull #mbar{padding-bottom:8px}
 #globe .sea{fill:#173f68}#globe .land{stroke:#9fb6d4;stroke-width:.4;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .12s linear}#globe .land.on{stroke:#fff;stroke-width:1.4}
