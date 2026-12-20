@@ -94,6 +94,13 @@ body.mfull #globe .ap{display:none}
 #rq .rqf #rqS{background:var(--acc);border-color:var(--acc);color:#fff}
 #rq .rqf button:disabled{opacity:.5}
 .rqt{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;background:rgba(20,24,32,.94);color:#fff;font-size:.85rem;font-weight:600;padding:10px 16px;border-radius:999px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#tv{position:relative}
+/* 相場の手動更新(持ち主 2026-12-21)。国債10年のカードの右上の空きに小さく置く */
+#tvr{all:unset;box-sizing:border-box;position:absolute;top:5px;right:5px;z-index:3;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--sub);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tvr:active{color:var(--acc)}#tvr:focus-visible{outline:2px solid var(--acc)}
+#tvr.on svg{animation:tvrs .7s linear infinite}#tvr:disabled{opacity:.6}
+@keyframes tvrs{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#tvr.on svg{animation:none}}
 #vp{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:0 8px;background:rgba(0,0,0,.62)}.vpb{width:100%;max-width:min(720px,calc((100vh - 96px)*16/9));background:var(--card);border-radius:16px;padding:10px 10px 12px;box-sizing:border-box}
 .vph{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--ink);font-size:14px}.vph b{flex:1;min-width:0}.vph button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;background:var(--bg);text-align:center;line-height:34px;font-size:18px;color:var(--ink)}
 .vpf{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}.vpf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vpf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .8s ease;animation:vkb 9s ease-in-out infinite alternate}.vpf img.b{opacity:0}.vpplay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;text-decoration:none;background:linear-gradient(transparent 40%,rgba(0,0,0,.45))}.vpplay i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.85);font-style:normal;font-size:24px;padding-left:4px;box-sizing:border-box}.vpplay span{font:700 12px/1.3 system-ui,sans-serif;text-shadow:0 1px 3px #000}.vpm{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--sub)}.vpm span{flex:1;min-width:0}.vpm a{flex:none;padding:9px 14px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;font-size:13px}@media(prefers-reduced-motion:reduce){.vpf img{animation:none}}
@@ -167,6 +174,7 @@ main{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:4px 0
 /* 世界の今(#pw): 縦にすべらせると 相場(#tv) → 一覧(#pg2) に切り替わる(持ち主の希望 2026-12-20)。#pg2 は #tv の下に重ねずに置く(top は JS の pwFit。#pgs の高さは #tv で決まる) */
 #pw{position:relative;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}#pw::-webkit-scrollbar{display:none}
 #tv{padding:0 14px;scroll-snap-align:start}
+#tvr{right:19px}
 #pg2{position:absolute;left:0;right:0;top:100%;height:100%;scroll-snap-align:start}#pg2i{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px 10px}
 #vdots{position:absolute;right:3px;top:50%;z-index:2;display:flex;flex-direction:column;gap:5px;transform:translateY(-50%);pointer-events:none}#vdots i{width:4px;height:4px;border-radius:50%;background:var(--line)}#vdots i.on{background:var(--sub)}
 /* 映像のページは、タブを押すと地図・世界の今の上にかぶせる(持ち主の希望 2026-12-20。横にすべらせる切り替えは縦のスクロールとまざるのでやめた) */body.pgv #gwrap,body.pgv #pw{visibility:hidden;transition:visibility 0s linear .24s}#pvid{position:fixed;left:0;right:0;top:var(--pgt,0px);bottom:var(--pgb,0px);height:var(--pgh,auto);z-index:6;background:var(--bg);visibility:hidden;opacity:0;transform:translateY(-14px);transition:opacity .2s ease,transform .22s ease,visibility 0s linear .22s}body.pgv:not(.mfull) #pvid{visibility:visible;opacity:1;transform:none;transition:opacity .2s ease,transform .22s ease}@media(prefers-reduced-motion:reduce){#pvid{transition:none}}#pvid>.pin{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:2px 14px 12px}
@@ -268,7 +276,7 @@ html:has(body.vshort){background:#111925}body.vshort #dock{padding-bottom:max(6p
 <h1>〜だいたいLUCA〜</h1><span id="pgt" role="group" aria-label="ページ"><button type="button" data-pg="0" aria-pressed="true">世界</button><button type="button" data-pg="1" aria-pressed="false">映像</button><button type="button" data-pg="2" aria-pressed="false">実況</button></span><button type="button" id="ybq" data-yb aria-label="要望・改善依頼" title="要望・改善依頼"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
 </header>
 <div id="yrbar" hidden><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><b id="yrv" aria-live="off">2025</b><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="play" aria-label="2000年から順に再生">▶</button><button type="button" id="mfo" aria-label="地図を全画面で見る">全画面</button><button type="button" id="home">全体</button><button type="button" id="mfx">閉じる</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
-<main><div id="pgs"><div id="pw"><section id="tv" hidden aria-label="相場"><div id="tvw"></div></section><div id="pg2"><div id="pg2i"><div id="ysel" role="group" aria-label="見る年"><button type="button" id="yprev" aria-label="前の年">‹</button><select id="ysl" aria-label="年"></select><button type="button" id="ynext" aria-label="次の年">›</button></div><div id="panel1"></div><div id="panel"></div></div></div><div id="vdots" aria-hidden="true"><i class="on"></i><i></i></div></div><section id="pvid" aria-label="映像"><div class="pin" id="vidb"></div></section></div></main>
+<main><div id="pgs"><div id="pw"><section id="tv" hidden aria-label="相場"><div id="tvw"></div><button type="button" id="tvr" aria-label="相場を更新" title="更新"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></section><div id="pg2"><div id="pg2i"><div id="ysel" role="group" aria-label="見る年"><button type="button" id="yprev" aria-label="前の年">‹</button><select id="ysl" aria-label="年"></select><button type="button" id="ynext" aria-label="次の年">›</button></div><div id="panel1"></div><div id="panel"></div></div></div><div id="vdots" aria-hidden="true"><i class="on"></i><i></i></div></div><section id="pvid" aria-label="映像"><div class="pin" id="vidb"></div></section></div></main>
 <nav id="dock" aria-label="よく使う操作"><button type="button" class="pri" id="twl">ニュース</button></nav>
 <script src="vendor/d3.min.js"></script>
 <script src="data.js"></script>
@@ -490,6 +498,7 @@ function legend(items,extra){$("legend").innerHTML=items.map(function(x){return 
 
 /* ---------- 相場の箱(国債2枚は自前、ほかは TradingView のミニ概要) ---------- */
 var TVOK=false;
+function tvRefresh(){var b=$("tvr"),box=$("tvw");if(!TVOK||!b||b.disabled)return;b.disabled=true;b.classList.add("on");box.style.minHeight=box.offsetHeight+"px";box.innerHTML="";TVOK=false;tvLoad();setTimeout(function(){box.style.minHeight="";b.disabled=false;b.classList.remove("on")},2500)}
 function tvLoad(){if(TVOK)return;TVOK=true;var box=$("tvw"),jrow=document.createElement("div");jrow.className="jrow";box.appendChild(jrow);
 /* 国債2年・10年(自前のカード)を先頭に、その下に TradingView のミニ概要(1銘柄=1つの箱)。2列×5段。
    #tv を表示してから作る(隠したまま作ると幅0で黒い箱になる)(TradingView のマークは利用条件のため隠さない) */
@@ -762,7 +771,7 @@ function cipClose(){var t=$("cip");if(t)t.remove();$("cinfo").querySelectorAll("
 document.addEventListener("pointerdown",function(e){if($("cip")&&!e.target.closest("#cip,.cg>div[data-h],.cg4>div[data-h]"))cipClose()},true);
 $("home").addEventListener("click",function(){SEL=null;render();home()});
 $("globe").addEventListener("click",function(e){if(FULL||e.target.closest("#mbar"))return;e.stopPropagation();e.preventDefault();mfOpen(e)},true);
-$("mfx").addEventListener("click",function(){mfClose()});
+$("mfx").addEventListener("click",function(){mfClose()});$("tvr").addEventListener("click",tvRefresh);
 $("mfo").addEventListener("click",function(){mfOpen()});
 addEventListener("popstate",function(){if(FULL)mfClose(true)});
 addEventListener("keydown",function(e){if(e.key==="Escape"&&FULL)mfClose()});
