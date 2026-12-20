@@ -1,0 +1,27 @@
+name: 映像の回(NHK)の更新
+# NHK ONE の公開データから「映像の世紀バタフライエフェクト」「新プロジェクトX」の新しい回を videos.json に足す(放送前の回は「次回」)。
+# 1日1回(日本時間 6:17)。手動でも動かせる。
+on:
+  schedule:
+    - cron: "17 21 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: videos
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 新しい回を足す
+        run: python3 -u tools/videos.py videos.json
+      - name: 変わったときだけ main に入れる
+        run: |
+          if git diff --quiet -- videos.json; then echo "変化なし"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add videos.json && git commit -q -m "映像の回(NHK)を更新"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 10; done
