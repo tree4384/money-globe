@@ -327,6 +327,9 @@ try{const c=JSON.parse(LS.get("mg-hl")||"null");if(c&&c.cats)H.data=c}catch(e){}
 document.head.insertAdjacentHTML("beforeend",`<style id="hl-css">
 .hlt{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:6px;margin:12px -14px 0;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.hlt::-webkit-scrollbar{display:none}
 /* 分類の列が上に止まっているときだけ、その上(時計の所)を背景でかくす(.stk) */
+#hlrf{flex:none;position:relative;width:34px;height:34px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--sub);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#hlrf::after{content:"";position:absolute;inset:-6px}#hlrf:active{background:var(--card2)}#hlrf.on{color:var(--acc)}#hlrf.on svg{animation:hlrs .9s linear infinite}
+@keyframes hlrs{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#hlrf.on svg{animation:none}}
 #hlbd>.hlq{display:flex;align-items:center;gap:8px;margin:10px 0 0;height:30px;border-radius:8px;background:#1a0f12;border:1px solid #6b2630;overflow:hidden}
 .hlq>b{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 10px;background:#e5383b;color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em}
 .hlqw{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
@@ -373,7 +376,14 @@ const HSW={on:false,pend:false};
 /* 持ち主からのお知らせ(2026-12-20 持ち主の希望): notice.json の items [{t:文, at:出した時刻, h:出しておく時間(はじめ24), u:https のリンク(任意)}] のうち、
    出してから h 時間以内のものを、主要のいちばん上に出す。ヤフーニュースの見出しとは別のものと分かるように「お知らせ」の札を付ける */
 const NT={items:[],at:0,loading:null};const NTK={k:"",t0:0};
-function ntLoad(){if(NT.loading||Date.now()-NT.at<60000)return;NT.loading=fetch("notice.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{NT.items=arr(j&&j.items).filter(x=>x&&typeof x.t==="string"&&x.t.trim()&&x.at);NT.at=Date.now()}).catch(()=>{}).finally(()=>{NT.loading=null;if(H.open)hlRender()})}
+/* 速報(notice.json)はすぐ届くように: まず GitHub の API から main の中身を直接読む(公開ページの作り直しを待たない。数秒〜1分)。
+   断られたら(回数制限など)10分は公開ページの notice.json だけを読む。ニュースを開いたとき・開いている間は30秒ごと・アプリに戻ったときに読む */
+const NT_API="https://api.github.com/repos/tree4384/money-globe/contents/notice.json?ref=main";let NT_NOAPI=0;
+function ntGet(){const pg=()=>fetch("notice.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()});
+ if(Date.now()<NT_NOAPI)return pg();
+ return fetch(NT_API+"&t="+Date.now(),{cache:"no-store",headers:{Accept:"application/vnd.github.raw"}}).then(r=>{if(!r.ok){if(r.status===403||r.status===429)NT_NOAPI=Date.now()+600000;throw 0}return r.json()}).catch(()=>pg())}
+function ntLoad(force){if(NT.loading||(!force&&Date.now()-NT.at<10000))return;const was=JSON.stringify(NT.items);NT.loading=ntGet().then(j=>{NT.items=arr(j&&j.items).filter(x=>x&&typeof x.t==="string"&&x.t.trim()&&x.at);NT.at=Date.now()}).catch(()=>{}).finally(()=>{NT.loading=null;if(H.open&&JSON.stringify(NT.items)!==was)hlRender()})}
+setInterval(()=>{if(H.open&&!document.hidden)ntLoad()},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&H.open)ntLoad(true)});setTimeout(()=>ntLoad(),2500);
 function ntH(){const now=Date.now(),L=NT.items.filter(x=>{const t=Date.parse(x.at),h=x.h===0?Infinity:Math.min(168,Math.max(1,+x.h||24));return isFinite(t)&&t<=now+300000&&now<t+h*3600e3}).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,3);
  if(!L.length)return"";
  const tx=L.map(x=>{const t=esc(x.t.trim().replace(/\s+/g," ").slice(0,300));return url(x.u)?`<a href="${esc(url(x.u))}" target="_blank" rel="noopener">${t}</a>`:t}).join('<i aria-hidden="true">◆</i>'),n=L.reduce((a,x)=>a+x.t.trim().length,0)+L.length*3;
@@ -382,7 +392,7 @@ function ntH(){const now=Date.now(),L=NT.items.filter(x=>{const t=Date.parse(x.a
  return `<div class="hlq" role="marquee" aria-label="速報"><b>${(d=>(d.getMonth()+1)+"/"+d.getDate())(new Date(L[0].at))} 速報</b><div class="hlqw"><span class="hlqs" style="animation-duration:${du}s;animation-delay:${dl}s">${tx}</span></div></div>`}
 function hlRender(force){
  if(HSW.on&&!force){HSW.pend=true;return}
- let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><span id="hlrf" aria-hidden="true" style="flex:none;font-size:12px;color:var(--sub);opacity:${hlLoading?.9:.55};white-space:nowrap">${hlLoading?"更新中…":""}</span></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">ヤフーニュース・トピックス${H.data&&H.data.updated?` ・ 更新 ${hm2(H.data.updated)}`:""}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
+ let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><button type="button" id="hlrf" class="${hlLoading?"on":""}" aria-label="${hlLoading?"更新中":"更新"}"${hlLoading?' aria-busy="true"':""}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">ヤフーニュース・トピックス${H.data&&H.data.updated?` ・ 更新 ${hm2(H.data.updated)}`:""}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
  h+=ntH();
  h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div><div id="hlpg">`;
  const L=hlList().filter(x=>hurl(x.u)&&x.t);
@@ -413,7 +423,7 @@ function hlMerge(a,b){
  return {updated:up,src:b.src||(a&&a.src)||"",cats};
 }
 let hlLoading=null;
-function hlLoad(){ntLoad();
+function hlLoad(force){ntLoad(force);
  if(hlLoading)return hlLoading;
  if(!H.data)H.st="load";
  let got=0;
@@ -444,7 +454,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&H.open)hlClose()});
 // ニュースの画面を開いている間は5分ごとに最新を取る(アプリに戻ってきたときも、5分たっていれば取る)
 setInterval(()=>{if(H.open&&!document.hidden&&Date.now()-H.at>=300000)hlLoad()},30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&H.open&&Date.now()-H.at>=300000)hlLoad()});
-hb.addEventListener("click",e=>{const b=e.target.closest(".hlt button");if(!b||HSW.on)return;H.cat=b.dataset.c;LS.set("mg-hl-c",H.cat);hlRender()});
+hb.addEventListener("click",e=>{if(e.target.closest("#hlrf")){if(!hlLoading)hlLoad(true);return}const b=e.target.closest(".hlt button");if(!b||HSW.on)return;H.cat=b.dataset.c;LS.set("mg-hl-c",H.cat);hlRender()});
 // 記事の一覧を左右にスワイプして、となりの分類へ(2026-12-20 持ち主の希望。ヤフーニュースのアプリと同じ。端はつながっている: 地域の次は主要)。
 // 一覧(#hlpg)だけを指にそのまま付いて動かし、離したら画面の外へ送り出して、次の分類を反対側から入れる(写真や見出しを1つずつ動かさない)。
 // 横に動かし始めたら縦のスクロールは止める。分類ボタンの列の上では動かさない(列を横に流すため)。
