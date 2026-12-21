@@ -208,7 +208,7 @@ body:not(.mfull) #yrbar{display:none!important}body:not(.mfull) #gbtn .z{display
 #globe .lo{cursor:pointer;stroke:#9fb6d4;stroke-width:.4;vector-effect:non-scaling-stroke}#globe .lo.on{stroke:#fff;stroke-width:1.4}
 #globe g.glo{display:none}#globe .mv g.glo{display:inline}#globe .mv g.ghi{display:none}#globe .mv .glow{display:none}
 /* ウィキペディア(国のカード) */
-#ciw,#cit{flex:none;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--ink);font-size:12px;line-height:1.2;white-space:nowrap}#ciw{margin-left:auto}#ciw[aria-expanded="true"],#cit[aria-expanded="true"]{color:var(--acc)}#cit+#cix,.mgsh+#cix{margin-left:0;flex:none}#cinfo .ch b{min-width:0}
+#ciw,#cit{flex:none;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--ink);font-size:12px;line-height:1.2;white-space:nowrap}#ciw{margin-left:auto}#ciw[aria-expanded="true"],#cit[aria-expanded="true"]{color:var(--acc)}#cit+#cix,.mgsh+#cix{margin-left:0;flex:none}#cinfo .ch b{min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cinfo .ch>span{flex:none;white-space:nowrap}@media(max-width:360px){#cinfo .ch{gap:5px}#ciw,#cit{padding:5px 8px}}
 /* カードの中身は横に2ページ(指標 ⇄ Wikipedia)。指で横にすべらせるか「Wikipedia」で切り替え、右下の点が今のページ */
 #cisw{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}#cisw::-webkit-scrollbar{display:none}
 #cisw>.cipg{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
@@ -729,8 +729,10 @@ function hashC(){var m=/^#c=([^&]*)/.exec(location.hash||"");if(!m)return;var k=
 /* 選んだ国の情報カード(地図のすぐ下) */
 function cinfo(D){CID=D;var e=$("cinfo"),k=SEL;mapFill();if(!k){e.hidden=true;CIMIN=0;return}
 var pg=cpg(k);if(pg===1&&WK[k]&&WK[k].st===3)wkLoad(k);if(pg===2&&GD[k]&&GD[k].st===3)gdLoad(k);
-e.innerHTML='<div class="ch"><b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="ciw" aria-expanded="'+(pg===1)+'" aria-controls="ciwb">Wikipedia</button><button type="button" id="cit" aria-expanded="'+(pg===2)+'" aria-controls="citb">旅行</button><button type="button" class="mgsh" id="cish" aria-label="共有"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6v10h12V10h-2"/></svg></button><button type="button" id="cix" aria-label="閉じる">×</button></div><div id="cisw"><div class="cipg">'+ciBody(k,D)+'</div><div class="cipg cwp" id="ciwb">'+wkHTML(k)+'</div><div class="cipg cwp" id="citb">'+gdHTML(k)+'</div></div><div id="cidots" aria-hidden="true">'+[0,1,2].map(function(i){return '<i'+(pg===i?' class="on"':'')+'></i>'}).join("")+'</div>';e.hidden=false;
+e.innerHTML='<div class="ch"><b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="ciw" aria-expanded="'+(pg===1)+'" aria-controls="ciwb">Wikipedia</button><button type="button" id="cit" aria-expanded="'+(pg===2)+'" aria-controls="citb">旅行</button><button type="button" class="mgsh" id="cish" aria-label="共有"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6v10h12V10h-2"/></svg></button><button type="button" id="cix" aria-label="閉じる">×</button></div><div id="cisw"><div class="cipg">'+ciBody(k,D)+'</div><div class="cipg cwp" id="ciwb">'+wkHTML(k)+'</div><div class="cipg cwp" id="citb">'+gdHTML(k)+'</div></div><div id="cidots" aria-hidden="true">'+[0,1,2].map(function(i){return '<i'+(pg===i?' class="on"':'')+'></i>'}).join("")+'</div>';e.hidden=false;chName();
 var sw=$("cisw"),ph=sw.firstElementChild.offsetHeight;ciFit();if(window.ResizeObserver){if(!CIRO)CIRO=new ResizeObserver(function(){ciFit()});CIRO.disconnect();CIRO.observe(sw.firstElementChild)}if(pg)sw.scrollLeft=sw.clientWidth*pg;sw.addEventListener("scroll",ciScr,{passive:true})}
+/* 国名は1行に収める(持ち主 2026-12-21「二段になるのが気に食わない」): 入らなければ14pxまで小さくし、全画面なら年(地図の右上に大きく出ている)を隠し、さらに12pxまで。それでも長ければ … */
+function chName(){var b=document.querySelector('#cinfo .ch b'),y=b&&b.nextElementSibling;if(!b)return;b.style.fontSize='';if(y)y.style.display='';var o=function(){return b.scrollWidth>b.clientWidth+1};for(var f=16;f>14&&o();f--)b.style.fontSize=(f-1)+'px';if(o()&&y&&FULL)y.style.display='none';for(f=parseFloat(b.style.fontSize)||16;f>12&&o();f--)b.style.fontSize=(f-1)+'px'}addEventListener('resize',function(){chName()});
 /* Wikipedia・旅行のページの高さは、指標のページの高さまで(指標が短い国でも 150px は取る)。高さを決めないと、長いページのぶんだけ指標のページが下にむだに動く(持ち主の画面 2026-12-21)。
    カードが見えていないとき(全画面でないとき)は高さが 0 で測れないので、指標のページの大きさが変わるたびに測り直す(CIRO) */
 /* 国を切り替えるたびにカードの高さが変わると、地図の箱が伸び縮みしてぐらつく(持ち主 2026-12-21)。カードを開いている間は、いちばん高かった高さ(CIMIN)を保ち、のびることはあっても縮めない。閉じたら 0 に戻す */
@@ -828,7 +830,7 @@ function cipClose(){var t=$("cip");if(t)t.remove();$("cinfo").querySelectorAll("
 document.addEventListener("pointerdown",function(e){if($("cip")&&!e.target.closest("#cip,.cg>div[data-h],.cg4>div[data-h]"))cipClose()},true);
 $("home").addEventListener("click",function(){SEL=null;render();home()});
 $("globe").addEventListener("click",function(e){if(FULL||e.target.closest("#mbar"))return;e.stopPropagation();e.preventDefault();mfOpen(e)},true);
-$("mfx").addEventListener("click",function(){mfClose()});$("tvr").addEventListener("click",tvRefresh);
+$("mfx").addEventListener("click",function(){/* 国を選んでいるときは、まず全画面の地図に戻る(持ち主 2026-12-21) */if(SEL){SEL=null;WKO=null;render();return}mfClose()});$("tvr").addEventListener("click",tvRefresh);
 $("mfo").addEventListener("click",function(){mfOpen()});
 addEventListener("popstate",function(){if(FULL)mfClose(true)});
 addEventListener("keydown",function(e){if(e.key==="Escape"&&FULL)mfClose()});
