@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="〜ただの暇つぶし〜">
+<link rel="preload" href="countries.topo.json" as="fetch" crossorigin="anonymous">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -288,6 +289,7 @@ html:has(body.vshort){background:#111925}body.vshort #dock{padding-bottom:max(6p
 <main><div id="pgs"><div id="pw"><section id="tv" hidden aria-label="相場"><div id="tvw"></div><button type="button" id="tvr" aria-label="相場を更新" title="更新"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></section><div id="pg2"><div id="pg2i"><div id="ysel" role="group" aria-label="見る年"><button type="button" id="yprev" aria-label="前の年">‹</button><select id="ysl" aria-label="年"></select><button type="button" id="ynext" aria-label="次の年">›</button></div><div id="panel1"></div><div id="panel"></div></div></div><div id="vdots" aria-hidden="true"><i class="on"></i><i></i></div></div><section id="pvid" aria-label="映像"><div class="pin" id="vidb"></div></section></div></main>
 <nav id="dock" aria-label="よく使う操作"><button type="button" class="pri" id="twl">ニュース</button></nav>
 <script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
 <script src="data.js"></script>
 <script src="stats.js"></script>
 <script>
@@ -352,7 +354,8 @@ svg.call(zoom).on("dblclick.zoom",null);
 /* 海(と地図の外)をタップすると、選んだ国を外す */
 svg.on("click",function(e){if((e.target===svg.node()||e.target===gS.node())&&SEL){SEL=null;render()}});
 MAP={svg:svg,root:root,proj:proj,path:path,gL:gL,gLo:gLo,gA:gA,gM:gM,gP:gP,gT:gT,gS:gS,zoom:zoom,W:W,H:H,k:1,land:null,lo:null};mapVB();
-fetch("countries.json").then(function(r){return r.json()}).then(function(g){COUNTRIES=g.features;
+/* 国境は TopoJSON(countries.topo.json。元の countries.json と同じ形のまま、となりの国と共有する線を1本にして約4割の大きさ。持ち主「地図の読み込みに時間がかかる」2026-12-21) */
+function mapGet(){fetch("countries.topo.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(t){COUNTRIES=topojson.feature(t,t.objects.c).features;
  proj.fitExtent([[6,6],[W-6,H-6]],{type:"FeatureCollection",features:COUNTRIES.filter(function(f){return f.properties.n!=="Fr. S. Antarctic Lands"})});
  gS.attr("d",path({type:"Sphere"}));
  MAP.land=gL.selectAll("path").data(COUNTRIES).join("path").attr("class","land").attr("d",path).attr("fill",capCol)
@@ -363,7 +366,8 @@ fetch("countries.json").then(function(r){return r.json()}).then(function(g){COUN
  COUNTRIES.forEach(function(f){f.__c=path.centroid(f);f.__a=path.area(f)});
  MAP.lab=gT.selectAll("text").data(COUNTRIES.filter(function(f){return JA[f.properties.n]&&isFinite(f.__c[0])})).join("text").attr("class","lb")
   .attr("x",function(f){return f.__c[0]}).attr("y",function(f){return f.__c[1]}).text(function(f){return JA[f.properties.n]});
- labUpd();render()}).catch(function(){});
+ labUpd();render();mapDone()}).catch(function(){mapDone();addEventListener("online",mapGet,{once:true})})}
+mapGet();
 }
 /* 国名: 近づいたときだけ、画面の上で十分に大きい国に出す(文字は画面の上で11px。r=画面の大きさ÷地図の大きさ) */
 function labUpd(){if(!MAP||!MAP.lab)return;var k=MAP.k,r=Math[FULL?"max":"min"](($("globe").clientWidth||390)/MAP.W,($("globe").clientHeight||199)/MAP.H),fs=11/(k*r);
@@ -506,7 +510,9 @@ function srcHTML(d,extra){return '<p class="src">出典: '+esc(d.src)+'(<a href=
 function legend(items,extra){$("legend").innerHTML=items.map(function(x){return '<span><i style="background:'+x[1]+'"></i>'+x[0]+'</span>'}).join("")+(extra||"")}
 
 /* ---------- 相場の箱(国債2枚は自前、ほかは TradingView のミニ概要) ---------- */
-var TVOK=false;
+var TVOK=false,MAPOK=false,MAPCB=[];
+function mapReady(f){if(MAPOK)f();else{MAPCB.push(f);setTimeout(mapDone,4000)}}
+function mapDone(){if(MAPOK)return;MAPOK=true;MAPCB.splice(0).forEach(function(f){setTimeout(f,0)})}
 function tvRefresh(){var b=$("tvr"),box=$("tvw");if(!TVOK||!b||b.disabled)return;b.disabled=true;b.classList.add("on");box.style.minHeight=box.offsetHeight+"px";box.innerHTML="";TVOK=false;tvLoad();setTimeout(function(){box.style.minHeight="";b.disabled=false;b.classList.remove("on")},2500)}
 function tvLoad(){if(TVOK)return;TVOK=true;var box=$("tvw"),jrow=document.createElement("div");jrow.className="jrow";box.appendChild(jrow);
 /* 国債2年・10年(自前のカード)を先頭に、その下に TradingView のミニ概要(1銘柄=1つの箱)。2列×5段。
@@ -703,7 +709,7 @@ function wkUrl(t){return "https://ja.wikipedia.org/wiki/"+encodeURIComponent(Str
 function wkHTML(k){var w=WK[k],lk=function(u,t){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+t+' ›</a>'};
 if(!w)return '';if(w.st===0)return '<p class="cwt">読み込み中…</p>';
 if(w.st===1)return '<p class="cwt">'+esc(w.x)+'</p><p class="cws">'+lk(wkUrl(w.t),"Wikipedia で続きを読む")+'<span>出典: Wikipedia「'+esc(w.t)+'」(CC BY-SA 4.0)</span></p>';
-return '<p class="cwt">'+(w.st===3?"読み込めませんでした。通信の状態を確かめてください。":"この国・地域の記事が見つかりませんでした。")+'</p><p class="cws">'+lk("https://ja.wikipedia.org/w/index.php?search="+encodeURIComponent(k),"Wikipedia で探す")+'</p>'}
+return '<p class="cwt">'+(w.st===3?"現在、記事を取得できません。":"この国・地域の記事が見つかりませんでした。")+'</p><p class="cws">'+lk("https://ja.wikipedia.org/w/index.php?search="+encodeURIComponent(k),"Wikipedia で探す")+'</p>'}
 function wkShow(k){if(SEL!==k)return;var b=$("ciwb");if(b)b.innerHTML=wkHTML(k)}
 function cpg(k){return WKO===k?WKP:0}
 /* 要約 API を候補の記事名の順に読む(曖昧さ回避・無いページは次へ) */
@@ -729,7 +735,7 @@ return '<div class="tn">'+(f?'<p class="rkt">日本ではなかなか食べら�
 function rkLoad(){tnLoad();if(RK.st===0||RK.st===1)return;RK.st=0;fetch("risk.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j||!j.c)throw 0;RK={st:1,c:j.c,got:String(j.got||"")};if(SEL)gdShow(SEL)}).catch(function(){RK.st=3;if(SEL)gdShow(SEL)})}
 function rkHTML(k,lk){if(k==="日本")return '';var top=lk("https://www.anzen.mofa.go.jp/","外務省 海外安全情報");
 if(RK.st===0||RK.st===-1)return '<div class="rk"><p class="rkt">渡航の危険レベル</p><p class="rkn">読み込み中…</p></div>';
-if(RK.st!==1)return '<div class="rk"><p class="rkt">渡航の危険レベル</p><p class="rkn">読み込めませんでした。</p><p class="cws">'+top+'</p></div>';
+if(RK.st!==1)return '<div class="rk"><p class="rkt">渡航の危険レベル</p><p class="rkn">現在、取得できません。</p><p class="cws">'+top+'</p></div>';
 var v=RK.c[k];if(!v)return '<div class="rk"><p class="rkt">渡航の危険レベル</p><p class="rkn">この国・地域のデータはありません。</p><p class="cws">'+top+'</p></div>';
 var ok=function(a){return Array.isArray(a)?a.filter(function(n){return n>=1&&n<=4}).sort():[]},lv=ok(v.lv),inf=ok(v.inf),
 row=function(nm,a,tx){if(!a.length)return '';var mx=a[a.length-1];/* 国の中でレベルが分かれているときは「レベル1〜4」と幅で出す(持ち主「インドは全部レベル4なの？」2026-12-20。いちばん高いレベルだけだと国全体がそう見える) */
@@ -793,7 +799,7 @@ $("pw").addEventListener("scroll",pwDots,{passive:true});["touchstart","wheel","
 $("ysl").addEventListener("change",function(){ysGo(+this.value)});$("yprev").addEventListener("click",function(){ysGo(Math.floor(TF+1e-6)-1)});$("ynext").addEventListener("click",function(){ysGo(Math.floor(TF+1e-6)+1)});
 /* 映像(持ち主の希望 2026-12-20): NHK の番組の回の一覧(videos.json)。NHK 公式の動画があればアプリの中で再生、なければ NHK の公式ページを開く。本編を無断で上げた動画は使わない */
 var VDSH=null,VDS=[{st:-1,j:null,q:"",f:"videos.json",ti:"映像",ph:"回の題名でさがす"},{st:-1,j:null,q:"",f:"jikkyo.json",ti:"実況",ph:"題名でさがす",jk:1}],VD=VDS[0];
-function vidInit(){var D=VD,H='<h2 class="pgh">'+D.ti+'</h2>';if(D.st===1){if(VDSH!==D)vidRender();return}if(D.st===0){$("vidb").innerHTML=H+'<p class="pgn">読み込み中…</p>';return}D.st=0;$("vidb").innerHTML=H+'<p class="pgn">読み込み中…</p>';fetch(D.f,{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j||!Array.isArray(j.s))throw 0;D.st=1;D.rt=0;D.ft=Date.now();D.j=j;if(VD!==D)return;vidRender();if(D.rs){var y=D.rs;D.rs=0;requestAnimationFrame(function(){$("vidb").scrollTop=y})}}).catch(function(){D.rt=(D.rt||0)+1;if(D.rt<=2){D.st=3;setTimeout(function(){if(D.st===3){if(VD===D)vidInit();else D.st=-1}},900*D.rt);return}D.st=3;D.rt=0;if(VD===D){$("vidb").innerHTML=H+'<p class="pgn">読み込めませんでした。通信を確かめて、もう一度ためしてください。</p><p class="pgn"><button type="button" class="vmix" id="vretry">もう一度読み込む</button></p>';var b=$("vretry");if(b)b.onclick=function(){vidInit()}}})}
+function vidInit(){var D=VD,H='<h2 class="pgh">'+D.ti+'</h2>';if(D.st===1){if(VDSH!==D)vidRender();return}if(D.st===0){$("vidb").innerHTML=H+'<p class="pgn">読み込み中…</p>';return}D.st=0;$("vidb").innerHTML=H+'<p class="pgn">読み込み中…</p>';fetch(D.f,{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j||!Array.isArray(j.s))throw 0;D.st=1;D.rt=0;D.ft=Date.now();D.j=j;if(VD!==D)return;vidRender();if(D.rs){var y=D.rs;D.rs=0;requestAnimationFrame(function(){$("vidb").scrollTop=y})}}).catch(function(){D.rt=(D.rt||0)+1;if(D.rt<=2){D.st=3;setTimeout(function(){if(D.st===3){if(VD===D)vidInit();else D.st=-1}},900*D.rt);return}D.st=3;D.rt=0;if(VD===D){$("vidb").innerHTML=H+'<p class="pgn">現在、一覧を取得できません。</p><p class="pgn"><button type="button" class="vmix" id="vretry">再読み込み</button></p>';var b=$("vretry");if(b)b.onclick=function(){vidInit()}}})}
 function vidRender(){var j=VD.j,q=VD.q.trim(),ss=Array.isArray(j.s)?j.s:[],G=Array.isArray(j.g)&&j.g.length?j.g:ss.map(function(se,i){return {k:"s"+i,n:se.sn||se.n}}),gi=Math.max(0,Math.min(VD.si||0,G.length-1)),gk=G.length?G[gi].k:"",JK=!!VD.jk,h='<h2 class="pgh">'+VD.ti+'</h2>';
  if(!ss.length){vidStop();VD.L=[];VDSH=VD;$("vidb").innerHTML=h+'<p class="pgn"><b>まだありません</b></p><p class="pgn">'+esc(j.note||"")+'</p>';return}
  if(JK){VD.q="";q="";h='<div class="vqr vqh"><h2 class="pgh">'+VD.ti+'</h2>'+'<button type="button" class="vmix vord" id="vreq" aria-label="見たいチャンネルをリクエストする">リクエスト</button><button type="button" class="vmixi" id="vmix" aria-label="ミックスを入れかえる" title="入れかえ"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>'+'</div>'}else{VD.q=q="";if(VD.asc==null){try{VD.asc=localStorage.getItem("mg-vord")==="1"}catch(x){VD.asc=false}}h='<div class="vqr vqh"><h2 class="pgh">'+VD.ti+'</h2><button type="button" class="vmix vord" id="vord" aria-label="並び順を変える">'+(VD.asc?'古い順':'新しい順')+' ⇅</button></div>'}
@@ -851,11 +857,11 @@ var RQB=false;
 function rqSend(){if(RQB)return;var c=$("rqC"),m=$("rqM"),v=c.value.trim().slice(0,120);if(!v){m.textContent="チャンネル名を入力してください。";return}
  var el=document.getElementById("ds-yb"),mu=el&&/YB_URL='(https:\/\/script\.google\.com\/[^']+)'/.exec(el.textContent),u=mu&&mu[1];if(!u){m.textContent="いまは送れません。";return}
  var last=0;try{last=+localStorage.getItem("mg-rq-t")||0}catch(x){}var now=Date.now();if(now-last>=0&&now-last<30000){m.textContent="少し時間をおいてください。";return}
- if(navigator.onLine===false){m.textContent="通信がつながっていません。";return}
+ if(navigator.onLine===false){m.textContent="オフラインのため送信できません。";return}
  RQB=true;$("rqS").disabled=true;m.textContent="送信中…";
- var done=function(ok,t){RQB=false;$("rqS").disabled=false;if(ok){try{localStorage.setItem("mg-rq-t",String(Date.now()))}catch(x){}c.value="";m.textContent="";$("rq").close();rqToast(t||"リクエストを送信しました。")}else m.textContent=t||"送れませんでした。通信を確かめて、もう一度ためしてください。"};
+ var done=function(ok,t){RQB=false;$("rqS").disabled=false;if(ok){try{localStorage.setItem("mg-rq-t",String(Date.now()))}catch(x){}c.value="";m.textContent="";$("rq").close();rqToast(t||"リクエストを送信しました。")}else m.textContent=t||"送信できませんでした。時間をおいて再度お試しください。"};
  var go=function(ver){var body=JSON.stringify({app:String(window.YB_APP||"").slice(0,40),msg:"【チャンネルのリクエスト】\nチャンネル名: "+v,name:$("rqN").value.trim().slice(0,60),ver:ver,ua:String(navigator.userAgent||"").slice(0,200),hp:$("rqHp").value}),o={method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body,redirect:"follow"};
-  fetch(u,o).then(function(r){if(r.type==="opaque"||r.type==="opaqueredirect")return done(true);if(!r.ok)return done(false);return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(x){}if(j&&j.ok===false)return done(false,j.why==="limit"?"ただいま混み合っています。時間をおいてためしてください。":"");done(true)},function(){done(true)})},
+  fetch(u,o).then(function(r){if(r.type==="opaque"||r.type==="opaqueredirect")return done(true);if(!r.ok)return done(false);return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(x){}if(j&&j.ok===false)return done(false,j.why==="limit"?"ただいま混み合っています。時間をおいて再度お試しください。":"");done(true)},function(){done(true)})},
    function(){/* 返事が読めない(CORS)だけかもしれないので、読まない送り方でもう一度 */fetch(u,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body}).then(function(){done(true)},function(){done(false)})})};
  fetch("sw.js",{cache:"no-cache"}).then(function(r){return r.ok?r.text():""}).then(function(t){var x=/CACHE\s*=\s*["']([^"']{1,40})["']/.exec(t||"");return x?x[1]:""},function(){return ""}).then(go)}
 function rqToast(t){var e=document.createElement("div");e.className="rqt";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},3200)}
@@ -913,7 +919,7 @@ if(v===VHP)return;VHP=v;if(v)d.style.setProperty("--vhp",v);else d.style.removeP
 function vhpSettle(){vhp();[80,250,600,1200,2500].forEach(function(t){setTimeout(function(){vhp();try{if(document.body.classList.contains("pgv"))pgEdge()}catch(x){}},t)})}
 vhp();window.addEventListener("resize",vhp);window.addEventListener("orientationchange",vhpSettle);window.addEventListener("pageshow",vhpSettle);document.addEventListener("visibilitychange",function(){if(!document.hidden)vhpSettle()});if(window.visualViewport)visualViewport.addEventListener("resize",vhp);
 function hh(){document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px")}hh();window.addEventListener("resize",hh);
-mkGlobe();yrInit();fxLoad();$("tv").hidden=false;$("pgs").scrollLeft=0;requestAnimationFrame(function(){requestAnimationFrame(tvLoad)});render();home();pgSet();pwFit();pwHome();ysUpd();if(getComputedStyle($("pgt")).display==="none")vidInit();
+mkGlobe();yrInit();fxLoad();$("tv").hidden=false;$("pgs").scrollLeft=0;mapReady(function(){requestAnimationFrame(tvLoad)});render();home();pgSet();pwFit();pwHome();ysUpd();if(getComputedStyle($("pgt")).display==="none")vidInit();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 })();
 </script>

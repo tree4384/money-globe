@@ -9,7 +9,8 @@ def grab(var, key):  # data.js の「key:{...}」の行(1行のJSON)を取り出
     return j, k, json.loads(s)
 NAMES = {int(k): v for k, v in json.load(open("tools/names_ja.json", encoding="utf-8")).items()}
 FIX = {842: 840, 699: 356, 251: 250, 757: 756, 579: 578, 490: 158, 711: 710, 58: 56}
-POLY = {f["properties"].get("i"): f["properties"]["n"] for f in json.load(open("countries.json"))["features"] if f["properties"].get("i") is not None}
+# 国境は countries.topo.json(TopoJSON。2026-12-21 に countries.json から置きかえ)。使うのは国の名前(n)と ISO 番号(i)だけ
+POLY = {g["properties"].get("i"): g["properties"]["n"] for g in json.load(open("countries.topo.json"))["objects"]["c"]["geometries"] if g["properties"].get("i") is not None}
 tot_raw = json.load(open("out/totals.json")); pair_raw = json.load(open("out/pairs.json"))
 _, _, years = grab("WORLD_TOT", "years")
 _, _, C = grab("WORLD_TOT", "c")

@@ -174,7 +174,7 @@ const match=it=>{if(N.field!=="all"&&it.field!==N.field)return false;if(!N.q)ret
 
 function viH(){
  const j=VI.data,n=j&&j.now;
- if(!n)return `<section class="vic" aria-label="日経平均VIの予想"><div class="vh">日経平均VIの予想<small>${VI.st==="err"?"読み込めませんでした":"読み込み中…"}</small></div></section>`;
+ if(!n)return `<section class="vic" aria-label="日経平均VIの予想"><div class="vh">日経平均VIの予想<small>${VI.st==="err"?"取得できません":"読み込み中…"}</small></div></section>`;
  const f=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):"—", sg=v=>Number.isFinite(v)?(v>=0?"+":"−")+Math.abs(v).toFixed(1):"—";
  const t=new Date(n.at), hm=isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()}${n.at.length>10?` ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`:""}`;
  const yen=Number.isFinite(n.n225)&&Number.isFinite(n.move)?Math.round(n.n225*n.move/100/10)*10:null;
@@ -223,7 +223,7 @@ function render(){
  const hm=v=>{const t=new Date(v);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
  const up=N.checked&&hm(N.checked.at)?`${hm(N.checked.at)} 更新 ・ ${N.checked.count>0?N.checked.count+"件を追加":"新しい記事なし"}`:N.updated&&hm(N.updated)?`${hm(N.updated)} 更新`:"";
  let h=`<h2 class="t" id="nwt" tabindex="-1">先端技術ウォッチ</h2><p class="up">${up||"毎朝の定期チェックが記録した先端技術のニュース"}</p>`;
- if(!N.items.length){h+=N.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':N.st==="load"?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>まだ記事はありません</b></div>';body.innerHTML=h;return}
+ if(!N.items.length){h+=N.st==="err"?'<div class="nwmsg"><b>現在、ニュースを取得できません</b>接続が回復すると自動で読み込みます。</div>':N.st==="load"?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>まだ記事はありません</b></div>';body.innerHTML=h;return}
  const [d,l]=byDay(N.items)[0], rest=l.slice(1);
  h+=`<h3 class="sec">${fdate(d)}の一面<small>${l.length}件</small></h3>${leadH(l[0])}${XROW}${rest.length?`<div class="nwg">${rest.map(cardH).join("")}</div>`:""}`;
  h+=`<div class="nwf"><div class="nwch" role="group" aria-label="分野で絞り込む">${chipsH()}</div><input type="search" id="nwq" placeholder="企業名・技術名で検索" aria-label="企業名・技術名で検索" value="${esc(N.q)}"></div><div id="nwback">${backH()}</div><p class="nwft">記事は毎朝の定期チェックが重要な新情報のあった日だけ追加します。写真と出典は掲載元のものです。</p>`;
@@ -285,7 +285,7 @@ function wkMode(on){W.on=on;if(N.open){render();body.scrollTop=0;$("nwt")?.focus
 function wkH(){
  let h=`<h2 class="t" id="nwt" tabindex="-1">今週のAI・ガジェット・展示会</h2>`;
  const w=W.weeks[W.i];
- if(!w){h+=`<p class="up">毎週月曜の朝に更新</p>`+(W.st==="err"?'<div class="nwmsg"><b>読み込めませんでした</b>電波のある場所で開き直してください。</div>':W.st==="load"?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>まだありません</b></div>');return h}
+ if(!w){h+=`<p class="up">毎週月曜の朝に更新</p>`+(W.st==="err"?'<div class="nwmsg"><b>現在、取得できません</b>接続が回復すると自動で読み込みます。</div>':W.st==="load"?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>まだありません</b></div>');return h}
  h+=`<p class="up">${wkDate(w.date)} 更新</p>`;
  if(W.weeks.length>1)h+=`<div class="wkw" role="group" aria-label="週を選ぶ">${W.weeks.slice(0,12).map((x,i)=>`<button type="button" data-wk="${i}" aria-pressed="${i===W.i}">${wkDate(x.date)}</button>`).join("")}</div>`;
  if(w.intro)h+=`<p class="wki">${esc(w.intro)}</p>`;
@@ -317,6 +317,11 @@ body.addEventListener("input",e=>{if(e.target.id!=="nwq")return;N.q=e.target.val
 let lastLoad=0;const soon=()=>{lastLoad=Date.now();load();wkLoad()};
 setTimeout(soon,2500);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastLoad>3600e3)soon()});
+// 通信が戻ったら、取れなかったものだけ読み直す(画面に「接続が回復すると自動で読み込みます」と出しているので)
+const retry=()=>{if(N.st==="err")load();if(W.st==="err")wkLoad();if(VI.st==="err")viLoad();if(H.st==="err")hlLoad(true)};
+addEventListener("online",retry);
+// 電波が弱いだけのとき(online が来ない)も、取れなかったものがあれば1分ごとに読み直す(画面が見えているときだけ)
+setInterval(()=>{if(!document.hidden&&navigator.onLine!==false)retry()},60000);
 
 /* ===== ニュース(ヤフーニュース・トピックスの主要・国内・国際・経済・エンタメ・スポーツ・IT・科学・地域の見出し) =====
    headlines.json は GitHub Actions「ニュースの見出し」が1時間ごとに news-data ブランチへ置く。raw.githubusercontent.com から読む。
@@ -417,11 +422,11 @@ function ntH(){const now=Date.now(),L=ntNow();
  return `<div class="hlq" role="marquee" aria-label="速報"><b role="button" tabindex="0" id="ntlb" aria-label="速報の全文を見る" aria-haspopup="dialog">${(d=>(d.getMonth()+1)+"/"+d.getDate())(new Date(L[0].at))} 速報</b><div class="hlqw"><span class="hlqs" style="animation-duration:${du}s;animation-delay:${dl}s">${tx}</span></div></div>`}
 function hlRender(force){
  if(HSW.on&&!force){HSW.pend=true;return}
- let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><button type="button" id="hlrf" class="${hlLoading?"on":""}" aria-label="${hlLoading?"更新中":"更新"}"${hlLoading?' aria-busy="true"':""}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">${H.data&&H.data.updated?`${hm2(H.data.updated)} 更新`:"&nbsp;"}${H.st==="err"&&H.data?" ・ 電波がないため前回の分です":""}</p>`;
+ let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><button type="button" id="hlrf" class="${hlLoading?"on":""}" aria-label="${hlLoading?"更新中":"更新"}"${hlLoading?' aria-busy="true"':""}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">${H.data&&H.data.updated?`${hm2(H.data.updated)} 更新`:"&nbsp;"}${H.st==="err"&&H.data?" ・ 前回の取得分を表示しています":""}</p>`;
  h+=ntH();
  h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div><div id="hlpg">`;
  const L=hlList().filter(x=>hurl(x.u)&&x.t);
- if(!L.length){h+=H.st==="err"?'<div class="nwmsg"><b>ニュースを読み込めませんでした</b>電波のある場所で開き直してください。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h+"</div>";hlTab();return}
+ if(!L.length){h+=H.st==="err"?'<div class="nwmsg"><b>現在、ニュースを取得できません</b>接続が回復すると自動で読み込みます。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h+"</div>";hlTab();return}
  const top=H.cat==="top-picks"?L[0]:L.find(x=>url(x.img))||L[0], rest=L.filter(x=>x!==top);
  const meta=x=>`<span class="hlm">${x.c?`<b>${esc(HCL[x.c]||"")}</b>`:""}${esc(ago(x.d))}${Number.isInteger(x.n)&&x.n>=0?`<span class="hlc">コメント ${x.n.toLocaleString("ja-JP")}</span>`:""}</span>`;
  h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;

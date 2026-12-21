@@ -24,7 +24,7 @@
 
 ## 地図
 - mkGlobe()(名前は地球儀の頃のまま)= MAP{svg,root,proj,path,zoom,land,lab}。拡大縮小は d3.zoom(ピンチ・ドラッグ、＋−、「全体」)。view(lat,lng,alt) は alt を拡大率に読みかえる(2以上で全体)。home() で全体。
-- 国境は world-atlas の 50m を GeoJSON にして座標を小数2けた(countries.json、約1.4MB・gzip 0.4MB)。properties.n=英語名、i=ISO番号。南極はなし。シンガポール・香港も形がある。
+- 国境は world-atlas の 50m を座標小数2けたにした TopoJSON(countries.topo.json、約0.6MB・gzip 0.16MB。2026-12-21 に GeoJSON の countries.json 1.4MB から置きかえ。0.01度の格子どおりに量子化したので形は同じ)。vendor/topojson-client.min.js(ISC、vendor/topojson.LICENSE)で features に戻す。properties.n=英語名、i=ISO番号。南極はなし。シンガポール・香港も形がある。
 - 国の色(mapFill・capCol・hcol): 全世界の貿易額(輸出入計)を平方根でならして 暗い青→黄→赤。報告のない国は #3c5574。海 #173f68、国境 #9fb6d4。
 - 線(mapArcs、drawAt): 2つの国の組み合わせごとに1本(行きと帰りを合計、太さ・色=金額、上位45組)。国を選ぶと、その国の輸出(オレンジ)と輸入(緑)の線に分かれる。上にふくらむ二次曲線で、にじみ+芯+走る光(CSS アニメ)。線の部品は組み合わせごとに使いまわして(AOBJ)太さと色だけ書きかえる。
 - 線はタップを受けない(pointer-events:none。太いにじみが国のタップを横取りして、中国をタップすると台湾が選ばれていた)。マウスのパソコンだけ、細い芯に重ねると金額が出る。
@@ -81,8 +81,8 @@
 - 画面の一番下に「開発者への要望」(ほかの5つのアプリと同じ ds-yb-css・ds-yb、window.YB_APP='お金の流れ')。中身はほかのアプリとそろえる(直すときは全部に同じ直しを入れる)。下のバーに隠れないように body の下を空けている(ds-yb の fit も下を空ける)。
 
 ## つくり
-- index.html(画面と処理)、data.js(数字と出典)、countries.json(国境)、vendor/d3.min.js(d3 v7、ライセンスは vendor/d3.LICENSE)、jgb.json(国債金利)、sw.js、manifest.json、アイコン。
-- sw.js はネットを先に見る(古い版が残って新しい版が見えない問題があったため)。GitHub Pages はブラウザに10分ほど古い版を持たせるので、fetch は cache:"no-cache"(毎回サーバーに確認)。同じサイトの GET だけ扱う(TradingView などはそのまま)。
+- index.html(画面と処理)、data.js(数字と出典)、countries.topo.json(国境)、vendor/d3.min.js・vendor/topojson-client.min.js(d3 v7、ライセンスは vendor/d3.LICENSE)、jgb.json(国債金利)、sw.js、manifest.json、アイコン。
+- sw.js の出し方は下の「地図の読み込みを速く」を見る(2026-12-21 に変えた)。もとはネットを先に見る(古い版が残って新しい版が見えない問題があったため)。GitHub Pages はブラウザに10分ほど古い版を持たせるので、fetch は cache:"no-cache"(毎回サーバーに確認)。同じサイトの GET だけ扱う(TradingView などはそのまま)。
 
 ## 更新したら
 - sw.js の CACHE の番号を1つ上げる。新しいファイルを足したら FILES にも入れる。
@@ -482,3 +482,10 @@
 - 持ち主の画面「X の話題の枠はなくそう。見えにくい」: 主要の見出しの間に出していた枠(news.js の XT・xtLoad・xtH と .xt の見た目)を取り除いた。データ xtopics.json と道具 tools/xtopics_set.py も消し、sw.js の先読みからも外した。毎朝の予定タスクの手順(tools/ROUTINE.md)から D(けさの X の話題)を外し、変えてよいファイルからも xtopics.json を外した(順番は A → B → E、月曜は C)。
 - 先端技術ウォッチの「X で話題の技術」(ROUTINE.md の A の中)はそのまま。
 - (2026-12-21 昼の追記)持ち主「題名をだいたいLUCAから、ただの暇つぶしにしよう」: 題名を「〜ただの暇つぶし〜」に(画面の上の h1・ブラウザのタブ・ホーム画面に追加するときの名前・manifest.json)。320px・390px・1366px で1行に収まり、右のタブと重ならないのを確かめた。要望の送り先のアプリ名(window.YB_APP='お金の流れ')は変えていない。
+
+
+## 地図の読み込みを速く・電波が悪いときの言い方(2026-12-21)
+- 持ち主「世界地図の読み込みに時間がかかる」: ①国境を countries.json(gzip 0.41MB)→ countries.topo.json(gzip 0.16MB、形は同じ。各国の path の d が直す前と全部一致)。<link rel=preload> で早めに読み始める(mapGet)。countries.json は消した(tools/build_data.py も topo から国の名前・番号を読む)。②相場の TradingView の箱8つは、地図を描き終えてから作る(mapReady/mapDone。最大4秒待ち。電波が弱いときに地図と取り合わないように)。地図が読めなかったときは online で読み直す。
+- sw.js の出し方を変えた: 国境・ライブラリ・アイコン(KEEP)は別の入れ物(money-globe-keep-<KEEP_V>)から先に出す。これらの中身を変えたら KEEP_V を上げる(CACHE を上げるだけでは取り直さない)。画面とコードはネット優先だが、画面を開くとき 1.8秒(WAIT)たっても届かなければ端末の分を出し、その画面のあいだはコードも端末の分にそろえる(古い index.html と新しい JS が混ざらないように)。データの .json は 1.8秒で端末の分。電波のよいときは今までどおり新しい版がすぐ出る。
+- 測った結果(gzip のサーバーで): 弱い4G(遅延300ms・1.6Mbps)の初回 10秒 → 3秒、端末にしまってから返事が5秒おくれるときの地図 15秒 → 4秒。電波なしでも地図は0.4秒で出る。
+- 持ち主「電波が悪いと『電波がありません』のような表示になる。もっと大人な表示に」: 「ニュースを読み込めませんでした/電波のある場所で開き直してください」→「現在、ニュースを取得できません/接続が回復すると自動で読み込みます」、前回の見出しを出すときは「・前回の取得分を表示しています」、Wikipedia・危険レベル・映像も「現在、…を取得できません」、映像のボタンは「再読み込み」、リクエストは「オフラインのため送信できません」「送信できませんでした。時間をおいて再度お試しください」。取れなかったものは online のときと、画面が見えている間1分ごとに読み直す(news.js の retry)。ds-yb(6アプリ共通)の文は変えていない。
