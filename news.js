@@ -420,6 +420,12 @@ function ntH(){const now=Date.now(),L=ntNow();
  /* 画面を描き直しても(見出しの読み込み・分類の切り替え)、流れを最初からやり直さない: 流し始めた時刻を覚え、その続きの位置から始める */
  const du=Math.max(9,Math.round(6+n*.28));if(NTK.k!==tx){NTK.k=tx;NTK.t0=now}const dl=-(((now-NTK.t0)/1000)%du).toFixed(2);
  return `<div class="hlq" role="marquee" aria-label="速報"><b role="button" tabindex="0" id="ntlb" aria-label="速報の全文を見る" aria-haspopup="dialog">${(d=>(d.getMonth()+1)+"/"+d.getDate())(new Date(L[0].at))} 速報</b><div class="hlqw"><span class="hlqs" style="animation-duration:${du}s;animation-delay:${dl}s">${tx}</span></div></div>`}
+/* 写真を作り直さない(持ち主 2026-12-21「タブを切り替えると写真がまた読み込み直しになる」): 描き直すたびに img を新しく作ると、
+   iPhone では読み込み済みの写真でも一度空の枠になる。読み込めた img を URL ごとに取っておき(IMP、200枚まで)、描き直したら同じ URL の所へその img をそのまま移す */
+const IMP=new Map();
+function imgKeep(root){const used=new Set();root.querySelectorAll("img[src]").forEach(im=>{const u=im.getAttribute("src");if(!u)return;const k=IMP.get(u);
+ if(k&&k!==im&&!used.has(u)&&k.complete&&k.naturalWidth){used.add(u);k.className=im.className;k.alt=im.alt;im.replaceWith(k);IMP.delete(u);IMP.set(u,k);return}
+ const reg=()=>{if(!im.naturalWidth||IMP.get(u))return;IMP.set(u,im);if(IMP.size>200)IMP.delete(IMP.keys().next().value)};if(im.complete)reg();else im.addEventListener("load",reg,{once:true})})}
 function hlRender(force){
  if(HSW.on&&!force){HSW.pend=true;return}
  let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><button type="button" id="hlrf" class="${hlLoading?"on":""}" aria-label="${hlLoading?"更新中":"更新"}"${hlLoading?' aria-busy="true"':""}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">${H.data&&H.data.updated?`${hm2(H.data.updated)} 更新`:"&nbsp;"}${H.st==="err"&&H.data?" ・ 前回の取得分を表示しています":""}</p>`;
@@ -435,7 +441,7 @@ function hlRender(force){
  if(H.cat==="top-picks")h+=XROW;
  h+=`<div class="hlg">${rest.map(x=>`<a class="hlr" href="${esc(hurl(x.u))}" target="_blank" rel="noopener"><span><span class="h">${esc(x.t)}</span><br>${meta(x)}</span><span class="ph">${url(x.img)?`<img src="${esc(url(x.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></a>`).join("")}</div>`;
  h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。主要は今日の見出しをコメントの多い順に並べています(少ないときは直近24時間の分も)。タップするとヤフーニュースの記事を開きます。開いたときと、開いている間は5分ごとに新しくなります。</p>`;
- hb.innerHTML=h+"</div>";hlTab();
+ hb.innerHTML=h+"</div>";imgKeep(hb);hlTab();
 }
 // 選んでいる分類のボタンが見えるように、分類の列を横に動かす(描き直すと列が左に戻るため)
 // 分類の列が上に止まり始めるスクロール位置(列の本来の位置。止まっているときの offsetTop は使えないので、すぐ上の行から求める)
