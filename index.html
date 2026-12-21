@@ -230,8 +230,8 @@ body.mfull #mbar{padding-bottom:8px}
 /* 線のタップは国のタップを横取りするので受けない。マウスのパソコンだけ、細い芯に重ねると金額が出る */
 @media(hover:hover) and (pointer:fine){#globe .ac.core{pointer-events:stroke}}
 body:not(.mfull) #globe .mk{display:none}#globe .mk use{pointer-events:none}
-#legend .mki{display:none;gap:3px}body.mfull #legend .mki{display:inline-flex}#legend .mki svg{width:14px;height:11px;flex:none}
-@media(prefers-reduced-motion:reduce){body.mfull #legend .mki{display:none}}
+
+
 @keyframes apulse{from{stroke-dashoffset:96}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){#globe .ap{animation:none;opacity:0}}
 #globe .pil{fill:rgba(150,220,255,.85)}#globe .lb{fill:#e7ecf3;paint-order:stroke;stroke:rgba(13,19,28,.85);stroke-width:.24em;stroke-linejoin:round;stroke-linecap:round;font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
@@ -571,8 +571,8 @@ var FD={};d2.rows.forEach(function(r){FD[r[0]]=r[1]});
 var D={tot:tot,xs:xs,ms:ms,F:F,FD:FD,ti:ti};
 cinfo(D);
 var pil=fdiOn?'<span><i class="pl"></i>対内直接投資</span>':'';
-var mki='<span class="mki"><svg viewBox="-7 -6 14 12" aria-hidden="true"><use href="#mkBox"/></svg>モノ<svg viewBox="-8 -6 16 12" aria-hidden="true" style="margin-left:6px"><use href="#mkBill"/></svg>代金(反対向き)</span>';
-if(SEL)legend([["輸出","var(--out)"],["輸入","var(--in)"]],pil+mki);else legend([],heatLegend("貿易額 小","大")+pil+mki);
+/* 箱(モノ)・札束(代金)の説明は出さない(持ち主「直感でわかる」2026-12-21) */
+if(SEL)legend([["輸出","var(--out)"],["輸入","var(--in)"]],pil);else legend([],heatLegend("貿易額 小","大")+pil);
 /* ---- パネル ---- */
 var top=PL[0],allx=0;cs.forEach(function(k){allx+=xs[k]||0});
 h+=cards([[YR+"年 輸出総額",oku(allx),"o"],["最大の二国間",oku(top.v),"",esc(sn(top.a))+"⇄"+esc(sn(top.b))],["報告国数",cs.length+"か国",""]]);
