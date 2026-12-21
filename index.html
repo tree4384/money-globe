@@ -270,7 +270,7 @@ html:has(body.vshort){background:#111925}body.vshort #dock{padding-bottom:max(6p
 #ybDlg .yb-add:focus-within{outline:2px solid var(--acc,#0b7a65);outline-offset:2px}
 #ybDlg .yb-file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 #ybDlg .yb-hp{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important}
-#ybDlg .yb-note{margin:0;font-size:.68rem;line-height:1.45;color:var(--sub,#6f6e69)}
+
 #ybDlg .yb-msg{margin:0;min-height:0;font-size:.78rem;font-weight:700;line-height:1.45;color:var(--ng,#c0392b)}
 #ybDlg .yb-msg:empty{display:none}
 #ybDlg .yb-bt{display:flex;gap:8px;justify-content:flex-end;margin-top:2px}
@@ -1001,7 +1001,6 @@ function build(){
   '<div class="yb-f"><div class="yb-l"><label for="ybN">お名前</label><small id="ybNs">任意</small></div><input id="ybN" class="yb-name" name="name" type="text" maxlength="'+MAXN+'" autocomplete="name" enterkeyhint="done" aria-describedby="ybNs"></div>'+
   '<div class="yb-f"><div class="yb-l"><span id="ybIl">スクショ</span><small id="ybIs">任意・'+MAXI+'枚まで</small></div><div class="yb-im"><label class="yb-add"><input type="file" class="yb-file" accept="image/*" multiple aria-labelledby="ybIl" aria-describedby="ybIs">＋ 画像を追加</label></div></div>'+
   '<input class="yb-hp" name="website" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" value="">'+
-  '<p class="yb-note">アプリ名・アプリの版・端末の種類もあわせて送信します</p>'+
   '<p class="yb-msg" role="alert"></p>'+
   '<div class="yb-bt"><button type="button" class="yb-cancel">キャンセル</button><button type="submit" class="yb-send">送信</button></div></form>';
  document.body.appendChild(dlg);
