@@ -1,0 +1,25 @@
+name: 自動チェック
+# データの更新が止まっていないか・公開ページが開けるかを見て、異常があったときだけ要望の受け取り口へ知らせる(tools/watch.py)。
+# 毎日 日本時間 7:23・14:23。手動でも動かせる。知らせを送れなかったときはこの実行が失敗になる(GitHub からも失敗のメールが行く)。
+on:
+  schedule:
+    - cron: "23 22,5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: watch
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - name: 調べて、異常があれば知らせる
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -u tools/watch.py

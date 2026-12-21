@@ -544,6 +544,18 @@ a.opening{background:rgba(90,162,255,.16)!important;transition:background .1s}
 #opmsg{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:#1d2a3a;color:var(--ink);font-size:13.5px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none}
 #opmsg i{width:14px;height:14px;border:2px solid var(--acc);border-top-color:transparent;border-radius:50%;animation:ptrs .8s linear infinite}
 @media(prefers-reduced-motion:reduce){#opmsg i{animation:none}}
+/* ライト表示(2026-12-21): iPhone の設定がライトのときだけ。色の変数は index.html の :root で入れかわる。ここはこのファイルで直に書いた濃い色の上書き(#hlbar は JS が style に直接書くので !important) */
+@media(prefers-color-scheme:light){
+#nwbar{background:#fbfcfd}#nwbar .pri{color:#fff}
+#hlbar{background:#fbfcfd!important}#hlbar>.pri{color:#fff!important}
+a.hlr .ph,.nwp img{background:var(--card2)}
+.wkp{background-color:#e4e9f0}
+.hubn.new::before{background:#e8a800}
+#hlbd>.hlq{background:#fff3f3;border-color:#f0b6b9}.hlq>b{background:#c8323a}
+#ntlp{border-color:#f0b6b9;box-shadow:0 8px 22px rgba(20,30,45,.18)}#ntlp .ntlh{color:#c42b30}
+#opmsg{background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(20,30,45,.18)}
+a.opening{background:rgba(23,100,200,.12)!important}
+}
 </style>`);
 document.addEventListener("touchstart",()=>{},{passive:true}); // iPhone で押したときの :active の色を出すため
 /* 記事を開いたあと読み直されずに戻ると、途中で止まった写真が「？」のまま残る(iPhone)。開いている画面を描き直して写真を読み直す(位置はそのまま)。
