@@ -408,20 +408,19 @@ function ntLoad(force){if(NT.loading||(!force&&Date.now()-NT.at<10000))return;co
 setInterval(()=>{if(H.open&&!document.hidden)ntLoad()},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&H.open)ntLoad(true)});setTimeout(()=>ntLoad(),2500);
 /* 速報の履歴(持ち主の希望 2026-12-20): 赤い「速報」を押すと、今までの速報を新しい順に小さな吹き出しで出す。外を押すと閉じる */
 function ntLog(){const o=document.getElementById("ntlp");if(o){o.remove();return}const L=ntNow(),q=document.querySelector("#hlbd>.hlq");if(!q||!L.length)return;
- /* いま流れている文(3件まで)の全文を、入れた日と一緒に出す */
- const d=document.createElement("div");d.id="ntlp";d.setAttribute("role","dialog");d.setAttribute("aria-label","速報の全文");
+ /* 履歴: 新しい順に3件まで、全文を入れた日と一緒に出す */
+ const d=document.createElement("div");d.id="ntlp";d.setAttribute("role","dialog");d.setAttribute("aria-label","速報の履歴");
  d.innerHTML=L.map(x=>`<p class="ntlt"><small class="ntd">${(d=>(d.getMonth()+1)+"/"+d.getDate())(new Date(x.at))}</small>${esc(String(x.t).trim().slice(0,300))}</p>`).join("");
  q.insertAdjacentElement("afterend",d)}
 document.addEventListener("pointerdown",e=>{const o=document.getElementById("ntlp");if(o&&!e.target.closest("#ntlp,#ntlb"))o.remove()},true);
 function ntNow(){const now=Date.now();return NT.items.filter(x=>{const t=Date.parse(x.at),h=x.h===0?Infinity:Math.min(168,Math.max(1,+x.h||24));return isFinite(t)&&t<=now+300000&&now<t+h*3600e3}).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,3)}
-function ntH(){const now=Date.now(),L=ntNow();
+function ntH(){const now=Date.now(),L=ntNow().slice(0,1);/* 帯に流すのは最新の1件だけ。3件までの履歴は赤い札を押すと出る(持ち主 2026-12-22「テロップには最新一件で、履歴には3件まで」) */
  if(!L.length)return"";
  const md=x=>(d=>(d.getMonth()+1)+"/"+d.getDate())(new Date(x.at));
- /* 3件まで(持ち主 2026-12-22「履歴は三件分まで表示」): 2件目からは文の前に入れた日を付ける */
  const tx=L.map((x,i)=>{const t=(i?`<small class="ntd">${md(x)}</small>`:"")+esc(x.t.trim().replace(/\s+/g," ").slice(0,300));return url(x.u)?`<a href="${esc(url(x.u))}" target="_blank" rel="noopener">${t}</a>`:t}).join('<i aria-hidden="true">◆</i>'),n=L.reduce((a,x)=>a+x.t.trim().length,0)+L.length*3;
  /* 画面を描き直しても(見出しの読み込み・分類の切り替え)、流れを最初からやり直さない: 流し始めた時刻を覚え、その続きの位置から始める */
  const du=Math.max(9,Math.round(6+n*.28));if(NTK.k!==tx){NTK.k=tx;NTK.t0=now}const dl=-(((now-NTK.t0)/1000)%du).toFixed(2);
- return `<div class="hlq" role="marquee" aria-label="速報"><b role="button" tabindex="0" id="ntlb" aria-label="速報の全文を見る" aria-haspopup="dialog">${(d=>(d.getMonth()+1)+"/"+d.getDate())(new Date(L[0].at))} 速報</b><div class="hlqw"><span class="hlqs" style="animation-duration:${du}s;animation-delay:${dl}s">${tx}</span></div></div>`}
+ return `<div class="hlq" role="marquee" aria-label="速報"><b role="button" tabindex="0" id="ntlb" aria-label="速報の履歴を見る" aria-haspopup="dialog">${(d=>(d.getMonth()+1)+"/"+d.getDate())(new Date(L[0].at))} 速報</b><div class="hlqw"><span class="hlqs" style="animation-duration:${du}s;animation-delay:${dl}s">${tx}</span></div></div>`}
 /* 写真を作り直さない(持ち主 2026-12-21「タブを切り替えると写真がまた読み込み直しになる」): 描き直すたびに img を新しく作ると、
    iPhone では読み込み済みの写真でも一度空の枠になる。読み込めた img を URL ごとに取っておき(IMP、200枚まで)、描き直したら同じ URL の所へその img をそのまま移す */
 const IMP=new Map();
