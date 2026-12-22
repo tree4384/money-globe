@@ -108,7 +108,7 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 .nwch button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.nwch button[aria-pressed=true] span{color:inherit}
 #nwq{width:100%;min-height:42px;font:inherit;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .nwmsg{padding:30px 0;color:var(--sub)}
-.lk{padding:26px 0;color:var(--sub)}.lk form{display:flex;gap:8px;margin-top:12px}.lk input{flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;letter-spacing:.2em}.lk button{flex:none;height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:15px}.lke{min-height:1.4em;margin-top:8px;color:#e5383b;font-size:13px}.nwmsg b{display:block;color:var(--ink)}
+.lk{padding:6px 0 26px;color:var(--sub)}.lk form{display:flex;gap:8px;margin-top:12px}.lk input{flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;letter-spacing:.2em}.lk button{flex:none;height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:15px}.lke{min-height:1.4em;margin-top:8px;color:#e5383b;font-size:13px}.nwmsg b{display:block;color:var(--ink)}
 .nwft{margin:22px 0 0;font-size:12px;color:var(--sub)}
 #nwbar{display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)}body.vshort #nwbar,body.vshort #hlbar{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))!important}
 #nwbar>button{flex:1;min-height:42px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600}
@@ -222,13 +222,14 @@ let VIM=false;
    解除したらこの端末では開いたまま(localStorage mg-lk)。データの weekly.json・vi.json は公開のままなので、のぞき見よけの鍵 */
 const LK_H="9cb16c840902df8bfba914d190330f50f59cab0fbde6cdfddfaed48acd282459";
 function lkOK(){return LS.get("mg-lk")===LK_H}
-function lkH(t){return `<h2 class="t" id="nwt" tabindex="-1">${t}</h2><div class="lk"><p>パスワードを入れると見られます。</p><form id="lkf" autocomplete="off"><input id="lkp" type="password" inputmode="numeric" autocomplete="off" maxlength="20" aria-label="パスワード"><button type="submit">解除</button></form><p class="lke" id="lke" role="alert"></p></div>`}
+/* 鍵の画面には題名を出さない(持ち主 2026-12-22「ここの題名もなくそう」。見出しは読み上げとフォーカスのためだけ、画面には見えない) */
+function lkH(){return `<h2 id="nwt" tabindex="-1" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">パスワード</h2><div class="lk"><p>パスワードを入れると見られます。</p><form id="lkf" autocomplete="off"><input id="lkp" type="password" inputmode="numeric" autocomplete="off" maxlength="20" aria-label="パスワード"><button type="submit">解除</button></form><p class="lke" id="lke" role="alert"></p></div>`}
 body.addEventListener("submit",e=>{if(e.target.id!=="lkf")return;e.preventDefault();const v=($("lkp")||{}).value||"",er=t=>{const x=$("lke");if(x)x.textContent=t};
  if(!(window.crypto&&crypto.subtle)){er("このブラウザでは解除できません");return}
  crypto.subtle.digest("SHA-256",new TextEncoder().encode("mg-lock:"+v.trim())).then(b=>{const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
   if(h!==LK_H){er("パスワードが違います");const i=$("lkp");if(i){i.value="";i.focus()}return}LS.set("mg-lk",LK_H);render();body.scrollTop=0;wkSeen()}).catch(()=>er("解除できませんでした"))});
 function render(){
- if((VIM||W.on)&&!lkOK()){body.innerHTML=lkH(VIM?"日経平均VI":"今週のAI・ガジェット・展示会");return}
+ if((VIM||W.on)&&!lkOK()){body.innerHTML=lkH();return}
  if(VIM){body.innerHTML=`<h2 class="t" id="nwt" tabindex="-1">日経平均VI</h2><p class="up">日経平均の予想変動率(取引時間中は約15分ごとに更新)</p>`+viH();return}
  if(W.on){body.innerHTML=wkH();return}
  const hm=v=>{const t=new Date(v);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
