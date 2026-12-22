@@ -272,7 +272,7 @@ function close(fromPop){LK=false;if(!N.open)return;N.open=false;$("nw").hidden=t
 wdock.addEventListener("click",e=>{e.preventDefault();hlOpen()});
 // 3つの切り替え: 押した画面へ(履歴は増やさない。閉じたら最初の画面の元の位置へ)。最後に見た画面を覚え、下のボタンで次もそこから開く
 /* 左下のボタンの順: ニュース → 先端技術 → AI・ガジェット → 日経平均VI → ニュース(持ち主の希望 2026-12-20) */
-const HNX={hl:"tw",tw:"wk",wk:"vi",vi:"hl"},HNM={hl:"ニュース",wk:"",tw:"先端技術",vi:"日経平均VI"}/* 鍵のある今週のAIへのボタンは文字なし(持ち主 2026-12-22「左下の AI ガジェットっていう題名も空白に」。矢印・新しい印も出さない) */;let HCUR="hl";
+const HNX={hl:"tw",tw:"wk",wk:"vi",vi:"hl"},HNM={hl:"ニュース",wk:"",tw:"先端技術",vi:""}/* 鍵のある今週のAI・日経平均VIへのボタンは文字なし(持ち主 2026-12-22「左下の AI ガジェットっていう題名も空白に」「日経平均VIも!」。矢印・新しい印も出さない) */;let HCUR="hl";
 function hubSet(v){HCUR=v;hubDot()}
 function hubDot(){const n=HNX[HCUR],nw=n==="tw"?TWN:n==="wk"?WKN:false;for(const b of document.querySelectorAll(".hubn")){b.dataset.v=n;b.textContent=HNM[n];b.classList.toggle("blank",!HNM[n]);b.classList.toggle("new",nw&&!!HNM[n]);b.setAttribute("aria-label",HNM[n]?"次の画面: "+HNM[n]+(nw?"(新しいものあり)":""):"次の画面")}dockDot()}
 function hubGo(v){
