@@ -219,16 +219,18 @@ function chipsH(){
 // VIM: 日経平均VIだけのページ(2026-12-20 持ち主の希望で、先端技術ウォッチの上から別のページに分けた)
 let VIM=false;
 /* 鍵(持ち主の希望 2026-12-22「この画面(今週のAI)と次の日経VIはパスワードを解除したら見れるように」): 文字のままは置かず、SHA-256 の値だけ。
-   解除したらこの端末では開いたまま(localStorage mg-lk)。データの weekly.json・vi.json は公開のままなので、のぞき見よけの鍵 */
+   毎回入れる(持ち主 2026-12-22「毎回がいいね」): 解除は覚えない(LK はメモリだけ)。今週のAI → 日経平均VI と続けて見る間は1回でよく、ほかの画面へ移る・閉じると鍵がかかり直る。前に端末に残していた mg-lk は消す。データの weekly.json・vi.json は公開のままなので、のぞき見よけの鍵 */
 const LK_H="9cb16c840902df8bfba914d190330f50f59cab0fbde6cdfddfaed48acd282459";
-function lkOK(){return LS.get("mg-lk")===LK_H}
+let LK=false;try{localStorage.removeItem("mg-lk")}catch(e){}
+function lkOK(){return LK}
 /* 案内は「6桁」と出すが、受け付けるのは決めた4桁だけ(持ち主の希望 2026-12-22)。鍵の画面には題名を出さない(持ち主 2026-12-22「ここの題名もなくそう」。見出しは読み上げとフォーカスのためだけ、画面には見えない) */
 function lkH(){return `<h2 id="nwt" tabindex="-1" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">パスワード</h2><div class="lk"><p>6桁のパスワードを入力してください</p><form id="lkf" autocomplete="off"><input id="lkp" type="password" inputmode="numeric" autocomplete="off" maxlength="20" aria-label="パスワード"><button type="submit">解除</button></form><p class="lke" id="lke" role="alert"></p></div>`}
 body.addEventListener("submit",e=>{if(e.target.id!=="lkf")return;e.preventDefault();const v=($("lkp")||{}).value||"",er=t=>{const x=$("lke");if(x)x.textContent=t};
  if(!(window.crypto&&crypto.subtle)){er("このブラウザでは解除できません");return}
  crypto.subtle.digest("SHA-256",new TextEncoder().encode("mg-lock:"+v.trim())).then(b=>{const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
-  if(h!==LK_H){er("パスワードが違います");const i=$("lkp");if(i){i.value="";i.focus()}return}LS.set("mg-lk",LK_H);render();body.scrollTop=0;wkSeen()}).catch(()=>er("解除できませんでした"))});
+  if(h!==LK_H){er("パスワードが違います");const i=$("lkp");if(i){i.value="";i.focus()}return}LK=true;render();body.scrollTop=0;wkSeen()}).catch(()=>er("解除できませんでした"))});
 function render(){
+ if(!VIM&&!W.on)LK=false;
  if((VIM||W.on)&&!lkOK()){body.innerHTML=lkH();return}
  if(VIM){body.innerHTML=`<h2 class="t" id="nwt" tabindex="-1">日経平均VI</h2><p class="up">日経平均の予想変動率(取引時間中は約15分ごとに更新)</p>`+viH();return}
  if(W.on){body.innerHTML=wkH();return}
@@ -266,7 +268,7 @@ function open(wk,sw,vi){
  try{sw?history.replaceState({nw:1},""):history.pushState({nw:1},"")}catch(e){}
  $("nwt")?.focus?.({preventScroll:true});
 }
-function close(fromPop){if(!N.open)return;N.open=false;$("nw").hidden=true;document.documentElement.style.overflow="";scrollTo(0,lastY);from.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.nw)try{history.back()}catch(e){}}
+function close(fromPop){LK=false;if(!N.open)return;N.open=false;$("nw").hidden=true;document.documentElement.style.overflow="";scrollTo(0,lastY);from.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.nw)try{history.back()}catch(e){}}
 wdock.addEventListener("click",e=>{e.preventDefault();hlOpen()});
 // 3つの切り替え: 押した画面へ(履歴は増やさない。閉じたら最初の画面の元の位置へ)。最後に見た画面を覚え、下のボタンで次もそこから開く
 /* 左下のボタンの順: ニュース → 先端技術 → AI・ガジェット → 日経平均VI → ニュース(持ち主の希望 2026-12-20) */
@@ -274,6 +276,7 @@ const HNX={hl:"tw",tw:"wk",wk:"vi",vi:"hl"},HNM={hl:"ニュース",wk:"AI・ガ�
 function hubSet(v){HCUR=v;hubDot()}
 function hubDot(){const n=HNX[HCUR],nw=n==="tw"?TWN:n==="wk"?WKN:false;for(const b of document.querySelectorAll(".hubn")){b.dataset.v=n;b.textContent=HNM[n];b.classList.toggle("new",nw);b.setAttribute("aria-label","次の画面: "+HNM[n]+(nw?"(新しいものあり)":""))}dockDot()}
 function hubGo(v){
+ if(v==="hl"||v==="tw")LK=false;
  if(v==="hl"){if(H.open)return;if(N.open){N.open=false;$("nw").hidden=true;hlOpen({y:lastY})}return}
  if(H.open){H.open=false;$("hl").hidden=true;$("hl").style.display="none";open(v==="wk",{y:hlY},v==="vi");return}
  if(N.open&&v!==HCUR){hubSet(v);VIM=v==="vi";wkMode(v==="wk");if(VIM&&Date.now()-VI.at>60000)viLoad();if(v==="tw"&&N.items[0]){LS.set("mg-nw-seen",N.items[0].date);badge()}}
