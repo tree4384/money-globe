@@ -222,8 +222,8 @@ let VIM=false;
    解除したらこの端末では開いたまま(localStorage mg-lk)。データの weekly.json・vi.json は公開のままなので、のぞき見よけの鍵 */
 const LK_H="9cb16c840902df8bfba914d190330f50f59cab0fbde6cdfddfaed48acd282459";
 function lkOK(){return LS.get("mg-lk")===LK_H}
-/* 鍵の画面には題名を出さない(持ち主 2026-12-22「ここの題名もなくそう」。見出しは読み上げとフォーカスのためだけ、画面には見えない) */
-function lkH(){return `<h2 id="nwt" tabindex="-1" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">パスワード</h2><div class="lk"><p>パスワードを入れると見られます。</p><form id="lkf" autocomplete="off"><input id="lkp" type="password" inputmode="numeric" autocomplete="off" maxlength="20" aria-label="パスワード"><button type="submit">解除</button></form><p class="lke" id="lke" role="alert"></p></div>`}
+/* 案内は「6桁」と出すが、受け付けるのは決めた4桁だけ(持ち主の希望 2026-12-22)。鍵の画面には題名を出さない(持ち主 2026-12-22「ここの題名もなくそう」。見出しは読み上げとフォーカスのためだけ、画面には見えない) */
+function lkH(){return `<h2 id="nwt" tabindex="-1" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">パスワード</h2><div class="lk"><p>6桁のパスワードを入力してください</p><form id="lkf" autocomplete="off"><input id="lkp" type="password" inputmode="numeric" autocomplete="off" maxlength="20" aria-label="パスワード"><button type="submit">解除</button></form><p class="lke" id="lke" role="alert"></p></div>`}
 body.addEventListener("submit",e=>{if(e.target.id!=="lkf")return;e.preventDefault();const v=($("lkp")||{}).value||"",er=t=>{const x=$("lke");if(x)x.textContent=t};
  if(!(window.crypto&&crypto.subtle)){er("このブラウザでは解除できません");return}
  crypto.subtle.digest("SHA-256",new TextEncoder().encode("mg-lock:"+v.trim())).then(b=>{const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
