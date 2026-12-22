@@ -120,7 +120,7 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 @media(prefers-reduced-motion:reduce){.ptr.run i{animation:none}}
 /* 下のバーの左のボタン(.hubn): 押すたびに ニュース → AI・ガジェット → 先端技術 → ニュース… と次の画面へ(2026-12-20 持ち主の希望)。文字は次の画面の名前。右は「閉じる」 */
 #nwbar>.pri,#hlbar>.pri{flex:0 0 96px!important;max-width:none!important;margin:0!important}
-.hubn{position:relative;white-space:nowrap}.hubn::after{content:" ›"}
+.hubn{position:relative;white-space:nowrap}.hubn::after{content:" ›"}.hubn.blank::after{content:none}
 .hubn.new::before{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#ffd84a}
 @media(max-width:359px){#nwbar>.pri,#hlbar>.pri{flex-basis:76px!important}}
 @media(min-width:760px){#nwbar,#hlbar{justify-content:center}#nwbar>.hubn,#hlbar>.hubn{flex:0 1 300px!important;margin:0!important}}
@@ -272,9 +272,9 @@ function close(fromPop){LK=false;if(!N.open)return;N.open=false;$("nw").hidden=t
 wdock.addEventListener("click",e=>{e.preventDefault();hlOpen()});
 // 3つの切り替え: 押した画面へ(履歴は増やさない。閉じたら最初の画面の元の位置へ)。最後に見た画面を覚え、下のボタンで次もそこから開く
 /* 左下のボタンの順: ニュース → 先端技術 → AI・ガジェット → 日経平均VI → ニュース(持ち主の希望 2026-12-20) */
-const HNX={hl:"tw",tw:"wk",wk:"vi",vi:"hl"},HNM={hl:"ニュース",wk:"AI・ガジェット",tw:"先端技術",vi:"日経平均VI"};let HCUR="hl";
+const HNX={hl:"tw",tw:"wk",wk:"vi",vi:"hl"},HNM={hl:"ニュース",wk:"",tw:"先端技術",vi:"日経平均VI"}/* 鍵のある今週のAIへのボタンは文字なし(持ち主 2026-12-22「左下の AI ガジェットっていう題名も空白に」。矢印・新しい印も出さない) */;let HCUR="hl";
 function hubSet(v){HCUR=v;hubDot()}
-function hubDot(){const n=HNX[HCUR],nw=n==="tw"?TWN:n==="wk"?WKN:false;for(const b of document.querySelectorAll(".hubn")){b.dataset.v=n;b.textContent=HNM[n];b.classList.toggle("new",nw);b.setAttribute("aria-label","次の画面: "+HNM[n]+(nw?"(新しいものあり)":""))}dockDot()}
+function hubDot(){const n=HNX[HCUR],nw=n==="tw"?TWN:n==="wk"?WKN:false;for(const b of document.querySelectorAll(".hubn")){b.dataset.v=n;b.textContent=HNM[n];b.classList.toggle("blank",!HNM[n]);b.classList.toggle("new",nw&&!!HNM[n]);b.setAttribute("aria-label",HNM[n]?"次の画面: "+HNM[n]+(nw?"(新しいものあり)":""):"次の画面")}dockDot()}
 function hubGo(v){
  if(v==="hl"||v==="tw")LK=false;
  if(v==="hl"){if(H.open)return;if(N.open){N.open=false;$("nw").hidden=true;hlOpen({y:lastY})}return}
