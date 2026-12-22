@@ -347,7 +347,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="hl-css">
 .hlq>b{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 10px;background:#e5383b;color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em}
 .hlqw{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
 .hlqs{display:inline-block;padding-left:100%;font-size:14px;font-weight:700;color:var(--ink);animation:hlq 14s linear infinite;will-change:transform}
-.hlqs a{color:inherit;text-decoration:underline;text-underline-offset:3px}.hlqs i{font-style:normal;color:#e5383b;margin:0 14px;font-size:10px;vertical-align:middle}
+.ntd{font-size:11px;font-weight:600;color:var(--sub);margin-right:6px}.hlqs a{color:inherit;text-decoration:underline;text-underline-offset:3px}.hlqs i{font-style:normal;color:#e5383b;margin:0 14px;font-size:10px;vertical-align:middle}
 @keyframes hlq{from{transform:translate3d(0,0,0)}to{transform:translate3d(-100%,0,0)}}
 @media(prefers-reduced-motion:reduce){.hlqw{overflow-x:auto}.hlqs{animation:none;padding-left:0}}
 .hlt.stk{box-shadow:0 -24px 0 0 var(--bg),0 -48px 0 0 var(--bg),0 1px 0 var(--line)}
@@ -408,15 +408,17 @@ function ntLoad(force){if(NT.loading||(!force&&Date.now()-NT.at<10000))return;co
 setInterval(()=>{if(H.open&&!document.hidden)ntLoad()},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&H.open)ntLoad(true)});setTimeout(()=>ntLoad(),2500);
 /* 速報の履歴(持ち主の希望 2026-12-20): 赤い「速報」を押すと、今までの速報を新しい順に小さな吹き出しで出す。外を押すと閉じる */
 function ntLog(){const o=document.getElementById("ntlp");if(o){o.remove();return}const L=ntNow(),q=document.querySelector("#hlbd>.hlq");if(!q||!L.length)return;
- /* 持ち主の希望(2026-12-20): 履歴ではなく、いま流れている文の全文だけを出す */
+ /* いま流れている文(3件まで)の全文を、入れた日と一緒に出す */
  const d=document.createElement("div");d.id="ntlp";d.setAttribute("role","dialog");d.setAttribute("aria-label","速報の全文");
- d.innerHTML=L.map(x=>`<p class="ntlt">${esc(String(x.t).trim().slice(0,300))}</p>`).join("");
+ d.innerHTML=L.map(x=>`<p class="ntlt"><small class="ntd">${(d=>(d.getMonth()+1)+"/"+d.getDate())(new Date(x.at))}</small>${esc(String(x.t).trim().slice(0,300))}</p>`).join("");
  q.insertAdjacentElement("afterend",d)}
 document.addEventListener("pointerdown",e=>{const o=document.getElementById("ntlp");if(o&&!e.target.closest("#ntlp,#ntlb"))o.remove()},true);
 function ntNow(){const now=Date.now();return NT.items.filter(x=>{const t=Date.parse(x.at),h=x.h===0?Infinity:Math.min(168,Math.max(1,+x.h||24));return isFinite(t)&&t<=now+300000&&now<t+h*3600e3}).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,3)}
 function ntH(){const now=Date.now(),L=ntNow();
  if(!L.length)return"";
- const tx=L.map(x=>{const t=esc(x.t.trim().replace(/\s+/g," ").slice(0,300));return url(x.u)?`<a href="${esc(url(x.u))}" target="_blank" rel="noopener">${t}</a>`:t}).join('<i aria-hidden="true">◆</i>'),n=L.reduce((a,x)=>a+x.t.trim().length,0)+L.length*3;
+ const md=x=>(d=>(d.getMonth()+1)+"/"+d.getDate())(new Date(x.at));
+ /* 3件まで(持ち主 2026-12-22「履歴は三件分まで表示」): 2件目からは文の前に入れた日を付ける */
+ const tx=L.map((x,i)=>{const t=(i?`<small class="ntd">${md(x)}</small>`:"")+esc(x.t.trim().replace(/\s+/g," ").slice(0,300));return url(x.u)?`<a href="${esc(url(x.u))}" target="_blank" rel="noopener">${t}</a>`:t}).join('<i aria-hidden="true">◆</i>'),n=L.reduce((a,x)=>a+x.t.trim().length,0)+L.length*3;
  /* 画面を描き直しても(見出しの読み込み・分類の切り替え)、流れを最初からやり直さない: 流し始めた時刻を覚え、その続きの位置から始める */
  const du=Math.max(9,Math.round(6+n*.28));if(NTK.k!==tx){NTK.k=tx;NTK.t0=now}const dl=-(((now-NTK.t0)/1000)%du).toFixed(2);
  return `<div class="hlq" role="marquee" aria-label="速報"><b role="button" tabindex="0" id="ntlb" aria-label="速報の全文を見る" aria-haspopup="dialog">${(d=>(d.getMonth()+1)+"/"+d.getDate())(new Date(L[0].at))} 速報</b><div class="hlqw"><span class="hlqs" style="animation-duration:${du}s;animation-delay:${dl}s">${tx}</span></div></div>`}

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""持ち主からの「速報」を notice.json に足す(ニュースの画面の分類ボタンの上を、1行で右から左へ流れる)。履歴は残さない(公開ファイルに前の文を残さないため。2026-12-21)。
+"""持ち主からの「速報」を notice.json に足す(ニュースの画面の分類ボタンの上を、1行で右から左へ流れる)。新しいものから3件まで残して、◆でつないで流す(持ち主の希望 2026-12-22「履歴は三件分まで表示」)。4件目より古いものは消す。
 使い方: python3 -I tools/notice_add.py notice.json "文" [出しておく時間(はじめ0=次に入れかえるまで)] [https のリンク]
 文を "" にすると、今出ているお知らせを全部消す。
-今出ている速報の言い回しを直すだけのときは、最後に fix を付けてもよい(今は履歴がないので、付けても付けなくても同じ)。
+今出ている速報の言い回しを直すだけのときは、最後に fix を付ける(件数を増やさず、いちばん新しいものを書きかえる。持ち主「修正するものについては別に履歴出さないで」)。
   例: python3 -I tools/notice_add.py notice.json "直した文" 0 "" fix
 公開ページなので、名前・連絡先などは書かない。"""
 import json,sys,datetime
@@ -22,6 +22,9 @@ def main():
     if link and not link.startswith("https://"): sys.exit("見送り: リンクは https:// だけ")
     it={"t":text,"at":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),"h":hours}
     if link: it["u"]=link
-    items=[it]  # 1行しか流れないので、前の速報は入れかえる
+    if fix and items:
+        items.sort(key=lambda x:x.get("at",""),reverse=True);it["at"]=items[0].get("at",it["at"]);items=[it]+items[1:3]  # 直すだけ: 入れた日はそのまま
+    else:
+        items.sort(key=lambda x:x.get("at",""),reverse=True);items=([it]+items)[:3]
     json.dump({"items":items},open(path,"w",encoding="utf-8"),ensure_ascii=False,indent=1);print("足した:",text,f"({hours}時間)" if hours else "(次に入れかえるまで)")
 main()
