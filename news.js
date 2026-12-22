@@ -107,7 +107,8 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 .nwch button span{font-weight:500;color:var(--sub);margin-left:4px;font-size:12px}
 .nwch button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.nwch button[aria-pressed=true] span{color:inherit}
 #nwq{width:100%;min-height:42px;font:inherit;font-size:16px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.nwmsg{padding:30px 0;color:var(--sub)}.nwmsg b{display:block;color:var(--ink)}
+.nwmsg{padding:30px 0;color:var(--sub)}
+.lk{padding:26px 0;color:var(--sub)}.lk form{display:flex;gap:8px;margin-top:12px}.lk input{flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;letter-spacing:.2em}.lk button{flex:none;height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:15px}.lke{min-height:1.4em;margin-top:8px;color:#e5383b;font-size:13px}.nwmsg b{display:block;color:var(--ink)}
 .nwft{margin:22px 0 0;font-size:12px;color:var(--sub)}
 #nwbar{display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)}body.vshort #nwbar,body.vshort #hlbar{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))!important}
 #nwbar>button{flex:1;min-height:42px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600}
@@ -217,7 +218,17 @@ function chipsH(){
 }
 // VIM: 日経平均VIだけのページ(2026-12-20 持ち主の希望で、先端技術ウォッチの上から別のページに分けた)
 let VIM=false;
+/* 鍵(持ち主の希望 2026-12-22「この画面(今週のAI)と次の日経VIはパスワードを解除したら見れるように」): 文字のままは置かず、SHA-256 の値だけ。
+   解除したらこの端末では開いたまま(localStorage mg-lk)。データの weekly.json・vi.json は公開のままなので、のぞき見よけの鍵 */
+const LK_H="9cb16c840902df8bfba914d190330f50f59cab0fbde6cdfddfaed48acd282459";
+function lkOK(){return LS.get("mg-lk")===LK_H}
+function lkH(t){return `<h2 class="t" id="nwt" tabindex="-1">${t}</h2><div class="lk"><p>パスワードを入れると見られます。</p><form id="lkf" autocomplete="off"><input id="lkp" type="password" inputmode="numeric" autocomplete="off" maxlength="20" aria-label="パスワード"><button type="submit">解除</button></form><p class="lke" id="lke" role="alert"></p></div>`}
+body.addEventListener("submit",e=>{if(e.target.id!=="lkf")return;e.preventDefault();const v=($("lkp")||{}).value||"",er=t=>{const x=$("lke");if(x)x.textContent=t};
+ if(!(window.crypto&&crypto.subtle)){er("このブラウザでは解除できません");return}
+ crypto.subtle.digest("SHA-256",new TextEncoder().encode("mg-lock:"+v.trim())).then(b=>{const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  if(h!==LK_H){er("パスワードが違います");const i=$("lkp");if(i){i.value="";i.focus()}return}LS.set("mg-lk",LK_H);render();body.scrollTop=0;wkSeen()}).catch(()=>er("解除できませんでした"))});
 function render(){
+ if((VIM||W.on)&&!lkOK()){body.innerHTML=lkH(VIM?"日経平均VI":"今週のAI・ガジェット・展示会");return}
  if(VIM){body.innerHTML=`<h2 class="t" id="nwt" tabindex="-1">日経平均VI</h2><p class="up">日経平均の予想変動率(取引時間中は約15分ごとに更新)</p>`+viH();return}
  if(W.on){body.innerHTML=wkH();return}
  const hm=v=>{const t=new Date(v);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
@@ -274,7 +285,7 @@ const wbtn=wdock;
 function wkDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");if(!m)return esc(d);const t=new Date(+m[1],m[2]-1,+m[3]);return `${+m[2]}/${+m[3]}(${WD[t.getDay()]})`}
 function wkA(t,u){const h=url(u);return h?`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}
 function wkBadge(){const d=W.weeks[0]?.date||"";WKN=!!d&&d>(LS.get("mg-wk-seen")||"");hubDot()}
-function wkSeen(){if(W.on&&W.weeks[0]){LS.set("mg-wk-seen",W.weeks[0].date);wkBadge()}}
+function wkSeen(){if(W.on&&W.weeks[0]&&lkOK()){LS.set("mg-wk-seen",W.weeks[0].date);wkBadge()}}
 function wkLoad(){
  if(W.loading)return W.loading;
  if(!W.weeks.length)W.st="load";
