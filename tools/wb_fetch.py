@@ -6,7 +6,7 @@ BASE = "https://api.worldbank.org/v2/country/all/indicator/BX.KLT.DINV.CD.WD?dat
 def get(page):
     for i in range(6):
         try:
-            return json.loads(urllib.request.urlopen(urllib.request.Request(BASE + str(page), headers={"User-Agent": "money-globe"}), timeout=90).read())
+            return json.loads(urllib.request.urlopen(urllib.request.Request(BASE + str(page), headers={"User-Agent": "data-fetch-tools"}), timeout=90).read())
         except Exception as e:
             print("ERR", page, e, flush=True); time.sleep(10 * (i + 1))
     raise SystemExit(1)

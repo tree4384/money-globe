@@ -2,7 +2,7 @@
 import csv, io, json, urllib.request
 BASE = "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/"
 def rows(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 money-globe"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 data-fetch-tools"})
     t = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
     out = []
     for r in csv.reader(io.StringIO(t)):

@@ -8,7 +8,7 @@
 import json,re,sys,urllib.request
 B="https://www.jma.go.jp/bosai/"
 def get(u):
-    with urllib.request.urlopen(urllib.request.Request(B+u,headers={"User-Agent":"money-globe-tools/1.0"}),timeout=40) as r:return r.read().decode("utf-8")
+    with urllib.request.urlopen(urllib.request.Request(B+u,headers={"User-Agent":"data-fetch-tools/1.0"}),timeout=40) as r:return r.read().decode("utf-8")
 A=json.loads(get("common/const/area.json"));F=json.loads(get("forecast/const/forecast_area.json"))
 # 2つの区域にまたがる市町村は、役所のあるほう
 MAIN={"01208":"013020","01346":"017010","04100":"040010","04213":"040010","04215":"040010","04421":"040010","07203":"070010","07344":"070010","20215":"200020","23211":"230010","25201":"250010","29207":"290010","42202":"420020","42212":"420010"}

@@ -18,7 +18,7 @@ JST = datetime.timezone(datetime.timedelta(hours=9))
 
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "money-globe-videos/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "data-fetch-tools/1.0"})
     for i in range(3):
         try:
             with urllib.request.urlopen(req, timeout=40) as r:

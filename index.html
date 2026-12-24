@@ -282,7 +282,7 @@ html::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 #yrv{color:#2f4a68;text-shadow:0 0 3px rgba(255,255,255,.9),0 0 8px rgba(255,255,255,.7)}
 .vth .vnx{background:#c8323a}
 #legend{color:#3d4756;text-shadow:0 0 3px #fff,0 0 6px #fff}
-#gbtn button{background:rgba(255,255,255,.92)}#gbtn #play{color:#fff}#clo{background:rgba(255,255,255,.92)}
+#gbtn button{background:rgba(255,255,255,.92)}#gbtn #play{color:#fff}body.mfull #clo{background:rgba(255,255,255,.92)}
 body.mfull #globe{background:#cfe4f3}#globe .sea{fill:#cfe4f3}
 #globe .land,#globe .lo{stroke:#fff}#globe .land.on,#globe .lo.on{stroke:#0b1f3a}
 #globe .sdd{fill:#141a22;stroke:#fff}#globe .sd.on .sdd{fill:#0b5bd3}#globe .lb{fill:#141a22;stroke:rgba(255,255,255,.9)}
@@ -559,19 +559,30 @@ function yrData(y){if(YDC[y])return YDC[y];var F=WORLD_TRADE.years[y].flows,pr={
 F.forEach(function(f){var a=f[0]<f[1]?f[0]:f[1],b=a===f[0]?f[1]:f[0];pr[a+"|"+b]=(pr[a+"|"+b]||0)+f[2];fl[f[0]+">"+f[1]]=f[2]});
 var T=WORLD_TOT,ti=T.years.indexOf(+y),tot={};Object.keys(T.c).forEach(function(k){var c=T.c[k],x=c.x[ti],m=c.m[ti];if(x!=null||m!=null)tot[k]=(x||0)+(m||0)});
 return YDC[y]={pr:pr,fl:fl,tot:tot}}
+/* 主要16か国以外の国の線(持ち主 2026-12-21「国を選択すると、線の流れが変わる国と変わらない国がある」): partners.json(主要16か国が報告した、その国との輸出・輸入)を、はじめて選んだときに読む */
+var PT={st:-1,d:null},PTM={};WORLD_TRADE.years[YEARS[0]]&&Object.keys(WORLD_TRADE.years[YEARS[YEARS.length-1]].tot).concat(Object.keys(WORLD_TRADE.years[YEARS[0]].tot)).forEach(function(k){PTM[k]=1});
+function ptOn(k){return !!k&&!PTM[k]}
+function ptLoad(){if(PT.st===0||PT.st===1)return;PT.st=0;fetch("partners.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j||!j.p||!j.c||!j.y)throw 0;PT.d=j;PT.st=1;PT.c={}},function(){PT.st=-1;PT.t=Date.now()}).then(function(){if(ptOn(SEL)){if(PLAYT)drawAt(TF);else render()}})}
+/* その国・その年の [[主要国, 輸出(その国→主要国), 輸入(主要国→その国)],…]。データが無い年は null */
+function ptRow(k,y){if(!PT.d)return null;var q=k+"|"+y;if(q in PT.c)return PT.c[q];var i=PT.d.y.indexOf(+y),a=PT.d.c[k],s=a&&i>=0?a[i]:"",r=null;
+if(s){var h=s.split("|"),x=h[0].split(","),m=(h[1]||"").split(",");r=PT.d.p.map(function(n,j){return [n,+x[j]||0,+m[j]||0]}).filter(function(v){return v[1]||v[2]})}return PT.c[q]=r}
+function ptFl(k,y){var o={};(ptRow(k,y)||[]).forEach(function(v){if(v[1])o[k+">"+v[0]]=v[1];if(v[2])o[v[0]+">"+k]=v[2]});return o}
+/* 線の端の位置: PLACES に無い国は、地図の国の形の中心 */
+var PCC={};function PC(k){if(P(k))return P(k);if(k in PCC)return PCC[k];if(!COUNTRIES||!MAP)return null;var f=COUNTRIES.filter(function(x){return x.properties.n===EN[k]})[0],c=f&&f.__c&&isFinite(f.__c[0])?MAP.proj.invert(f.__c):null;return PCC[k]=c?[c[1],c[0],k]:null}
 /* 線は同じ組み合わせなら同じ部品を使いまわし、太さと色だけ書きかえる(作り直さないのでなめらか) */
 var AOBJ={};
 function drawAt(tf){var i0=Math.max(0,Math.min(YEARS.length-1,Math.floor(tf+1e-6))),i1=Math.min(YEARS.length-1,i0+1),u=Math.max(0,Math.min(1,tf-i0)),A=yrData(YEARS[i0]),B=yrData(YEARS[i1]),C=yrData(YR||YEARS[i0]),Y=YR||YEARS[i0];
 function mix(m,n,k){return (m[k]||0)*(1-u)+(n[k]||0)*u}
 function keys(m,n){var o={};Object.keys(m).concat(Object.keys(n)).forEach(function(k){o[k]=1});return Object.keys(o)}
 var sum={};keys(A.tot,B.tot).forEach(function(k){sum[k]=mix(A.tot,B.tot,k)});setHeat(sum);
-var selF=SEL&&keys(A.fl,B.fl).some(function(k){var ab=k.split(">");return ab[0]===SEL||ab[1]===SEL});
+var pt=ptOn(SEL),fA=A.fl,fB=B.fl,fC=C.fl;if(pt){if(PT.st===1){fA=ptFl(SEL,YEARS[i0]);fB=ptFl(SEL,YEARS[i1]);fC=ptFl(SEL,Y)}else if(PT.st<0&&!(Date.now()-PT.t<15000))ptLoad()}
+var selF=pt?PT.st===1:SEL&&keys(fA,fB).some(function(k){var ab=k.split(">");return ab[0]===SEL||ab[1]===SEL});
 var it=[];
-if(selF){keys(A.fl,B.fl).forEach(function(k){var ab=k.split(">");if(ab[0]!==SEL&&ab[1]!==SEL)return;it.push({k:"d:"+k,a:ab[0],b:ab[1],v:mix(A.fl,B.fl,k),out:ab[0]===SEL,tip:ab[0]+"→"+ab[1]+" "+oku(C.fl[k]||0)+"("+Y+"年)"})})}
+if(selF){keys(fA,fB).forEach(function(k){var ab=k.split(">");if(ab[0]!==SEL&&ab[1]!==SEL)return;it.push({k:"d:"+k,a:ab[0],b:ab[1],v:mix(fA,fB,k),out:ab[0]===SEL,tip:ab[0]+"→"+ab[1]+" "+oku(fC[k]||0)+"("+Y+"年)"})})}
 else keys(A.pr,B.pr).forEach(function(k){var ab=k.split("|");it.push({k:"p:"+k,a:ab[0],b:ab[1],v:mix(A.pr,B.pr,k),tip:ab[0]+"⇄"+ab[1]+" 二国間貿易額 "+oku(C.pr[k]||0)+"("+Y+"年)"})});
 it.sort(function(x,y){return y.v-x.v});if(!selF)it=it.slice(0,45);
 var mx=it.length?it[0].v:1,list=[];
-it.forEach(function(q){if(!(q.v>0))return;var a=P(q.a),b=P(q.b);if(!a||!b)return;var o=AOBJ[q.k]||(AOBJ[q.k]={key:q.k,a:a,b:b,t:2200+Math.random()*1600});
+it.forEach(function(q){if(!(q.v>0))return;var a=PC(q.a),b=PC(q.b);if(!a||!b)return;var o=AOBJ[q.k]||(AOBJ[q.k]={key:q.k,a:a,b:b,t:2200+Math.random()*1600});
  var t=Math.sqrt(q.v/mx),c1;if(selF)c1=LT()?(q.out?"rgba(200,95,20,.95)":"rgba(8,140,98,.95)"):(q.out?"rgba(255,159,90,.95)":"rgba(79,209,165,.95)");else c1=hcol(.25+.75*t,.95);
  o.w=.5+3.2*t;o.c1=c1;o.tip=q.tip;o.rev=!selF&&mix(A.fl,B.fl,q.b+">"+q.a)>mix(A.fl,B.fl,q.a+">"+q.b);list.push(o)});
 mapArcs(list)}
@@ -663,7 +674,7 @@ h+='<div class="list" style="margin-top:12px">'+lh("fdi",'対内直接投資('+F
 if(!COL.fdi)d2.rows.forEach(function(r,i){var on=SEL===r[0];h+='<button type="button" class="row'+(on?' on':'')+'" data-k="'+esc(r[0])+'"><div class="rt"><span class="rk">'+(i+1)+'</span><span class="n">'+esc(r[0])+'</span><span class="v">'+usdM(r[1])+'</span></div><div class="bars"><div class="bar"><i style="width:'+(100*r[1]/mx2).toFixed(1)+'%;background:rgb(150,220,255)"></i></div></div></button>'});
 h+='</div>';
 h+=srcHTML(T,esc(T.note));
-h+=srcHTML(d,esc(d.note)+'線は二国間貿易額の上位45組を表示しています(国を選択した場合は、その国の全取引を表示します)。');
+h+=srcHTML(d,esc(d.note)+'線は二国間貿易額の上位45組を表示しています(国を選択した場合は、その国の線だけを表示します。主要16か国以外の国は、主要16か国が報告したその国との輸入・輸出から作った、主要16か国との線です)。');
 h+=srcHTML(d2,'対内直接投資は、企業買収・工場新設などによる海外からの資本流入です。投資元の国別内訳は公表されていないため、地図の線ではなく一覧で表示しています。'+esc(d2.note));
 h+='<p class="src">相場の出典: TradingView(ウィジェット。価格は TradingView の配信) / 国債金利: 財務省「国債金利情報」(前営業日の値) / 為替レート: '+esc(LIVE.fx.src)+'</p>';
 h+='<p class="src">日本の預金金利・マネタリーベース: このサービスは、日本銀行時系列統計データ検索サイトのAPI 機能を使用しています。サービスの内容は日本銀行によって保証されたものではありません。</p>';
@@ -675,17 +686,19 @@ function pct(a,b){return (a!=null&&b)?((a/b-1)*100):null}
 /* 国の情報(地図の下のカードと、一覧の行の中で同じもの) */
 function ciBody(k,D){var c=WORLD_TOT.c[k],ti=D.ti,x=D.xs[k],m=D.ms[k],px=c&&ti>0?c.x[ti-1]:null,pm=c&&ti>0?c.m[ti-1]:null,fx=fxOf(k),h="";
 function v(t,val,ch){return '<div data-h="'+({"輸出":"x","輸入":"m"}[t]||"")+'"><small>'+t+'</small><b>'+(val==null?'—':oku(val))+'</b>'+(ch==null?'':'<i class="'+(ch>=0?'up':'dn')+'">前年比 '+(ch>=0?'+':'')+ch.toFixed(1)+'%</i>')+'</div>'}
-var o3=D.F.filter(function(f){return f[0]===k}).slice(0,2),i3=D.F.filter(function(f){return f[1]===k}).slice(0,2);
+var pr=ptOn(k)?ptRow(k,YR):null,o3=pr?pr.filter(function(v){return v[1]}).sort(function(a,b){return b[1]-a[1]}).slice(0,2).map(function(v){return [k,v[0],v[1]]}):D.F.filter(function(f){return f[0]===k}).slice(0,2),i3=pr?pr.filter(function(v){return v[2]}).sort(function(a,b){return b[2]-a[2]}).slice(0,2).map(function(v){return [v[0],k,v[2]]}):D.F.filter(function(f){return f[1]===k}).slice(0,2);
 if(x==null&&m==null){var j=-1;if(c)for(var q=ti-1;q>=0;q--)if(c.x[q]!=null||c.m[q]!=null){j=q;break}
  h+='<p>この年の貿易統計は国連に報告されていません。'+(j>=0?'<br>最後の報告は'+WORLD_TOT.years[j]+'年(輸出 '+(c.x[j]==null?'—':oku(c.x[j]))+'、輸入 '+(c.m[j]==null?'—':oku(c.m[j]))+')です。':'')+'</p>'}
 else{var bal=(x||0)-(m||0);h+='<div class="cg">'+v("輸出",x,pct(x,px))+v("輸入",m,pct(m,pm))+'<div data-h="b"><small>貿易収支</small><b class="'+(bal>=0?'up':'dn')+'">'+(bal>=0?'+':'−')+oku(Math.abs(bal))+'</b></div></div>'}
 h+=cstat(k);
-var ex=[];if(o3.length)ex.push('主な輸出先: '+o3.map(function(f){return esc(sn(f[1]))+' '+oku(f[2])}).join('、'));
-/* 輸入元は、主要16か国が報告した輸出から見たもの */
+var ex=[];if(o3.length)ex.push('主な輸出先'+(pr?'(主要16か国)':'')+': '+o3.map(function(f){return esc(sn(f[1]))+' '+oku(f[2])}).join('、'));
+/* 輸入元は、主要16か国が報告した輸出から見たもの。主要16か国以外の国の輸出先は、主要16か国が報告した輸入から見たもの(partners.json) */
 if(i3.length)ex.push('主な輸入元(主要16か国): '+i3.map(function(f){return esc(sn(f[0]))+' '+oku(f[2])}).join('、'));
+if(ptOn(k)&&PT.st<0&&PT.t)ex.push('この国の線を読み込めませんでした(もう一度選ぶと読み直します)');
+if(ptOn(k)&&PT.st===1&&!pr)ex.push('主要16か国との貿易の線: この年のデータなし');
 if(D.FD[k])ex.push('対内直接投資('+FDIY+'年): '+usdM(D.FD[k]));
 var cs=csrc(k);if(cs)ex.push(cs);
-if(fx)ex.push('為替レート: 1'+CURJ[fx.c]+' '+fx.y+(fx.ch==null?'':'(前日比 '+(fx.ch>=0?'+':'')+fx.ch.toFixed(2)+'%)'));
+if(fx)ex.push('為替レート(最新'+(/^\d{4}-\d\d-\d\d/.test(LIVEV.fx.date||"")?' '+(+LIVEV.fx.date.slice(5,7))+'/'+(+LIVEV.fx.date.slice(8,10)):'')+'): 1'+CURJ[fx.c]+' '+fx.y+(fx.ch==null?'':'(前日比 '+(fx.ch>=0?'+':'')+fx.ch.toFixed(2)+'%)'));
 if(ex.length)h+='<p><span>'+ex.join('</span><span>')+'</span></p>';
 return h}
 /* 国の指標(4列×2段)。上段: 政策金利・物価上昇率・失業率・経済成長率、下段: GDP・1人あたりGDP・人口・政府債務。
@@ -722,7 +735,7 @@ function mlab(d,long){var y=d.slice(0,4),q=d[5]==="Q"?{1:"1-3",2:"4-6",3:"7-9",4
 fetch("policy.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(j&&j.rates&&typeof j.rates==="object"){PLCY=j.rates;if(SEL)render()}}).catch(function(){});
 /* マスの説明。政策金利は、その値の中身(BIS の COMPILATION 欄)と時点を足す。ユーロ圏は 2024年9月から中銀預金金利、それより前は主要リファイナンス金利。
    米国は 2008年12月から誘導目標の範囲の中央値。中国は 2019年8月から1年物LPR(それより前は1年物の貸出基準金利)。320px でも3行に収まる長さにする */
-function chint(k,h){var t=CHINT[h]||"";if(/^[xmb]$/.test(h))return t;if(h!=="r"){var o=mget(k,h);if(o)return t+mlab(o.d,true)+"の値("+(o.d[5]==="Q"?"前年同期比":/^(cp|ms|mb)$/.test(h)?"前年同月比":"月の値")+"。"+esc(o.s)+")。";
+function chint(k,h){var t=CHINT[h]||"";if(/^[xmb]$/.test(h))return t;if(h!=="r"){var o=mget(k,h);if(o)return t+mlab(o.d,true)+"の値("+(o.d[5]==="Q"?(/^(gr|cp|ms|mb)$/.test(h)?"前年同期比":"四半期の値"):/^(cp|ms|mb)$/.test(h)?"前年同月比":"月の値")+"。"+esc(o.s)+")。";
 if(/^(dep|lt|ms|mb)$/.test(h))return t+(mlast()?"この国の値は公表されていないか、取れていません。":"最新の年を見ているときだけ出します。");return t}var s=window.CSTAT&&CSTAT.c[k],q=s&&rval(s,k),y=q&&q.v?q.v[1]:+YR,e=EUROA[k];
 if(k==="米国")t+=y>=2008?"米国はFRBの誘導目標の範囲の中央値です。":"米国はFRBの誘導目標です。";
 else if(e&&y>=e)t+=y>=2024?"ユーロ圏はECBの中銀預金金利です。":"ユーロ圏はECBの主要リファイナンス金利です。";
@@ -846,12 +859,12 @@ if(RK.st!==1)return '<div class="rk"><p class="rkt">渡航の危険レベル</p>
 var v=RK.c[k];if(!v)return '<div class="rk"><p class="rkt">渡航の危険レベル</p><p class="rkn">この国・地域のデータはありません。</p><p class="cws">'+top+'</p></div>';
 var ok=function(a){return Array.isArray(a)?a.filter(function(n){return n>=1&&n<=4}).sort():[]},lv=ok(v.lv),inf=ok(v.inf),
 row=function(nm,a,tx){if(!a.length)return '';var mx=a[a.length-1];/* 国の中でレベルが分かれているときは「レベル1〜4」と幅で出す(持ち主「インドは全部レベル4なの？」2026-12-20。いちばん高いレベルだけだと国全体がそう見える) */
-return a.length>1?'<p class="rkl"><span class="rkb l'+mx+'">'+nm+' レベル'+a[0]+'〜'+mx+'</span><span>地域で違います。<small>低い所はレベル'+a[0]+'「'+tx[a[0]]+'」、いちばん高い所はレベル'+mx+'「'+tx[mx]+'」。どの地域かは下の外務省のページで。</small></span></p>':'<p class="rkl"><span class="rkb l'+mx+'">'+nm+' レベル'+mx+'</span><span>'+tx[mx]+'</span></p>'},
+return a.length>1?'<p class="rkl"><span class="rkb l'+mx+'">'+nm+' レベル'+a[0]+'〜'+mx+'</span><span>地域で違います。<small>出ているのはレベル'+a[0]+'「'+tx[a[0]]+'」からレベル'+mx+'「'+tx[mx]+'」まで。レベルが出ていない地域があることもあります。どの地域かは下の外務省のページで。</small></span></p>':'<p class="rkl"><span class="rkb l'+mx+'">'+nm+' レベル'+mx+'</span><span>'+tx[mx]+'<small>国全体か一部の地域かは、下の外務省のページで。</small></span></p>'},
 h='<div class="rk"><p class="rkt">渡航の危険レベル<small>外務省</small></p>'+(lv.length||inf.length?row("危険",lv,RKN)+row("感染症",inf,RKN):'<p class="rkl"><span class="rkb l0">危険情報なし</span><span>危険情報は出ていません。</span></p>'),
 d=/^\d{4}-\d\d-\d\d$/.test(v.d||"")?v.d.split("-"):null,u=typeof v.u==="string"&&v.u.indexOf("https://www.anzen.mofa.go.jp/")===0?v.u:"";
 return h+'<p class="cws">'+(u?lk(u,"外務省の危険情報を読む"):top)+'<span>'+(d&&lv.length?+d[0]+'年'+(+d[1])+'月'+(+d[2])+'日 発出。':'')+'出典: 外務省 海外安全情報オープンデータを加工して作成'+(RK.got?'('+esc(RK.got.replace(/^(\d{4})-0?(\d+)-0?(\d+)$/,"$2/$3"))+' 確認)':'')+'</span></p></div>'}
 /* その国の最近のようす(持ち主の希望 2026-12-20「その国の今が分かるように」): 外務省オープンデータの、大使館の領事メール・スポット情報などの見出し(risk.json の n。60日以内・新しい順に4件) */
-function knHTML(k,lk){if(k==="日本"||RK.st!==1)return '';var v=RK.c[k],a=v&&Array.isArray(v.n)?v.n:[];
+function knHTML(k,lk){if(k==="日本"||RK.st!==1)return '';var v=RK.c[k];if(!v)return '';/* データの無い国・地域は、上の危険レベルに「データはありません」と出るので出さない */var a=Array.isArray(v.n)?v.n:[];
 var li=a.slice(0,4).map(function(x){if(!Array.isArray(x)||typeof x[1]!=="string")return '';var d=/^\d{4}-(\d\d)-(\d\d)$/.exec(x[0]||""),u=typeof x[2]==="string"&&x[2].indexOf("https://www.anzen.mofa.go.jp/")===0?x[2]:"";
  return '<li>'+(d?'<small>'+(+d[1])+'/'+(+d[2])+'</small>':'')+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(x[1])+'</a>':esc(x[1]))+'</li>'}).join("");
 return '<div class="kn"><p class="rkt">最近のようす<small>大使館・外務省のお知らせ</small></p>'+(li?'<ul>'+li+'</ul>':'<p class="rkn">この60日のお知らせはありません。</p>')+'</div>'}
@@ -927,12 +940,12 @@ $("ysl").addEventListener("change",function(){ysGo(+this.value)});$("yprev").add
    もとは気象庁ホームページの予報(全国 010000.json・府県ごと・3時間ごと VPFD)。対応表 wx.json は tools/wx_build.py で作る。
    位置情報: ボタンを押したときだけ聞く。緯度経度(小数3けた)は市区町村を調べるために国土地理院の住所変換へ送るだけで、しまわない。端末に残すのは予報の区域と市区町村名だけ(localStorage mg-wx {c,n})。
    許可しない人は「地域を選ぶ」から。全国の地図の地点を押すと、その地点の予報を上に出す(しまわない) */
-var WX={t:null,nat:null,nt:0,o:{},v:{},me:null,see:null,day:0,msg:"",busy:false,err:false};
+var WX={t:null,nat:null,nt:0,o:{},v:{},me:null,see:null,day:0,msg:"",te:false,busy:false,err:false};
 try{var wm=JSON.parse(localStorage.getItem("mg-wx")||"null");if(wm&&/^\d{6}$/.test(wm.c))WX.me={c:wm.c,n:String(wm.n||"").slice(0,30)}}catch(e){}
 var WXJ="https://www.jma.go.jp/bosai/",WXC=[["札幌","016010","016000",141.35,43.06,-6,-14],["釧路","014020","014100",144.38,42.98,-2,-14],["青森","020010","020000",140.74,40.82,-6,-2],["仙台","040010","040000",140.87,38.27,24,-4],["新潟","150010","150000",139.04,37.92,-8,-24],["金沢","170010","170000",136.65,36.56,-18,-22],["東京","130010","130000",139.7,35.69,26,8],["名古屋","230010","230000",136.9,35.18,8,40],["大阪","270000","270000",135.5,34.69,-6,52],["広島","340010","340000",132.46,34.4,-6,-30],["高知","390010","390000",133.53,33.56,-16,40],["福岡","400010","400000",130.4,33.59,-14,-22],["鹿児島","460010","460100",130.56,31.6,-6,10],["那覇","471010","471000",0,0,0,0]];
 function wxToday(){return new Date(Date.now()+324e5).toISOString().slice(0,10)}
 function wxGet(u){var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},12000);return fetch(u,ac?{signal:ac.signal}:{}).then(function(r){if(!r.ok)throw 0;return r.json()}).finally(function(){clearTimeout(tm)})}
-function wxTab(){return WX.t?Promise.resolve(WX.t):fetch("wx.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return WX.t=j})}
+function wxTab(){return WX.t?Promise.resolve(WX.t):fetch("wx.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){WX.t=j;if(WX.te)wxLoc();return j})}
 function wxArr(x){return Array.isArray(x)?x:x?[x]:[]}
 /* 気象庁の1つの府県の予報 → 日ごと [{d,w 天気コード,x 文,p 降水確率の最大,hi,lo}](きょうから7日) */
 function wxDays(srf,week,c10,st){var D={},g=function(t){var d=t.slice(0,10);return D[d]||(D[d]={d:d,w:"",x:"",p:null,hi:null,lo:null})},
@@ -959,9 +972,9 @@ function wxHm(s){var m=/^\d{4}-(\d\d)-(\d\d)T(\d\d)/.exec(s||"");return m?(+m[1]
 /* 上のカード: 選んだ地域 */
 function wxLocHTML(){var L=WX.see||WX.me,T=WX.t,sel='<label class="wxs"><span>地域を選ぶ</span><select id="wxsel" aria-label="地域を選ぶ"><option value="">地域を選ぶ</option>'+(T?(function(){var g={},o=[];Object.keys(T.c).forEach(function(k){var p=T.c[k][3];if(!g[p]){g[p]=[];o.push(p)}g[p].push(k)});return o.map(function(p){return '<optgroup label="'+esc(p)+'">'+g[p].map(function(k){return '<option value="'+k+'">'+esc(T.c[k][0]===p?p:p.replace(/地方$/,"")+" "+T.c[k][0])+'</option>'}).join("")+'</optgroup>'}).join("")})():"")+'</select></label>',
  geo='<button type="button" id="wxgeo"'+(WX.busy?" disabled":"")+'>'+(WX.busy?"調べています…":L?"現在地":"現在地の天気を見る")+'</button>',msg=WX.msg?'<p class="wxm" role="status">'+esc(WX.msg)+'</p>':"";
- if(!L)return '<section class="wxl"><div class="wxb">'+geo+sel+'</div>'+msg+'<p class="wxn">位置情報は、市区町村を調べるためだけに使います。端末に残すのは地域の名前だけです。</p></section>';
+ if(!L)return '<section class="wxl"><div class="wxb">'+geo+sel+'</div>'+msg+'<p class="wxn">位置情報は、市区町村を調べるためだけに使います。端末に残すのは地域の名前と番号だけで、緯度・経度は残しません。</p></section>';
  var c=T&&T.c[L.c],o=c&&WX.o[c[1]],h='<section class="wxl"><div class="wxh"><h3>'+esc(L.n||(c?c[0]:""))+(c&&L.n!==c[0]?'<small>'+esc(c[0])+'</small>':"")+'</h3>'+(WX.see&&WX.me?'<button type="button" id="wxbk">'+esc(WX.me.n)+'に戻る</button>':"")+'</div>';
- if(!o||o.st===0)h+='<p class="pgn">読み込み中…</p>';else if(o.st!==1)h+='<p class="pgn">予報を読み込めませんでした。<button type="button" class="wxr" data-wxr>もう一度</button></p>';
+ if(!o&&WX.te)h+='<p class="pgn">地域の表を読み込めませんでした。<button type="button" class="wxr" data-wxr>もう一度</button></p>';else if(!o||o.st===0)h+='<p class="pgn">読み込み中…</p>';else if(o.st!==1)h+='<p class="pgn">予報を読み込めませんでした。<button type="button" class="wxr" data-wxr>もう一度</button></p>';
  else{var d=wxDays(o.j[0],o.j[1],L.c,c[2]),t=d[0];if(!t)h+='<p class="pgn">予報がまだ出ていません。</p>';else{
  h+='<div class="wxt">'+wxIc(t.w)+'<div><p class="wxx"><b>'+wxDn(t.d).n+'</b> '+esc(t.x||wxTx(t.w))+'</p><p class="wxy">'+wxT(t.hi,"hi")+(t.lo==null?'':' / '+wxT(t.lo,"lo"))+'<span class="pp">降水 '+(t.p==null?"—":t.p+"%")+'</span></p></div></div>'+wxHours(L.c)+
  '<div class="wxw">'+d.map(function(x){var n=wxDn(x.d);return '<div class="wd'+n.k+'"><b>'+n.n+'</b><small>'+n.w+'</small>'+wxIc(x.w)+wxT(x.hi,"hi")+wxT(x.lo,"lo")+'<span class="pp">'+(x.p==null?"—":x.p+"%")+'</span></div>'}).join("")+'</div>'}
@@ -985,9 +998,9 @@ function wxNatHTML(){var N=WX.nat,h='<section class="wxa"><div class="wxh"><h3>�
  return h+'<p class="wxn">地点を押すと、その地域の予報が出ます。気象庁 '+wxHm(N[0]&&N[0].srf&&N[0].srf.reportDatetime)+' 発表</p></section>'}
 function wxShow(){if(PG!==3)return;var b=$("wxb"),y=b.scrollTop,q=b.querySelector(".wxq"),x=q?q.scrollLeft:0,a=document.activeElement,id=a&&b.contains(a)?a.id||"":"";if(id==="wxsel"&&WX.sf)return;
  b.innerHTML='<h2 class="pgh">天気</h2>'+wxLocHTML()+wxNatHTML()+'<p class="wxn">出典: <a href="https://www.jma.go.jp/jma/index.html" target="_blank" rel="noopener">気象庁ホームページ</a>の予報を加工して作成。現在地の市区町村は<a href="https://maps.gsi.go.jp/" target="_blank" rel="noopener">国土地理院</a>の住所変換で調べています。</p>';b.scrollTop=y;q=b.querySelector(".wxq");if(q&&!WX.q0)q.scrollLeft=x;WX.q0=false;if(id&&$(id))$(id).focus({preventScroll:true})}
-function wxLoc(force){var L=WX.see||WX.me;if(!L)return;wxTab().then(function(T){var c=T.c[L.c];if(!c){WX.me=null;WX.see=null;wxShow();return}
+function wxLoc(force){var L=WX.see||WX.me;if(!L)return;if(WX.te){WX.te=false;wxShow()}wxTab().then(function(T){var c=T.c[L.c];if(!c){WX.me=null;WX.see=null;wxShow();return}
  var go=function(S,k,u){var o=S[k];if(o&&(o.st===0||o.st===1&&!force&&Date.now()-o.at<6e5))return;var keep=o&&o.st===1?o:null;if(!keep)S[k]={st:0};wxGet(u).then(function(j){S[k]={st:1,j:j,at:Date.now()};wxShow()}).catch(function(){if(!keep)S[k]={st:3};wxShow()})};
- go(WX.o,c[1],WXJ+"forecast/data/forecast/"+c[1]+".json");go(WX.v,L.c,WXJ+"jmatile/data/wdist/VPFD/"+L.c+".json");wxShow()}).catch(function(){WX.msg="地域の表を読み込めませんでした。電波のよい所でもう一度開いてください。";wxShow()})}
+ go(WX.o,c[1],WXJ+"forecast/data/forecast/"+c[1]+".json");go(WX.v,L.c,WXJ+"jmatile/data/wdist/VPFD/"+L.c+".json");wxShow()}).catch(function(){WX.te=true;wxShow()})}
 function wxNat(force){if(WX.nat&&!force&&Date.now()-WX.nt<6e5||WX.nb)return;WX.nb=true;WX.err=false;Promise.all([wxGet(WXJ+"forecast/data/forecast/010000.json"),wxTab()]).then(function(a){if(!Array.isArray(a[0]))throw 0;WX.nat=a[0];WX.nt=Date.now()}).catch(function(){WX.err=true}).then(function(){WX.nb=false;wxShow()})}
 function wxOpen(){wxShow();wxLoc();wxNat();if(!COUNTRIES)mapReady(wxShow)}
 function wxSet(c,n){WX.me={c:c,n:n};WX.see=null;WX.msg="";WX.q0=true;try{localStorage.setItem("mg-wx",JSON.stringify(WX.me))}catch(e){}wxShow();wxLoc()}

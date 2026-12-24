@@ -14,7 +14,7 @@ RAW = "https://raw.githubusercontent.com/" + REPO + "/main/"
 API = "https://api.github.com/repos/" + REPO + "/"
 JST = datetime.timezone(datetime.timedelta(hours=9))
 NOW = datetime.datetime.now(JST)
-UA = "money-globe-watch"
+UA = "data-fetch-tools"
 H30 = 30  # 毎日更新されるもののしきい値(時間)。GitHub の予定実行の遅れ・1回の抜けを見込んで甘めにする
 
 

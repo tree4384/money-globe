@@ -10,7 +10,7 @@ import json,re,sys,time,html,urllib.request,datetime,os,unicodedata,difflib
 BASE="https://www.ezairyu.mofa.go.jp/opendata/country/%sL.xml"
 HEAD=24000
 def head(cd):
-    rq=urllib.request.Request(BASE%cd,headers={"User-Agent":"money-globe-risk/1.0","Range":"bytes=0-%d"%(HEAD-1)})
+    rq=urllib.request.Request(BASE%cd,headers={"User-Agent":"data-fetch-tools/1.0","Range":"bytes=0-%d"%(HEAD-1)})
     with urllib.request.urlopen(rq,timeout=40) as r:
         return r.read(HEAD).decode("utf-8","replace")
 def tag(s,t):
@@ -36,7 +36,7 @@ def nkey(t):
     t=unicodedata.normalize("NFKC",t);t=re.sub(r"[(【\[][^)】\]]*[)】\]]","",t);t=re.sub(r"第\d+報|訂正|再送|等|注意喚起|に関する|について|における|に伴う|による|からの|の可能性があるもの","",t)
     return re.sub(r"[\s「」『』、。・:]","",t)
 def news(codes,days=60):
-    rq=urllib.request.Request(ALL,headers={"User-Agent":"money-globe-risk/1.0"})
+    rq=urllib.request.Request(ALL,headers={"User-Agent":"data-fetch-tools/1.0"})
     with urllib.request.urlopen(rq,timeout=120) as r: s=r.read().decode("utf-8","replace")
     lim=(datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))-datetime.timedelta(days=days)).strftime("%Y/%m/%d")
     byc={}

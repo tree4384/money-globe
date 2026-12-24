@@ -10,7 +10,7 @@ YNOW = int(time.strftime("%Y"))
 ISO = json.load(open("tools/iso3.json", encoding="utf-8"))      # ISO3 → 数字
 ISO2 = json.load(open("tools/iso2.json", encoding="utf-8"))     # ISO2 → ISO3(世界銀行の国一覧から作った表。台湾 TW は手で足した)
 NJ = json.load(open("tools/names_ja.json", encoding="utf-8"))   # 数字 → 日本名
-UA = {"User-Agent": "Mozilla/5.0 (compatible; money-globe)"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; data-fetch-tools)"}
 def ja3(iso3):
     n = ISO.get(iso3)
     return NJ.get(str(n)) if n is not None else None
@@ -26,7 +26,7 @@ def fetch(u, headers=UA, tries=6):
 raw = {}
 def get(code, page):
     u = f"https://api.worldbank.org/v2/country/all/indicator/{code}?date={Y0}:2030&format=json&per_page=1000&page={page}"
-    return json.loads(fetch(u, {"User-Agent": "money-globe"}))
+    return json.loads(fetch(u, {"User-Agent": "data-fetch-tools"}))
 for key, code in IND.items():
     first = get(code, 1); pages = first[0]["pages"]
     for p in range(1, pages + 1):

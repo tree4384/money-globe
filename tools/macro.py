@@ -9,7 +9,7 @@
 # 1つのデータ元が取れなくても、ほかの分は作る(取れなかった分は前の macro.json の値を残す)。
 # 使い方: python3 tools/macro.py   (リポジトリの一番上で実行)
 import csv, io, json, time, urllib.request
-UA = {"User-Agent": "Mozilla/5.0 (compatible; money-globe)"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; data-fetch-tools)"}
 ISO = json.load(open("tools/iso3.json", encoding="utf-8"))
 ISO2 = json.load(open("tools/iso2.json", encoding="utf-8"))
 NJ = json.load(open("tools/names_ja.json", encoding="utf-8"))

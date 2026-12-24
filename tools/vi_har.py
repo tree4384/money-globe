@@ -10,7 +10,7 @@
 # 日経の CSV は日経の著作物で転載できないので、公開する vi.json には元の時系列を入れない(計算結果と今の値・出典だけ)。
 import csv, io, json, math, re, sys, html, datetime, urllib.request
 
-UA = {"User-Agent": "Mozilla/5.0 (compatible; money-globe-vi)"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; data-fetch-tools)"}
 BASE = "https://indexes.nikkei.co.jp/nkave"
 JST = datetime.timezone(datetime.timedelta(hours=9))
 H = 22  # 予想する期間(営業日)

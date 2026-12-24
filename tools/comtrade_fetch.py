@@ -11,7 +11,7 @@ def get(q):
     url = BASE + "?" + q
     for i in range(6):
         try:
-            r = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "money-globe"}), timeout=90)
+            r = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "data-fetch-tools"}), timeout=90)
             return json.loads(r.read())
         except urllib.error.HTTPError as e:
             print("HTTP", e.code, q, flush=True)

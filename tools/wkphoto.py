@@ -14,7 +14,7 @@
 # Wikimedia には正直な User-Agent で、2秒ずつ間をあけて取りにいく(断られたら Retry-After より長く待つ)。
 import json, re, sys, time, html, datetime, urllib.request, urllib.parse, urllib.error
 
-UA = {"User-Agent": "money-globe-tools/1.0 (https://github.com/tree4384/money-globe)"}
+UA = {"User-Agent": "data-fetch-tools/1.0"}
 OUT = "wkphoto.json"
 IDX = open("index.html", encoding="utf-8").read()
 D = open("data.js", encoding="utf-8").read()

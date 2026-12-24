@@ -27,7 +27,7 @@ const arr=v=>Array.isArray(v)?v:[];
 const fdate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");if(!m)return esc(d||"");const t=new Date(+m[1],m[2]-1,+m[3]);return `${+m[2]}月${+m[3]}日(${WD[t.getDay()]})`};
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const N={items:[],updated:"",checked:null,field:LS.get("mg-nw-f")||"all",q:"",st:"idle",open:false};
-/* 日経平均VIの予想(画面のいちばん上)。vi.json は GitHub Actions「日経平均VIの予想」が取引時間中15分ごとに vi-data ブランチへ置く */
+/* 日経平均VIの予想(画面のいちばん上)。vi.json は GitHub Actions「日経平均VIの予想」が vi-data ブランチへ置く(予定は取引時間中15分ごとだが、実際に動くのは1日数回) */
 const VI_URL="https://raw.githubusercontent.com/tree4384/money-globe/vi-data/vi.json";
 const VI={data:null,st:"idle",at:0};
 try{const c=JSON.parse(LS.get("mg-vi")||"null");if(c&&c.now)VI.data=c}catch(e){}
@@ -142,7 +142,8 @@ document.body.insertAdjacentHTML("beforeend",`<div id="nw" role="dialog" aria-mo
 const $=i=>document.getElementById(i), body=$("nwb"), btn=$("twl"), wdock=$("twl");
 let TWN=false,WKN=false;
 // 下のボタン(#twl)の点: 先端技術か週のまとめに、まだ見ていないものがあれば
-function dockDot(){wdock.classList.toggle("new",TWN||WKN);wdock.setAttribute("aria-label","ニュース"+(TWN||WKN?"(新しいものあり)":""))}
+// 鍵を解除していない間は出さない(見られない画面の印が消えないままになるため)
+function dockDot(){const nw=lkOK()&&(TWN||WKN);wdock.classList.toggle("new",nw);wdock.setAttribute("aria-label","ニュース"+(nw?"(新しいものあり)":""))}
 /* 引っ張って更新: いちばん上で下に引っ張り、離すと fn()(Promise)を呼ぶ。72px 以上で「離して更新」 */
 function ptr(sc,fn){
  const el=document.createElement("div");el.className="ptr";el.setAttribute("aria-live","polite");el.innerHTML="<i></i><span></span>";sc.before(el);
@@ -162,12 +163,13 @@ const kick=it=>`<div class="nwk"><span class="f">${esc(FL[it.field]||it.field||"
 const steps=it=>{const i=STAGES.indexOf(it.stage);return i<0?"":`<ol class="nws" aria-label="段階 ${esc(it.stage)}">${STAGES.map((s,k)=>`<li class="${k<=i?"on":""}">${s}</li>`).join("")}</ol>`};
 const orgs=it=>{const o=arr(it.orgs).filter(x=>x&&x.name);return o.length?`<ul class="nwo">${o.map(x=>`<li class="${x.role==="直接"?"d":""}">${esc(x.name)}${x.ticker?`<span>${esc(x.ticker)}</span>`:""}${x.role?`<span>${esc(x.role)}</span>`:""}</li>`).join("")}</ul>`:""};
 const detail=it=>{
- const rows=[["新しい点",it.novelty],["従来との違い",it.diff],["実用化時期",it.timeline],["投資・受注",it.money],["競合",it.competitors],["日本への影響",it.japan]].filter(r=>r[1]);
+ const rows=[["新しい点",it.novelty],["従来との違い",it.diff],["実用化時期",it.timeline],["金額",it.money],["競合",it.competitors],["日本への影響",it.japan]].filter(r=>r[1]);
  const ph=arr(it.images).filter(m=>m&&url(m.url)).map(m=>`<a href="${esc(url(m.source)||url(m.url))}" target="_blank" rel="noopener"><img src="${esc(url(m.url))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${esc(m.kind||"種別不明")} ${esc(m.caption||"")}</a>`).join("");
  const sr=arr(it.sources).filter(Boolean).map(s=>{const u=url(s.url),t=esc(s.title||s.url||"出典");return `<li>${s.type?`<em>${esc(s.type)}</em>`:""}${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:t}</li>`}).join("");
  return `${rows.length?`<dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>`:""}${ph?`<div class="nwp">${ph}</div>`:""}${sr?`<ul class="nwr">${sr}</ul>`:""}`;
 };
-const leadH=it=>`<article class="nwl"><div class="nwa">${art(it.field)}${img(it,1)}</div><div>${kick(it)}<h3>${esc(it.title)}</h3>${it.summary?`<p class="s">${esc(it.summary)}</p>`:""}${it.money?`<p class="nwm">投資・受注<b>${esc(it.money)}</b></p>`:""}${steps(it)}${orgs(it)}<details><summary>詳しく読む</summary>${detail(it)}</details></div></article>`;
+const NOMN=/^((?:[^\d、。(（]{1,8}?は?)?(?:未公表|非公表|非公開|不明)|なし|該当なし|発表に記載なし|[—\-])$/; // 金額が無いときの書き方(「契約額は未公表」なども)。一面の黄色い札には出さない
+const leadH=it=>`<article class="nwl"><div class="nwa">${art(it.field)}${img(it,1)}</div><div>${kick(it)}<h3>${esc(it.title)}</h3>${it.summary?`<p class="s">${esc(it.summary)}</p>`:""}${it.money&&!NOMN.test(String(it.money).trim())?`<p class="nwm">金額<b>${esc(it.money)}</b></p>`:""}${steps(it)}${orgs(it)}<details><summary>詳しく読む</summary>${detail(it)}</details></div></article>`;
 const cardH=it=>`<article class="nwc"><div class="ic">${art(it.field)}${img(it)}</div>${kick(it)}<h4>${esc(it.title)}</h4>${it.summary?`<p>${esc(it.summary)}</p>`:""}<details><summary>詳しく読む</summary>${steps(it)}${orgs(it)}${detail(it)}</details></article>`;
 const rowH=it=>`<details class="nwx"><summary><span class="k">${esc(FL[it.field]||it.field||"その他")}${it.followUpOf?"・続報":""}</span><span class="h">${esc(it.title)}</span></summary>${it.summary?`<p class="s">${esc(it.summary)}</p>`:""}${steps(it)}${orgs(it)}${detail(it)}</details>`;
 const byDay=l=>{const g={},o=[];for(const it of l){const d=it.date||"";if(!g[d]){g[d]=[];o.push(d)}g[d].push(it)}o.sort((a,b)=>a<b?1:a>b?-1:0);for(const d of o)g[d].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);return o.map(d=>[d,g[d]])};
@@ -190,10 +192,10 @@ function viH(){
  const m=j.model||{},b=(m.b||[]).map(v=>f(v,3)),o=m.oos||{},sc=o.score||{},rc=o.recent||{};
  const fx={har:`${b[0]} + ${b[1]}×VI + ${b[2]}×前日 + ${b[3]}×直近1週 + ${b[4]}×直近1か月`,loghar:`exp(${b[0]} + ${b[1]}×ln VI + ${b[2]}×ln(前日+1) + ${b[3]}×ln 直近1週 + ${b[4]}×ln 直近1か月)`,mix:`${b[0]}×VI + ${b[1]}×直近1か月`,scale:`${b[0]}×VI`,vi:"VI"}[m.kind]||"—";
  const er=x=>`本方式 ${f(x[m.kind],2)} / VIそのまま ${f(x.vi,2)}`;
- return `<section class="vic" aria-label="日経平均VIの予想"><div class="vh">日経平均VIの予想<small>${n.mode==="live"?"<b>取引中</b> ":""}${hm}${n.mode==="live"?" 時点":" 終値"}</small></div>
+ return `<section class="vic" aria-label="日経平均VIの予想"><div class="vh">日経平均VIの予想<small>${n.mode==="live"&&viNow(n.at)?"<b>取引中</b> ":""}${hm}${n.mode==="live"?" 時点":" 終値"}</small></div>
 <div class="vig"><div><span>日経平均VI</span><b>${f(n.vi,2)}</b></div><div class="f"><span>予想変動率(1か月)</span><b>${f(n.fc)}<small>%</small></b></div><div class="p"><span>差(VI − 予想)</span><b>${sg(n.prem)}</b></div></div>
 <p class="vim">1か月の予想変動幅 <b>±${f(n.move)}%</b>${yen!=null?`(日経平均で約 ±${yen.toLocaleString("ja-JP")}円)`:""}</p>${sv}
-<details class="vinw"${(()=>{try{return localStorage.getItem("mg-vi-help")==="0"?"":" open"}catch(e){return " open"}})()} ontoggle="try{localStorage.setItem('mg-vi-help',this.open?'1':'0')}catch(e){}"><summary>数字とグラフの見かた</summary><p class="vin">・<b>日経平均VI</b>: 市場(オプションの値段)が見込む、この先1か月の値動きの大きさ。年率の%で、数字が大きいほど荒れる見込みです(目安: 20%前後で平常、30%を超えると荒れ気味)。<br>・<b>予想変動率</b>: 過去のデータから、このアプリが計算した同じ期間の見込み(年率%)。<br>・<b>差</b>: VI − 予想。<b>プラス</b>なら市場が実際より大きめに見込んでいる(不安が強め)、<b>マイナス</b>なら小さめ。<br>・<b>予想変動幅</b>: 予想変動率を1か月分に直した値(÷√12)。日経平均がこの幅に収まる確率はおよそ7割の目安です。<br>・<b>グラフ</b>: 縦軸が変動率(年率%)、横軸が日付(直近60営業日)。青はその日に出した予想、橙はその後22営業日で実際に動いた大きさで、答えが出るまでの直近1か月は橙の線がありません。青と橙が近いほど予想が当たっています。</p></details>
+<details class="vinw"${(()=>{try{return localStorage.getItem("mg-vi-help")==="0"?"":" open"}catch(e){return " open"}})()} ontoggle="try{localStorage.setItem('mg-vi-help',this.open?'1':'0')}catch(e){}"><summary>数字とグラフの見かた</summary><p class="vin">・<b>日経平均VI</b>: 市場(オプションの値段)が見込む、この先1か月の値動きの大きさ。年率の%で、数字が大きいほど荒れる見込みです(目安: 20%前後で平常、30%を超えると荒れ気味)。<br>・<b>予想変動率</b>: 過去のデータから、このアプリが計算した同じ期間の見込み(年率%)。<br>・<b>差</b>: VI − 予想。<b>プラス</b>なら市場の見込みがこのアプリの予想より大きい、<b>マイナス</b>なら小さい。${m.kind==="scale"&&Number.isFinite((m.b||[])[0])?`今の式はVIに決まった割合をかけるだけなので、差はいつもVIの約${Math.round((1-m.b[0])*100)}%になります(不安の強さの目安にはなりません)。`:m.kind==="vi"?"今の式はVIそのままなので、差はいつも0です。":""}<br>・<b>予想変動幅</b>: 予想変動率を1か月分に直した値(÷√12)。日経平均がこの幅に収まる確率はおよそ7割の目安です。<br>・<b>グラフ</b>: 縦軸が変動率(年率%)、横軸が日付(直近60営業日)。「予想」の線は、今の式をその日の数字に当てはめた計算値です(その日に出した予想の記録ではありません)。「実際」の線は、その後22営業日で実際に動いた大きさで、答えが出るまでの直近1か月は線がありません。2本が近いほど、式が実際の動きに合っています。</p></details>
 <details><summary>計算のしかた</summary><dl><dt>方式</dt><dd>${esc(m.name||"")}</dd><dt>予想の式(年率%)</dt><dd>${fx}</dd><dt>推定の期間</dt><dd>${esc(m.from||"")}〜${esc(m.to||"")}(${m.n||"—"}営業日)</dd><dt>検証の誤差(%pt)</dt><dd>${esc(o.from||"")}以降: ${er(sc)}<br>直近1年: ${er(rc)}</dd><dt>直近の実際の変動率</dt><dd>1週 ${f(n.rv_w)}% / 1か月 ${f(n.rv_m)}%</dd><dt>出典</dt><dd>${esc(j.src||"")}。予想は過去の関係にもとづく計算であり、将来の値動きを保証するものではありません。</dd></dl></details></section>`;
 }
 let viLoading=null;
@@ -204,6 +206,8 @@ function viLoad(){
  return viLoading;
 }
 /* 取引時間中(平日 日本時間 9:00〜15:50)は画面を開いているあいだ3分ごとに読み直す */
+/* 「取引中」の札: その値が今日のもので、今が 9:00〜15:30 のときだけ */
+const viNow=at=>{const t=new Date(Date.now()+9*3600e3),m=t.getUTCHours()*60+t.getUTCMinutes();return String(at||"").slice(0,10)===t.toISOString().slice(0,10)&&m>=540&&m<930};
 const mktOpen=()=>{const t=new Date(Date.now()+9*3600e3),d=t.getUTCDay(),m=t.getUTCHours()*60+t.getUTCMinutes();return d>0&&d<6&&m>=540&&m<=950};
 setInterval(()=>{if(N.open&&!document.hidden&&mktOpen())viLoad()},180000);
 function backH(){
@@ -228,10 +232,10 @@ function lkH(){return `<h2 id="nwt" tabindex="-1" style="position:absolute;width
 body.addEventListener("submit",e=>{if(e.target.id!=="lkf")return;e.preventDefault();const v=($("lkp")||{}).value||"",er=t=>{const x=$("lke");if(x)x.textContent=t};
  if(!(window.crypto&&crypto.subtle)){er("このブラウザでは解除できません");return}
  crypto.subtle.digest("SHA-256",new TextEncoder().encode("mg-lock:"+v.trim())).then(b=>{const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
-  if(h!==LK_H){er("パスワードが違います");const i=$("lkp");if(i){i.value="";i.focus()}return}LS.set("mg-lk",LK_H);render();body.scrollTop=0;wkSeen();if(!W.on&&!VIM&&N.items[0]){LS.set("mg-nw-seen",N.items[0].date);badge()}}).catch(()=>er("解除できませんでした"))});
+  if(h!==LK_H){er("パスワードが違います");const i=$("lkp");if(i){i.value="";i.focus()}return}LS.set("mg-lk",LK_H);render();body.scrollTop=0;wkSeen();if(!W.on&&!VIM&&N.items[0]){LS.set("mg-nw-seen",N.items[0].date);badge()}hubDot()}).catch(()=>er("解除できませんでした"))});
 function render(){
  if(!lkOK()){body.innerHTML=lkH();return}
- if(VIM){body.innerHTML=`<h2 class="t" id="nwt" tabindex="-1">日経平均VI</h2><p class="up">日経平均の予想変動率(取引時間中は約15分ごとに更新)</p>`+viH();return}
+ if(VIM){body.innerHTML=`<h2 class="t" id="nwt" tabindex="-1">日経平均VI</h2><p class="up">日経平均の予想変動率(平日に1日数回、自動で更新)</p>`+viH();return}
  if(W.on){body.innerHTML=wkH();return}
  const hm=v=>{const t=new Date(v);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
  const up=N.checked&&hm(N.checked.at)?`${hm(N.checked.at)} 更新 ・ ${N.checked.count>0?N.checked.count+"件を追加":"新しい記事なし"}`:N.updated&&hm(N.updated)?`${hm(N.updated)} 更新`:"";
@@ -442,11 +446,11 @@ function imgKeep(root){const used=new Set();root.querySelectorAll("img[src]").fo
  const reg=()=>{if(!im.naturalWidth||IMP.get(u))return;IMP.set(u,im);if(IMP.size>200)IMP.delete(IMP.keys().next().value)};if(im.complete)reg();else im.addEventListener("load",reg,{once:true})})}
 function hlRender(force){
  if(HSW.on&&!force){HSW.pend=true;return}
- let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><button type="button" id="hlrf" class="${hlLoading?"on":""}" aria-label="${hlLoading?"更新中":"更新"}"${hlLoading?' aria-busy="true"':""}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">${H.data&&H.data.updated?`${hm2(H.data.updated)} 更新`:"&nbsp;"}${H.st==="err"&&H.data?" ・ 前回の取得分を表示しています":""}</p>`;
+ const L=hlList().filter(x=>hurl(x.u)&&x.t);
+ let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="t" id="hlt" tabindex="-1" style="margin:0;font-size:24px;line-height:1.2;font-weight:900">ニュース</h2><button type="button" id="hlrf" class="${hlLoading?"on":""}" aria-label="${hlLoading?"更新中":"更新"}"${hlLoading?' aria-busy="true"':""}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="up" style="margin:2px 0 0;font-size:12px;color:var(--sub);border-bottom:2px solid var(--ink);padding-bottom:8px">${H.data&&H.data.updated?`${hm2(H.data.updated)} 更新`:"&nbsp;"}${H.st==="err"&&L.length?" ・ 前回の取得分を表示しています":""}</p>`;
  h+=ntH();
  h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div><div id="hlpg">`;
- const L=hlList().filter(x=>hurl(x.u)&&x.t);
- if(!L.length){h+=H.st==="err"?'<div class="nwmsg"><b>現在、ニュースを取得できません</b>接続が回復すると自動で読み込みます。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h+"</div>";hlTab();return}
+ if(!L.length){h+=hlLoading?'<div class="nwmsg">読み込み中…</div>':H.st==="err"?'<div class="nwmsg"><b>現在、ニュースを取得できません</b>接続が回復すると自動で読み込みます。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h+"</div>";hlTab();return}
  const top=H.cat==="top-picks"?L[0]:L.find(x=>url(x.img))||L[0], rest=L.filter(x=>x!==top);
  const meta=x=>`<span class="hlm">${x.c?`<b>${esc(HCL[x.c]||"")}</b>`:""}${esc(ago(x.d))}${Number.isInteger(x.n)&&x.n>=0?`<span class="hlc">コメント ${x.n.toLocaleString("ja-JP")}</span>`:""}</span>`;
  h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;
