@@ -6,7 +6,7 @@
      (古い index.html と新しい news.js などが混ざらないように)。ネットの分はあとで届けば端末にしまい、次に開いたときに出る。
    - データ(*.json): ネット優先、WAIT ミリ秒たっても届かず端末に前の分があればそれを先に出す。
    - つながらないときは、どれも端末の分を出す。 */
-const CACHE = "money-globe-175";
+const CACHE = "money-globe-176";
 const KEEP_V = "k1";
 const KEEPC = "money-globe-keep-" + KEEP_V;
 const KEEP = ["countries.topo.json","vendor/d3.min.js","vendor/topojson-client.min.js","icon-192.png","icon-512.png","icon-180.png","fonts/title.woff2","fonts/num.woff2"];
@@ -28,6 +28,7 @@ self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || e.request.method !== "GET") return;
+  if (u.pathname.endsWith("/sw.js")) return; // 版の番号を見るとき(news.js の upChk)は、いつもネットの分
   const key = u.origin + u.pathname;
   if (keepSet.has(u.pathname)) {
     e.respondWith(caches.open(KEEPC).then(c => c.match(key).then(r => r || fetch(e.request.url).then(n => { if (n.ok) c.put(key, n.clone()); return n; }))));

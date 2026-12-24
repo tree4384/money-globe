@@ -549,6 +549,8 @@ hb.addEventListener("click",e=>{if(e.target.closest("#hlrf")){if(!hlLoading)hlLo
    戻ったときにアプリが最初から読み直されても、開いていた画面(ニュース・先端技術ウォッチ・週のまとめ)と位置に戻す(sessionStorage mg-ret、30分まで)。 */
 const SA=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
 const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
+// 今の画面と位置を残す(読み直されたら、いちばん下の処理が同じ所に戻す)
+const retSave=()=>{SS.set("mg-ret",JSON.stringify(H.open?{s:"hl",y:hb.scrollTop}:N.open?{s:"nw",wk:W.on,vi:VIM,y:body.scrollTop}:{s:"home",y:scrollY,g:window.MG_RET&&MG_RET.get()}));SS.set("mg-ret-t",String(Date.now()))};
 document.addEventListener("click",e=>{
  const a=e.target.closest&&e.target.closest('a[target="_blank"]');
  // data-app のリンク(X)は横取りしない: iPhone がそのアプリを開けるのは、リンクを指で押したときだけ(スクリプトで移ると開かない)
@@ -556,8 +558,7 @@ document.addEventListener("click",e=>{
  let u;try{u=new URL(a.href,location.href)}catch(x){return}
  if(u.protocol!=="https:"||u.origin===location.origin)return;
  e.preventDefault();
- SS.set("mg-ret",JSON.stringify(H.open?{s:"hl",y:hb.scrollTop}:N.open?{s:"nw",wk:W.on,vi:VIM,y:body.scrollTop}:{s:"home",y:scrollY,g:window.MG_RET&&MG_RET.get()}));
- SS.set("mg-ret-t",String(Date.now()));
+ retSave();
  // タップしたらすぐ反応を見せる(行を光らせ「開いています…」)。表示が出てから移る(2026-12-20 持ち主「スムーズじゃない」)
  a.classList.add("opening");opMsg(true);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{location.href=u.href}));
@@ -578,7 +579,18 @@ document.addEventListener("touchstart",()=>{},{passive:true}); // iPhone で押�
 const fixImgs=()=>{for(const im of document.querySelectorAll("#hl img,#nw img"))if(im.complete&&!im.naturalWidth){const n=im.nextElementSibling;if(n&&n.tagName==="I")n.remove();im.remove()}};
 const reshow=()=>{if(H.open){const y=hb.scrollTop;hlRender();hb.scrollTop=y}if(N.open){const y=body.scrollTop;render();body.scrollTop=y}setTimeout(fixImgs,8000)};
 addEventListener("pageshow",e=>{opMsg(false);if(e.persisted)reshow()});
-document.addEventListener("visibilitychange",()=>{if(document.hidden)return;opMsg(false);if(SS.get("mg-ret"))reshow();else setTimeout(fixImgs,3000);setTimeout(()=>{SS.del("mg-ret");SS.del("mg-ret-t")},1500)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;opMsg(false);if(SS.get("mg-ret"))reshow();else setTimeout(fixImgs,3000);setTimeout(()=>{if(!UPR){SS.del("mg-ret");SS.del("mg-ret-t")}},1500)});
+/* 新しい版への入れかえ: iPhone のホーム画面アプリは、閉じずに戻ると前の版のまま動き続ける(持ち主の画面が何度も前の版だった。2026-12-24)。
+   戻ってきたとき(10秒以上離れたあと)と開いて4秒後に、公開中の sw.js の番号を見て、今の画面(index.html の MG_V)より新しければ同じ所を開いたまま読み直す。
+   指が触れたあと・動画や要望の画面を開いているとき・同じ番号で一度試したあとは読み直さない(次に戻ってきたときに入れかわる) */
+let UPR=false,UPV=0,TCH=0,HID=0,VIS=Date.now();
+const upGo=()=>{const v=window.MG_V||0;if(UPR||!v||UPV<=v||TCH>=VIS||document.hidden||SS.get("mg-up")===String(UPV))return;
+ if(document.querySelector("dialog[open]")||document.fullscreenElement||document.getElementById("vp")||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||""))return;
+ SS.set("mg-up",String(UPV));UPR=true;retSave();location.reload()};
+const upChk=()=>{fetch("sw.js?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=/const CACHE = "money-globe-(\d+)"/.exec(t);if(m){UPV=+m[1];upGo()}}).catch(()=>{})};
+for(const t of ["touchstart","mousedown","keydown","wheel"])addEventListener(t,()=>{TCH=Date.now()},{capture:true,passive:true});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){HID=Date.now();return}VIS=Date.now();if(HID&&VIS-HID>=10000){upGo();upChk()}});
+setTimeout(upChk,4000);
 {const r=SS.get("mg-ret"),t=+SS.get("mg-ret-t")||0;SS.del("mg-ret");SS.del("mg-ret-t");
  let o=null;try{o=JSON.parse(r||"null")}catch(e){}
  if(o&&Date.now()-t<1800e3){const y=+o.y||0;
