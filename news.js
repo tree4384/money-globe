@@ -582,14 +582,15 @@ addEventListener("pageshow",e=>{opMsg(false);if(e.persisted)reshow()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;opMsg(false);if(SS.get("mg-ret"))reshow();else setTimeout(fixImgs,3000);setTimeout(()=>{if(!UPR){SS.del("mg-ret");SS.del("mg-ret-t")}},1500)});
 /* 新しい版への入れかえ: iPhone のホーム画面アプリは、閉じずに戻ると前の版のまま動き続ける(持ち主の画面が何度も前の版だった。2026-12-24)。
    戻ってきたとき(10秒以上離れたあと)と開いて4秒後に、公開中の sw.js の番号を見て、今の画面(index.html の MG_V)より新しければ同じ所を開いたまま読み直す。
-   指が触れたあと・動画や要望の画面を開いているとき・同じ番号で一度試したあとは読み直さない(次に戻ってきたときに入れかわる) */
+   指が触れたあと・動画や要望の画面を開いているとき・要望を送っている途中(YB_BUSY)・同じ番号で一度試したあとは読み直さない(次に戻ってきたときに入れかわる) */
 let UPR=false,UPV=0,TCH=0,HID=0,VIS=Date.now();
-const upGo=()=>{const v=window.MG_V||0;if(UPR||!v||UPV<=v||TCH>=VIS||document.hidden||SS.get("mg-up")===String(UPV))return;
+const upGo=()=>{const v=window.MG_V||0;if(UPR||window.YB_BUSY||!v||UPV<=v||TCH>=VIS||document.hidden||SS.get("mg-up")===String(UPV))return;
  if(document.querySelector("dialog[open]")||document.fullscreenElement||document.getElementById("vp")||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||""))return;
  SS.set("mg-up",String(UPV));UPR=true;retSave();location.reload()};
 const upChk=()=>{fetch("sw.js?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=/const CACHE = "money-globe-(\d+)"/.exec(t);if(m){UPV=+m[1];upGo()}}).catch(()=>{})};
 for(const t of ["touchstart","mousedown","keydown","wheel"])addEventListener(t,()=>{TCH=Date.now()},{capture:true,passive:true});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){HID=Date.now();return}VIS=Date.now();if(HID&&VIS-HID>=10000){upGo();upChk()}});
+/* 新しい版を端末にしまうしくみ(sw.js)が動いていない端末は、つながると確かめたあと(upChk の中)だけ */
+document.addEventListener("visibilitychange",()=>{const n=Date.now();if(document.hidden){HID=n;return}VIS=n;if(!HID||n-HID<10000)return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)upGo();upChk()});
 setTimeout(upChk,4000);
 {const r=SS.get("mg-ret"),t=+SS.get("mg-ret-t")||0;SS.del("mg-ret");SS.del("mg-ret-t");
  let o=null;try{o=JSON.parse(r||"null")}catch(e){}

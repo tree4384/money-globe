@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>〜ただの暇つぶし〜</title>
-<script>window.MG_V=176;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */</script>
+<script>window.MG_V=177;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */</script>
 <style>
 /* 見た目の作り直し(2026-12-24)。考え方は1つ: 題名「〜ただの暇つぶし〜」の「〜」を波にして、全部の画面の印にする。
    - ページごとに帯の色(--hd)があり、ヘッダーから見出しまでその1色。帯の下のふちは波(--wave)。世界=海、天気=空、映像=劇場の幕、実況=夜のゲーム、ニュース=墨。
@@ -1282,7 +1282,7 @@ var MAXI=3,IMGW=1600,IMGB=900000,imgs=[];
 if(!YB_URL||!window.fetch||!document.body)return;
 var ver='',verP=null,busy=false,flushing=false,dlg=null,toastT=0;
 function ls(k,v){try{if(v===undefined){var s=localStorage.getItem(k);return s?JSON.parse(s):null}if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
-function getVer(){if(ver)return Promise.resolve(ver);if(verP)return verP;
+function getVer(){if(!ver&&window.APP_V)ver=String(window.APP_V);if(ver)return Promise.resolve(ver);if(verP)return verP;
  verP=new Promise(function(ok){var done=false,t=setTimeout(function(){done=true;ok('')},3000);
   fetch('sw.js',{cache:'no-cache'}).then(function(r){return r.ok?r.text():''}).then(function(s){var m=/CACHE\s*=\s*["']([^"']{1,40})["']/.exec(s||'');if(m)ver=m[1]}).catch(function(){}).then(function(){clearTimeout(t);if(!done){done=true;ok(ver)}verP=null})});
  return verP}
@@ -1315,8 +1315,8 @@ function qAdd(it){var q=qGet();
 function qDel(id){ls(KQ,qGet().filter(function(x){return x.id!==id}))}
 /* たまった分を順に送る(同じサイトのほかのタブ・アプリと重ならないように Web Locks があれば使う) */
 function flush(){
- if(flushing||navigator.onLine===false||!qGet().length)return Promise.resolve();
- flushing=true;
+ if(flushing||window.UP_GO||navigator.onLine===false||!qGet().length)return Promise.resolve();
+ flushing=true;window.YB_BUSY=(window.YB_BUSY||0)+1; /* 送っている途中は新しい版に入れかえない(ds-up) */
  var run=function(){var q=qGet(),i=0;
   function next(){if(i>=q.length||navigator.onLine===false)return Promise.resolve();
    var it=q[i++];if(!qGet().some(function(x){return x.id===it.id}))return next();
@@ -1328,7 +1328,7 @@ function flush(){
     /* limit・fail(電波なし)はあとで */})}
   return next()};
  var p=(navigator.locks&&navigator.locks.request)?navigator.locks.request('yb-flush',{ifAvailable:true},function(l){return l?run():null}):run();
- return Promise.resolve(p).catch(function(){}).then(function(){flushing=false})}
+ return Promise.resolve(p).catch(function(){}).then(function(){flushing=false;window.YB_BUSY--})}
 function toast(t){var el=document.querySelector('.yb-toast');if(!el){el=document.createElement('div');el.className='yb-toast';el.setAttribute('role','status');document.body.appendChild(el)}
  el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true},3600)}
 function $(c){return dlg.querySelector(c)}
@@ -1397,8 +1397,8 @@ function send(){
  var h=hash(it.app+'\n'+msg+'\n'+imgs.map(function(x){return x.d.length}).join(','));
  if(last&&last.h===h&&now-last.t<600000){done('送信しました。ありがとうございました。');return}
  if(qHas(it.app,msg)){done('この要望は送信待ちです。通信が回復したら自動で送信します。');flush();return}
- busy=true;var b=$('.yb-send');b.disabled=true;b.textContent='送信中…';m.textContent='';
- function fin(){busy=false;b.disabled=false;b.textContent='送信'}
+ busy=true;window.YB_BUSY=(window.YB_BUSY||0)+1;var b=$('.yb-send');b.disabled=true;b.textContent='送信中…';m.textContent='';
+ function fin(){busy=false;window.YB_BUSY--;b.disabled=false;b.textContent='送信'}
  getVer().then(function(v){it.ver=v||'';
   if(navigator.onLine===false)return 'fail';
   return post(it)}).then(function(r){fin();
