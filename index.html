@@ -992,7 +992,8 @@ $("mfx").addEventListener("click",function(){/* 国を選んでいるときは�
 function off(f){if(p.hidden)return;p.hidden=true;b.setAttribute("aria-expanded","false");if(f)b.focus({preventScroll:true})}
 b.addEventListener("click",function(){if(!p.hidden){off();return}show();var r=b.getBoundingClientRect();p.style.top=Math.round(r.bottom+8)+"px";p.style.right=Math.max(8,Math.round(document.documentElement.clientWidth-r.right-34))+"px";p.hidden=false;b.setAttribute("aria-expanded","true")});
 p.addEventListener("click",function(e){var x=e.target.closest("button");if(!x)return;mgT.set(x.dataset.th);show();ltGo();if(TVOK&&TVLT!==LT())tvRefresh();setTimeout(function(){off(true)},220)});
-document.addEventListener("pointerdown",function(e){if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target))off()},true);
+function eat(e){e.stopPropagation();e.preventDefault();removeEventListener("click",eat,true)}
+document.addEventListener("pointerdown",function(e){if(p.hidden||p.contains(e.target)||b.contains(e.target))return;off();/* 板を閉じるだけのタップで、下の地図・相場まで開かないように(上の帯と行き先のバーは、そのまま押せる) */if(e.target.closest("header,#dock"))return;addEventListener("click",eat,true);setTimeout(function(){removeEventListener("click",eat,true)},500)},true);
 document.addEventListener("keydown",function(e){if(e.key==="Escape")off(true)});addEventListener("resize",function(){off()});document.addEventListener("scroll",function(){off()},{passive:true,capture:true})})();
 $("mfo").addEventListener("click",function(){mfOpen()});
 addEventListener("popstate",function(){if(FULL)mfClose(true)});
