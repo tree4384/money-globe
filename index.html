@@ -186,7 +186,25 @@ main{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:4px 0
 #pgt{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--card);border:1px solid var(--line)}
 #pgt button{all:unset;box-sizing:border-box;cursor:pointer;font-size:12px;line-height:1;padding:6px 9px;border-radius:7px;color:var(--sub);white-space:nowrap}#pgt button[aria-pressed="true"]{background:var(--acc);color:#06121f;font-weight:600}
 }
-@media(max-width:359px){header{gap:6px}header h1{font-size:16px}#pgt button{padding:6px 7px}}
+@media(max-width:430px){header{gap:7px}header h1{font-size:16px}#pgt button{padding:6px 7px}}@media(max-width:374px){header{gap:5px}header h1{font-size:14.5px}#pgt button{padding:6px 5px}}
+/* 天気(2026-12-24) */
+#wxb{--wxc:#a9b6c8}#wxb[hidden],#vidb[hidden]{display:none}#wxb p{margin:0}#wxb button,#wxb select{font-family:inherit}
+.wxl,.wxa{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}.wxh{display:flex;align-items:center;gap:8px;margin:0 0 8px}.wxh h3{margin:0;font-size:16px;line-height:1.3;min-width:0;overflow-wrap:anywhere}.wxh h3 small{margin-left:7px;font-size:11.5px;font-weight:400;color:var(--sub)}
+#wxbk,.wxr{all:unset;box-sizing:border-box;margin-left:auto;flex:none;cursor:pointer;color:var(--acc);font-size:12px;padding:6px 0}.wxr{margin-left:6px}
+.wxb{display:flex;gap:8px;margin-top:10px}.wxl>.wxb:first-child{margin-top:0}#wxgeo,.wxs{flex:1 1 0;min-width:0;box-sizing:border-box;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:13px;display:grid;place-items:center;position:relative;cursor:pointer;white-space:nowrap;overflow:hidden}#wxgeo{background:var(--acc);border-color:transparent;color:#06121f;font-weight:600}.wxh~.wxb #wxgeo{background:var(--card2);color:var(--ink);border-color:var(--line);font-weight:400}#wxgeo:disabled{opacity:.65}
+.wxs select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px!important;cursor:pointer}.wxs:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+#wxb .wxm{margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--ng)}#wxb .wxn{margin-top:8px;font-size:11px;line-height:1.5;color:var(--sub)}.wxn a{color:var(--acc)}
+.wxi{position:relative;display:inline-flex;align-items:center;justify-content:center;height:26px}.wxi svg{width:26px;height:26px;flex:none}.wxi.two svg{width:23px;height:23px}.wxi.two svg.b{width:16px;height:16px;margin-left:-3px;align-self:flex-end}.wxi i{width:0;height:0;border-left:4px solid var(--sub);border-top:3px solid transparent;border-bottom:3px solid transparent;margin:0 2px 0 1px}
+#wxb .hi{color:#ff8f73}#wxb .lo{color:#74b4ff}#wxb .no{color:var(--sub)}#wxb .pp{color:var(--sub);font-size:11px}
+.wxt{display:flex;align-items:center;gap:12px}.wxt .wxi{height:52px;min-width:56px}.wxt .wxi svg{width:52px;height:52px}.wxt .wxi.two svg{width:44px;height:44px}.wxt .wxi.two svg.b{width:28px;height:28px;margin-left:-6px}#wxb .wxx{font-size:13px;line-height:1.45}#wxb .wxy{margin-top:3px;font-size:19px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}#wxb .wxy .pp{margin-left:12px;font-size:13px;font-weight:400}
+.wxq{list-style:none;display:flex;gap:0;margin:10px -12px 0;padding:8px 12px 6px;overflow-x:auto;border-top:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.wxq::-webkit-scrollbar{display:none}.wxq li{flex:0 0 46px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-variant-numeric:tabular-nums}.wxq li small{font-size:10px;line-height:12px;height:12px;color:var(--acc)}.wxq li b{font-size:11px;font-weight:400;color:var(--sub)}.wxq li.nd+li,.wxq li{border-left:1px solid transparent}.wxq li.nd:not(:first-child){border-left-color:var(--line)}
+.wxw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}.wd{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums;min-width:0}.wd b{font-size:11px;font-weight:600;white-space:nowrap}.wd small{font-size:10px;color:var(--sub)}.wd .wxi{margin:2px 0}.wd .wxi.two svg{width:21px;height:21px}.wd .wxi.two svg.b{width:15px;height:15px;margin-left:-4px}.wd .wxi i{margin:0;border-left-width:3px}.wd.su small,.wxd .su small{color:#ff8f73}.wd.sa small,.wxd .sa small{color:#74b4ff}
+.wxd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:2px;border-radius:10px;background:var(--card2)}.wxd button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-size:11.5px;line-height:1.25;padding:5px 0;border-radius:8px;color:var(--ink);white-space:nowrap}.wxd small{display:block;font-size:10px;color:var(--sub)}.wxd button[aria-pressed="true"]{background:var(--acc);color:#06121f;font-weight:600}.wxd button[aria-pressed="true"] small{color:inherit!important}
+.wxmap{position:relative;max-width:520px;margin:8px auto 0}.wxmap>svg{display:block;width:100%;height:auto}.wxmap>svg path{fill:#2f6d5a;stroke:#5fae95;stroke-width:.6}.wxmap>svg path.fr{fill:none;stroke:var(--line);stroke-width:1}
+.wxp{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;-webkit-tap-highlight-color:transparent}.wxmap .wxp{position:absolute;transform:translate(-50%,-50%);padding:2px 3px;border-radius:8px;text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 2px var(--card)}.wxp b{font-size:10.5px;font-weight:600}.wxp em{font-style:normal;color:var(--sub);margin:0 1px}.wxp .wxi{height:23px}.wxp .wxi svg{width:23px;height:23px}.wxp .wxi.two svg{width:21px;height:21px}.wxp .wxi.two svg.b{width:15px;height:15px;margin-left:-4px}
+.wxgr{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4px;margin-top:10px}#wxb button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+@media(min-width:900px){#wxb:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-content:start;align-items:start}#wxb>.pgh,#wxb>.wxn{grid-column:1/-1}}
+@media(max-width:359px){.wxp{font-size:11px}.wxd button{font-size:10.5px}}
 /* パソコン: 下のバーはまん中に小さく */
 @media(min-width:701px){#dock{left:50%;right:auto;transform:translateX(-50%);width:min(520px,100%);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
 /* パソコン・横向き(701px〜)でも 映像・実況 に行けるように(持ち主 2026-12-21)。スマホの決まり(〜700px)は変えない。タブを出し、映像の入れ物(#pvid)をヘッダーの下いっぱいにかぶせる。タイルは幅に合わせて列を増やす */
@@ -252,7 +270,7 @@ body:not(.mfull) #globe .mk{display:none}#globe .mk use{pointer-events:none}
 
 @keyframes apulse{from{stroke-dashoffset:96}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){#globe .ap{animation:none;opacity:0}}
-#globe .pil{fill:rgba(150,220,255,.85)}#globe .lb{fill:#e7ecf3;paint-order:stroke;stroke:rgba(13,19,28,.85);stroke-width:.24em;stroke-linejoin:round;stroke-linecap:round;font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+#globe .pil{fill:rgba(150,220,255,.85)}#globe .sd{cursor:pointer}#globe .sdh{fill:transparent}#globe .sdd{fill:#ffd84d;stroke:#0d131c;stroke-width:1;pointer-events:none}#globe .sd.on .sdd{fill:#fff;r:4px}#globe .lb{fill:#e7ecf3;paint-order:stroke;stroke:rgba(13,19,28,.85);stroke-width:.24em;stroke-linejoin:round;stroke-linecap:round;font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
 
 /* ホーム画面アプリで高さが短いとき(vhp())。向きに関係なく効くよう @media の外に置く */
 html:has(body.vshort){background:#111925}body.vshort #dock{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))}@media(max-width:359px){#pgt button{padding:6px 3px!important;font-size:10.5px!important;letter-spacing:-.04em}#pgt{gap:1px!important;padding:1px!important}}body.vshort.mfull #gwrap{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) + 6px - var(--vgap,0px)))}
@@ -267,13 +285,13 @@ html::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 #gbtn button{background:rgba(255,255,255,.92)}#gbtn #play{color:#fff}#clo{background:rgba(255,255,255,.92)}
 body.mfull #globe{background:#cfe4f3}#globe .sea{fill:#cfe4f3}
 #globe .land,#globe .lo{stroke:#fff}#globe .land.on,#globe .lo.on{stroke:#0b1f3a}
-#globe .lb{fill:#141a22;stroke:rgba(255,255,255,.9)}
+#globe .sdd{fill:#141a22;stroke:#fff}#globe .sd.on .sdd{fill:#0b5bd3}#globe .lb{fill:#141a22;stroke:rgba(255,255,255,.9)}
 #cip{box-shadow:0 6px 18px rgba(20,30,45,.18)}
 .vth{background:linear-gradient(135deg,#e2e7ef,#cbd3df)}.vth .vph0{color:#2e3846}
 #vptr{color:#fff}
 .jq span.up{color:var(--in)}.jq span.dn{color:var(--ng)}
 #dock,html:has(body.vshort){background:#fbfcfd}
-#dock .pri,#pgt button[aria-pressed="true"]{color:#fff}
+#dock .pri,#pgt button[aria-pressed="true"]{color:#fff}.wxl>.wxb:first-child #wxgeo,.wxd button[aria-pressed="true"]{color:#fff!important}#wxb{--wxc:#8b9ab0}#wxb .hi,.wd.su small,.wxd .su small{color:#c8402a}#wxb .lo,.wd.sa small,.wxd .sa small{color:#1f66c9}.wxmap>svg path{fill:#b9dccb;stroke:#6fa78f}
 #vp{background:rgba(10,18,28,.55)}
 }
 </style>
@@ -321,10 +339,10 @@ body.mfull #globe{background:#cfe4f3}#globe .sea{fill:#cfe4f3}
 </head>
 <body>
 <header>
-<h1>〜ただの暇つぶし〜</h1><span id="pgt" role="group" aria-label="ページ"><button type="button" data-pg="0" aria-pressed="true">世界</button><button type="button" data-pg="1" aria-pressed="false">映像</button><button type="button" data-pg="2" aria-pressed="false">実況</button></span><button type="button" id="ybq" data-yb aria-label="要望・改善依頼" title="要望・改善依頼"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
+<h1>〜ただの暇つぶし〜</h1><span id="pgt" role="group" aria-label="ページ"><button type="button" data-pg="0" aria-pressed="true">世界</button><button type="button" data-pg="3" aria-pressed="false">天気</button><button type="button" data-pg="1" aria-pressed="false">映像</button><button type="button" data-pg="2" aria-pressed="false">実況</button></span><button type="button" id="ybq" data-yb aria-label="要望・改善依頼" title="要望・改善依頼"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
 </header>
 <div id="yrbar" hidden><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><b id="yrv" aria-live="off">2025</b><button type="button" id="clo" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>国一覧</button><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="play" aria-label="2000年から順に再生">▶</button><button type="button" id="mfo" aria-label="地図を全画面で見る">全画面</button><button type="button" id="home">全体</button><button type="button" id="mfx">閉じる</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
-<main><div id="pgs"><div id="pw"><section id="tv" hidden aria-label="相場"><div id="tvw"></div><button type="button" id="tvr" aria-label="相場を更新" title="更新"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></section><div id="pg2"><div id="pg2i"><div id="ysel" role="group" aria-label="見る年"><button type="button" id="yprev" aria-label="前の年">‹</button><select id="ysl" aria-label="年"></select><button type="button" id="ynext" aria-label="次の年">›</button></div><div id="panel1"></div><div id="panel"></div></div></div><div id="vdots" aria-hidden="true"><i class="on"></i><i></i></div></div><section id="pvid" aria-label="映像"><div class="pin" id="vidb"></div></section></div></main>
+<main><div id="pgs"><div id="pw"><section id="tv" hidden aria-label="相場"><div id="tvw"></div><button type="button" id="tvr" aria-label="相場を更新" title="更新"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></section><div id="pg2"><div id="pg2i"><div id="ysel" role="group" aria-label="見る年"><button type="button" id="yprev" aria-label="前の年">‹</button><select id="ysl" aria-label="年"></select><button type="button" id="ynext" aria-label="次の年">›</button></div><div id="panel1"></div><div id="panel"></div></div></div><div id="vdots" aria-hidden="true"><i class="on"></i><i></i></div></div><section id="pvid" aria-label="映像"><div class="pin" id="vidb"></div><div class="pin" id="wxb" hidden></div></section></div></main>
 <nav id="dock" aria-label="よく使う操作"><button type="button" class="pri" id="twl">ニュース</button></nav>
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
@@ -346,6 +364,8 @@ function P(name){return PLACES[name]}
 var EN={"中国":"China","台湾":"Taiwan","韓国":"South Korea","タイ":"Thailand","マレーシア":"Malaysia","インドネシア":"Indonesia","フィリピン":"Philippines","ベトナム":"Vietnam","インド":"India","オーストラリア":"Australia","ニュージーランド":"New Zealand","米国":"United States of America","カナダ":"Canada","ブラジル":"Brazil","メキシコ":"Mexico","チリ":"Chile","ドイツ":"Germany","英国":"United Kingdom","フランス":"France","オランダ":"Netherlands","イタリア":"Italy","ベルギー":"Belgium","スイス":"Switzerland","スウェーデン":"Sweden","アイルランド":"Ireland","スペイン":"Spain","ロシア":"Russia","アラブ首長国連邦":"United Arab Emirates","サウジアラビア":"Saudi Arabia","クウェート":"Kuwait","カタール":"Qatar","オマーン":"Oman","イラン":"Iran","南アフリカ":"South Africa","日本":"Japan"};
 var JA={};Object.keys(EN).forEach(function(k){JA[EN[k]]=k});
 /* 全世界の国: 地図の国名(英語) ⇔ 日本語名 */
+/* 国連の貿易統計に無いが地図にはある所(持ち主 2026-12-24「コソボとか小さい国が写っていないし、タップも出来ない」)。貿易額は「報告されていません」になる */
+[["コソボ","Kosovo"],["ソマリランド","Somaliland"],["北キプロス","N. Cyprus"]].forEach(function(a){if(!WORLD_TOT.c[a[0]])WORLD_TOT.c[a[0]]={n:a[1],x:[],m:[]}});
 Object.keys(WORLD_TOT.c).forEach(function(ja){var n=WORLD_TOT.c[ja].n;if(n){EN[ja]=n;JA[n]=ja}});
 var HSTOP=[[0,[38,70,110]],[.35,[64,150,220]],[.6,[240,190,70]],[.8,[255,140,60]],[1,[255,70,60]]];
 /* ライト表示(2026-12-21): iPhone の設定がライトのときだけ、明るい海の上で見分けやすい色の段(HSTOPL)と、報告のない国の色を使う。ダークは上の HSTOP のまま */
@@ -362,7 +382,7 @@ function capCol(f){var h=HEAT[f.properties.n];if(!h)return LT()?"#bcc5d1":"#3c55
 function heatLegend(lo,hi){return '<span class="hg">'+lo+'<i style="background:linear-gradient(90deg,'+hcol(0)+','+hcol(.35)+','+hcol(.6)+','+hcol(.8)+','+hcol(1)+')"></i>'+hi+'</span>'}
 
 /* ---------- 平面の世界地図(d3、Natural Earth 図法、SVG) ---------- */
-var MAP=null;
+var MAP=null,ZMAX=60;/* ズームの上限(持ち主 2026-12-24「ズームに制限がある」。前は14) */
 function mkGlobe(){var el=$("globe"),W=1000,H=510;
 var svg=d3.select(el).append("svg").attr("viewBox","0 0 "+W+" "+H).attr("preserveAspectRatio","xMidYMid meet");
 var root=svg.append("g"),proj=d3.geoNaturalEarth1(),path=d3.geoPath(proj);
@@ -388,7 +408,7 @@ function zApply(){ZR=0;if(!ZT)return;MAP.k=ZT.k;if(GZ.on&&FULL){var mr=ZT.k/(GZ.
   if(gap>-2||K>2.5||K<.45){if(!LOD.on)lod("z",true);gzCommit(ZT);GZ.T0=ZT;if(LOD.on)lodFit();ZK=ZT.k;labUpd();return}
   SN.style.transform="translate("+X.toFixed(2)+"px,"+Y.toFixed(2)+"px) scale("+K.toFixed(5)+")";return}
  root.attr("transform",ZT);ZC=ZT;if(LOD.on)lodFit()}
-var zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[W,H]]).filter(function(e){return FULL&&(!e.ctrlKey||e.type==="wheel")&&!e.button})
+var zoom=d3.zoom().scaleExtent([1,ZMAX]).translateExtent([[0,0],[W,H]]).filter(function(e){return FULL&&(!e.ctrlKey||e.type==="wheel")&&!e.button})
  .on("start",function(){gzStart()})
  .on("zoom",function(e){var o=ZT||d3.zoomIdentity,n=e.transform;if(n.k===o.k&&n.x===o.x&&n.y===o.y&&ZT)return;if(!GZ.on)gzStart();ZT=n;if(!ZR)ZR=requestAnimationFrame(zApply)})
  .on("end",function(){if(ZR){cancelAnimationFrame(ZR);ZR=0}if(ZT){gzCommit(ZT);MAP.k=ZT.k}gzEnd();ZK=MAP.k;labUpd();lod("z",false);mkKick();/* 指を置いたまま全画面を閉じたとき、ふつうの画面の地図がずれたまま残らないように戻す */if(!FULL&&ZT&&(ZT.k!==1||ZT.x||ZT.y))setTimeout(function(){if(!FULL&&MAP)MAP.svg.call(MAP.zoom.transform,d3.zoomIdentity)},0)});
@@ -405,8 +425,12 @@ function mapGet(){fetch("countries.topo.json").then(function(r){if(!r.ok)throw 0
  MAP.land.append("title").text(function(f){return JA[f.properties.n]||f.properties.n});
  /* 軽い形もタップを受ける(年の再生中などは軽い形が出ているため) */
  MAP.lo=gLo.selectAll("path").data(COUNTRIES).join("path").attr("class","lo").on("click",function(e,f){var ja=JA[f.properties.n];if(ja)pick(ja,true)});
- COUNTRIES.forEach(function(f){f.__c=path.centroid(f);f.__a=path.area(f)});
- MAP.lab=gT.selectAll("text").data(COUNTRIES.filter(function(f){return JA[f.properties.n]&&isFinite(f.__c[0])})).join("text").attr("class","lb")
+ COUNTRIES.forEach(function(f){f.__a=path.area(f)||0;var c=path.centroid(f);if(!isFinite(c[0])){var g=f.geometry&&f.geometry.coordinates;while(g&&Array.isArray(g[0]))g=g[0];c=g&&proj(g)||[NaN,NaN]}f.__c=c});
+ /* __n: いちばん近い、名前のある国までの距離(地図の単位)。小さい国の点と名前を、となりと重ならない所まで近づいたら出すため */
+ var LB=COUNTRIES.filter(function(f){return JA[f.properties.n]&&isFinite(f.__c[0])});LB.forEach(function(f){var m=1e9;LB.forEach(function(g){if(g!==f){var d=Math.hypot(f.__c[0]-g.__c[0],f.__c[1]-g.__c[1]);if(d<m)m=d}});f.__n=m});
+ MAP.dot=gT.append("g").selectAll("g").data(LB.filter(function(f){return f.__a<30})).join("g").attr("class","sd").attr("display","none").on("click",function(e,f){pick(JA[f.properties.n],true)});
+ MAP.dot.append("circle").attr("r",14).attr("class","sdh");MAP.dot.append("circle").attr("r",2.6).attr("class","sdd");
+ MAP.lab=gT.append("g").selectAll("text").data(LB).join("text").attr("class","lb")
   .attr("x",function(f){return f.__c[0]}).attr("y",function(f){return f.__c[1]}).text(function(f){return JA[f.properties.n]});
  labUpd();render();if(!window.MG_MAPT)window.MG_MAPT=performance.now();mapDone()}).catch(function(){mapDone();addEventListener("online",mapGet,{once:true})})}
 mapGet();
@@ -414,18 +438,21 @@ mapGet();
 /* 国名: 近づいたときだけ、画面の上で十分に大きい国に出す(文字は画面の上で11px。r=画面の大きさ÷地図の大きさ) */
 function labUpd(){if(!MAP||!MAP.lab)return;var k=MAP.k,r=Math[FULL?"max":"min"](($("globe").clientWidth||390)/MAP.W,($("globe").clientHeight||199)/MAP.H),fs=11/(k*r);
 /* 国名はその国の画面での大きさに合わせた字の大きさ(最大12px)。小さい国はズームするほど少しずつ大きくなり、5px からうすく出て 8px で濃くなる(いきなり出ない。持ち主の希望 2026-12-20) */
-MAP.lab.each(function(f){var n=(JA[f.properties.n]||"").length||1,px=Math.min(12,Math.sqrt(f.__a)*k*r/n*0.95),on=k>=1.25&&px>=5,el=this;
- if(!on){if(el.getAttribute("display")!=="none")el.setAttribute("display","none");return}
- el.removeAttribute("display");el.setAttribute("font-size",px/(k*r));el.setAttribute("opacity",Math.min(1,(px-5)/3).toFixed(2))})}
-function mapFill(){if(!MAP||!MAP.land)return;function on(f){return SEL&&JA[f.properties.n]===SEL}MAP.land.attr("fill",capCol).classed("on",on);if(LOD.on)MAP.lo.attr("fill",capCol).classed("on",on)}
+/* とても小さい国(島・都市国家)は、国の形の中に名前が入らないので、となりの国と離れて見える所まで近づいたら、点と小さい名前(9px。点の下)を出す。点のまわりもタップできる(持ち主 2026-12-24)。
+   これもいきなり出さず、近づくほど濃くなる */
+MAP.lab.each(function(f){var n=(JA[f.properties.n]||"").length||1,S=Math.sqrt(f.__a)*k*r,px=Math.min(12,S/n*0.95),el=this,sm=px<8&&k>=2.5?Math.max(0,Math.min(1,(f.__n*k*r-44)/26)):0;if(SEL&&k>=2.5&&px<8&&JA[f.properties.n]===SEL)sm=1;/* 選んでいる国はいつも出す */var op=k>=1.25&&px>=5?Math.min(1,(px-5)/3):0,u=sm>op;
+ f.__s=S<14?sm:0;if(!sm&&!op){if(el.getAttribute("display")!=="none")el.setAttribute("display","none");return}
+ el.removeAttribute("display");el.setAttribute("font-size",(u?9:px)/(k*r));el.setAttribute("y",f.__c[1]+(u&&f.__s?10/(k*r):0));el.setAttribute("opacity",(u?sm:op).toFixed(2))});
+if(MAP.dot)MAP.dot.each(function(f){var o=f.__s;if(!o){if(this.getAttribute("display")!=="none")this.setAttribute("display","none");return}this.removeAttribute("display");this.setAttribute("opacity",o.toFixed(2));this.setAttribute("transform","translate("+f.__c[0]+","+f.__c[1]+") scale("+1/(k*r)+")")})}
+function mapFill(){if(!MAP||!MAP.land)return;function on(f){return SEL&&JA[f.properties.n]===SEL}MAP.land.attr("fill",capCol).classed("on",on);if(MAP.dot){MAP.dot.classed("on",on);if(MAP.ls!==SEL){MAP.ls=SEL;labUpd()}}if(LOD.on)MAP.lo.attr("fill",capCol).classed("on",on)}
 /* 動かしている間の軽い形: 国の形の点を、画面で2pxほどより近いものは間引く(拡大率の段ごとに作って覚える)。
    指で動かす・拡大縮小(z)、年のつまみ(y)、再生(p)の間だけ出し、終わったら元の細かい形に戻す。形を持ち替えるだけで、元の形は作り直さない */
 /* 全画面の地図は、見えている所より外側 OVS px も描いておく(横に動かすときも、描いてある絵をずらすだけで済むように) */
 var OVS=150,GZRE=null;var LOD={on:false,why:{},pts:null,d:{},band:0,t:0},GZ={on:false,live:false,T0:null,s:1,ox:0,oy:0,w:0,h:0,x0:0,y0:0,x1:0,y1:0};
-function lodBand(k){return k<2?1:k<4?2:k<8?4:8}
+function lodBand(k){return k<2?1:k<4?2:k<8?4:k<16?8:k<32?16:32}
 function lodD(b){if(LOD.d[b])return LOD.d[b];
 if(!LOD.pts)LOD.pts=COUNTRIES.map(function(f){var d=MAP.path(f)||"";return d.split("M").slice(1).map(function(r){return r.replace(/Z/g,"").split("L").map(function(q){var c=q.split(",");return [+c[0],+c[1]]})})});
-var tol=1.5/b,t2=tol*tol,nd=b>2?2:1;
+var tol=1.5/b,t2=tol*tol,nd=b>8?3:b>2?2:1;
 return LOD.d[b]=LOD.pts.map(function(rs){var o="";rs.forEach(function(a){var n=a.length;if(n<3)return;var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,i,p;
  for(i=0;i<n;i++){p=a[i];if(!isFinite(p[0])||!isFinite(p[1]))return;if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}
  if(x1-x0<tol&&y1-y0<tol)return;var k=[a[0]],l=a[0];
@@ -481,13 +508,13 @@ function pgEdge(){var B=document.body,hd=document.querySelector("header"),dk=$("
  var t=hd?hd.getBoundingClientRect().bottom:0,b=dk?dk.getBoundingClientRect().top:innerHeight;if(b-t>80)B.style.setProperty("--pgh",(b-t)+"px");else B.style.removeProperty("--pgh")}
 function pgInert(){var on=PG>=1&&getComputedStyle($("pgt")).display!=="none"&&!document.body.classList.contains("mfull");[$("gwrap"),$("pw")].forEach(function(x){if(x)x.inert=on})}
 if(window.MutationObserver)new MutationObserver(pgInert).observe(document.body,{attributes:true,attributeFilter:["class"]});
-/* PG: 0=世界の今、1=映像(NHK)、2=実況(YouTube。持ち主「映像の隣に実況のタブ」2026-12-20)。1 と 2 は同じ入れ物(#pvid・#vidb)に、データ(VDS)を入れかえて出す */
-function pgSet(){var n=PG;if(n>=1){if(PLAYT)stopPlay();pgEdge();if(VD!==VDS[n-1]){VD=VDS[n-1];$("pvid").setAttribute("aria-label",VD.ti);$("vidb").scrollTop=0}vidInit()}document.body.classList.toggle("pgv",n>=1);pgInert();[].forEach.call($("pgt").children,function(b,i){b.setAttribute("aria-pressed",String(i===n))})}
+/* PG: 3=天気(持ち主 2026-12-24「世界と映像の間に天気」。並びは 世界・天気・映像・実況。入れ物は #wxb)、0=世界の今、1=映像(NHK)、2=実況(YouTube。持ち主「映像の隣に実況のタブ」2026-12-20)。1 と 2 は同じ入れ物(#pvid・#vidb)に、データ(VDS)を入れかえて出す */
+function pgSet(){var n=PG;$("wxb").hidden=n!==3;$("vidb").hidden=n===3;if(n===3){if(PLAYT)stopPlay();pgEdge();$("pvid").setAttribute("aria-label","天気");wxOpen()}else if(n>=1){if(PLAYT)stopPlay();pgEdge();$("pvid").setAttribute("aria-label",VDS[n-1].ti);if(VD!==VDS[n-1]){VD=VDS[n-1];$("pvid").setAttribute("aria-label",VD.ti);$("vidb").scrollTop=0}vidInit()}document.body.classList.toggle("pgv",n>=1);pgInert();[].forEach.call($("pgt").children,function(b,i){b.setAttribute("aria-pressed",String(+b.getAttribute("data-pg")===n))})}
 function pwFit(){var w=$("pw"),t=$("tv"),g=$("pg2");if(!w||!g)return;if(getComputedStyle(g).position!=="absolute"){g.style.top="";return}g.style.top=Math.max(w.clientHeight,t.offsetHeight)+"px";g.style.height=w.clientHeight+"px"}
 /* 起動のときは必ず相場のページ(上)から(持ち主「開くと2ページ目から始まる」2026-12-20)。高さが落ち着くまで何回か上に戻す。指でさわったら・戻す印(MG_RET)があればやめる */
 var PWH=true;function pwHome(){[0,120,400,900,1600,2600].forEach(function(t){setTimeout(function(){if(!PWH)return;var w=$("pw");if(w&&w.scrollTop){w.scrollTop=0;pwDots()}},t)});setTimeout(function(){PWH=false},2700)}
 function pwDots(){var w=$("pw"),d=$("vdots");if(!w||!d)return;var on=w.scrollTop>w.clientHeight/2?1:0;d.children[0].className=on?"":"on";d.children[1].className=on?"on":""}
-function pgGo(n){PG=n===2?2:n===1?1:0;pgSet()}
+function pgGo(n){PG=n===1||n===2||n===3?n:0;pgSet()}
 function mapVB(){if(!MAP)return;var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H,vw=FULL?W:Math.max(W/1.12,Math.min(W,H*cw/ch));if(FULL){var s=Math.max(cw/W,ch/H),bw=(cw+2*OVS)/s,bh=(ch+2*OVS)/s;MAP.svg.attr("viewBox",(W/2-bw/2)+" "+(H/2-bh/2)+" "+bw+" "+bh);return}MAP.svg.attr("viewBox",((W-vw)/2)+" 0 "+vw+" "+H)}
 function mfExt(){if(!MAP)return;mapVB();var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H;
 if(!FULL){MAP.zoom.extent([[0,0],[W,H]]);return}
@@ -740,7 +767,9 @@ function hashC(){var m=/^#c=([^&]*)/.exec(location.hash||"");if(!m)return;var k=
  mfCenter(k)})}
 /* 全画面の地図のまん中をその国に合わせる(拡大率はそのまま。PLACES の位置、なければ国の形の中心) */
 function mfCenter(k){if(!MAP)return;var p=P(k),f=COUNTRIES&&COUNTRIES.filter(function(x){return x.properties.n===EN[k]})[0],c=p?MAP.proj([p[1],p[0]]):f&&isFinite(f.__c[0])?f.__c:null;
- if(c)MAP.svg.call(MAP.zoom.transform,d3.zoomIdentity.translate(MAP.W/2,MAP.H/2).scale(d3.zoomTransform(MAP.svg.node()).k).translate(-c[0],-c[1]));labUpd()}
+ if(c)MAP.svg.call(MAP.zoom.transform,d3.zoomIdentity.translate(MAP.W/2,MAP.H/2).scale(mfK(f)).translate(-c[0],-c[1]));labUpd()}
+/* 一覧から小さい国を選んだときは、その国が見える所(形が40px、または点と名前が出る所)まで近づく */
+function mfK(f){var k=d3.zoomTransform(MAP.svg.node()).k,g=$("globe"),r=Math.max((g.clientWidth||390)/MAP.W,(g.clientHeight||390)/MAP.H);if(!f||!isFinite(f.__n))return k;var S=Math.sqrt(f.__a)*r;if(S*k>=24)return k;return Math.max(k,Math.min(ZMAX,Math.min(40/(S||1e-9),90/(f.__n*r))))}
 /* 選んだ国の情報カード(地図のすぐ下) */
 function cinfo(D){CID=D;var e=$("cinfo"),k=SEL;mapFill();if(!k){e.hidden=true;CIMIN=0;return}
 var pg=cpg(k);if(pg===1&&WK[k]&&WK[k].st===3)wkLoad(k);if(pg===2&&GD[k]&&GD[k].st===3)gdLoad(k);
@@ -760,7 +789,7 @@ if(x>w+24&&(!GD[k]||GD[k].st===3)){gdLoad(k);$("citb").innerHTML=gdHTML(k)}
 var pg=Math.max(0,Math.min(2,Math.round(x/w))),was=cpg(k);if(pg===was)return;WKO=pg?k:null;WKP=pg||1;var d=$("cidots").children;for(var i=0;i<d.length;i++)d[i].className=i===pg?"on":"";$("ciw").setAttribute("aria-expanded",String(pg===1));$("cit").setAttribute("aria-expanded",String(pg===2))})}
 /* ウィキペディア(2026-12-20 持ち主の希望): カードの「Wikipedia」を押すと、その国の記事の冒頭と記事へのリンクを出す。
    日本語版の要約 API を、押したときだけ読む(国名だけを送る)。記事名が国名と違う国は WKT。曖昧さ回避のページ・無いページは次の候補(かっこを取った名前・「(国)」付き)へ */
-var WK={},GD={},WKO=null,WKP=1,WKT={"中国":"中華人民共和国","ジョージア":"ジョージア (国)","マリ":"マリ共和国","タイ":"タイ王国","パレスチナ":"パレスチナ国","ジャージー":"ジャージー代官管轄区","ピトケアン":"ピトケアン諸島","バミューダ":"バミューダ諸島","フォークランド（マルビナス）諸島":"フォークランド諸島","サン・マルタン（フランス領）":"サン・マルタン (フランス領)","シント・マールテン（オランダ領）":"シント・マールテン","セントビンセントおよびグレナディーン諸島":"セントビンセント・グレナディーン","スワジランド":"エスワティニ","バチカン市国":"バチカン","ミクロネシア":"ミクロネシア連邦","キュラソー":"キュラソー (オランダ王国)"};
+var WK={},GD={},WKO=null,WKP=1,WKT={"中国":"中華人民共和国","北キプロス":"北キプロス・トルコ共和国","ジョージア":"ジョージア (国)","マリ":"マリ共和国","タイ":"タイ王国","パレスチナ":"パレスチナ国","ジャージー":"ジャージー代官管轄区","ピトケアン":"ピトケアン諸島","バミューダ":"バミューダ諸島","フォークランド（マルビナス）諸島":"フォークランド諸島","サン・マルタン（フランス領）":"サン・マルタン (フランス領)","シント・マールテン（オランダ領）":"シント・マールテン","セントビンセントおよびグレナディーン諸島":"セントビンセント・グレナディーン","スワジランド":"エスワティニ","バチカン市国":"バチカン","ミクロネシア":"ミクロネシア連邦","キュラソー":"キュラソー (オランダ王国)"};
 /* ホーム画面のアプリで Wikipedia のリンクを開いて戻ったとき用(news.js の mg-ret が使う): 選んでいた国・Wikipedia の開閉・全画面 */
 window.MG_RET={get:function(){return {k:SEL,w:SEL?cpg(SEL):0,f:FULL,p:pgNow(),v:$("pw").scrollTop,vs:VD.si||0,vb:VD.sub||null,vy:$("vidb").scrollTop||0}},set:function(g){try{if(!g)return;if(g.v>0)PWH=false;if(g.p===2)VD=VDS[1];if(g.vs>0)VD.si=+g.vs||0;if(g.vb&&typeof g.vb==="object"){VD.sub={};Object.keys(g.vb).slice(0,8).forEach(function(k){VD.sub[k]=+g.vb[k]||0})}if(g.vy>0){if(VD.st===1)$("vidb").scrollTop=g.vy;else VD.rs=g.vy}if(g.p>0||g.v>0)setTimeout(function(){pwFit();if(g.p>0)pgGo(g.p);if(g.v>0)$("pw").scrollTop=g.v;pgSet();pwDots()},60);if(g.f)mfOpen();if(g.k&&typeof g.k==="string"&&(WORLD_TOT.c[g.k]||EN[g.k])){SEL=g.k;if(g.w){WKO=g.k;WKP=g.w===2?2:1;if(WKP===2)gdLoad(g.k);else wkLoad(g.k)}render()}}catch(e){}}};
 function wkUrl(t){return "https://ja.wikipedia.org/wiki/"+encodeURIComponent(String(t).replace(/ /g,"_"))}
@@ -894,6 +923,86 @@ window.addEventListener("resize",mapFit);try{var MFR=0;new ResizeObserver(functi
 $("pgt").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var n=+b.getAttribute("data-pg");if(n===0&&pgNow()===0){var w=$("pw");try{w.scrollTo({top:0,behavior:smooth()})}catch(x){w.scrollTop=0}return}pgGo(n)});
 $("pw").addEventListener("scroll",pwDots,{passive:true});["touchstart","wheel","pointerdown","keydown"].forEach(function(n){$("pw").addEventListener(n,function(){PWH=false},{passive:true})});if(window.ResizeObserver){var pwRO=new ResizeObserver(pwFit);pwRO.observe($("pw"));pwRO.observe($("tv"))}window.addEventListener("resize",pwFit);window.addEventListener("resize",function(){if(document.body.classList.contains("pgv"))pgEdge();pgInert();if(getComputedStyle($("pgt")).display==="none")vidInit()});
 $("ysl").addEventListener("change",function(){ysGo(+this.value)});$("yprev").addEventListener("click",function(){ysGo(Math.floor(TF+1e-6)-1)});$("ynext").addEventListener("click",function(){ysGo(Math.floor(TF+1e-6)+1)});
+/* ---------- 天気(持ち主 2026-12-24「全国の天気と、使用者が位置情報を提供する事で、その地域の天気予報」) ----------
+   もとは気象庁ホームページの予報(全国 010000.json・府県ごと・3時間ごと VPFD)。対応表 wx.json は tools/wx_build.py で作る。
+   位置情報: ボタンを押したときだけ聞く。緯度経度(小数3けた)は市区町村を調べるために国土地理院の住所変換へ送るだけで、しまわない。端末に残すのは予報の区域と市区町村名だけ(localStorage mg-wx {c,n})。
+   許可しない人は「地域を選ぶ」から。全国の地図の地点を押すと、その地点の予報を上に出す(しまわない) */
+var WX={t:null,nat:null,nt:0,o:{},v:{},me:null,see:null,day:0,msg:"",busy:false,err:false};
+try{var wm=JSON.parse(localStorage.getItem("mg-wx")||"null");if(wm&&/^\d{6}$/.test(wm.c))WX.me={c:wm.c,n:String(wm.n||"").slice(0,30)}}catch(e){}
+var WXJ="https://www.jma.go.jp/bosai/",WXC=[["札幌","016010","016000",141.35,43.06,-6,-14],["釧路","014020","014100",144.38,42.98,-2,-14],["青森","020010","020000",140.74,40.82,-6,-2],["仙台","040010","040000",140.87,38.27,24,-4],["新潟","150010","150000",139.04,37.92,-8,-24],["金沢","170010","170000",136.65,36.56,-18,-22],["東京","130010","130000",139.7,35.69,26,8],["名古屋","230010","230000",136.9,35.18,8,40],["大阪","270000","270000",135.5,34.69,-6,52],["広島","340010","340000",132.46,34.4,-6,-30],["高知","390010","390000",133.53,33.56,-16,40],["福岡","400010","400000",130.4,33.59,-14,-22],["鹿児島","460010","460100",130.56,31.6,-6,10],["那覇","471010","471000",0,0,0,0]];
+function wxToday(){return new Date(Date.now()+324e5).toISOString().slice(0,10)}
+function wxGet(u){var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},12000);return fetch(u,ac?{signal:ac.signal}:{}).then(function(r){if(!r.ok)throw 0;return r.json()}).finally(function(){clearTimeout(tm)})}
+function wxTab(){return WX.t?Promise.resolve(WX.t):fetch("wx.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return WX.t=j})}
+function wxArr(x){return Array.isArray(x)?x:x?[x]:[]}
+/* 気象庁の1つの府県の予報 → 日ごと [{d,w 天気コード,x 文,p 降水確率の最大,hi,lo}](きょうから7日) */
+function wxDays(srf,week,c10,st){var D={},g=function(t){var d=t.slice(0,10);return D[d]||(D[d]={d:d,w:"",x:"",p:null,hi:null,lo:null})},
+ at=function(ts,code){var a=wxArr(ts&&ts.areas),i;for(i=0;i<a.length;i++)if(a[i].area&&a[i].area.code===code)return a[i];return null},num=function(v){return v===""||v==null||!isFinite(+v)?null:+v},T=srf&&srf.timeSeries||[],rep=String(srf&&srf.reportDatetime||"").slice(0,10);
+ var a=at(T[0],c10)||wxArr(T[0]&&T[0].areas)[0];if(a)(T[0].timeDefines||[]).forEach(function(t,i){var o=g(t);o.w=String((a.weatherCodes||[])[i]||"");o.x=String((a.weathers||[])[i]||"").replace(/[\s　]+/g,"")});
+ a=at(T[1],c10)||wxArr(T[1]&&T[1].areas)[0];if(a)(T[1].timeDefines||[]).forEach(function(t,i){var v=num((a.pops||[])[i]),o=g(t);if(v!=null)o.p=Math.max(o.p==null?0:o.p,v)});
+ a=at(T[2],st)||wxArr(T[2]&&T[2].areas)[0];if(a)(T[2].timeDefines||[]).forEach(function(t,i){var v=num((a.temps||[])[i]),o=g(t),h=t.slice(11,13);if(v==null)return;/* 発表した日の0時の値は最高気温の写しなので使わない */if(h==="00"){if(o.d!==rep)o.lo=v}else o.hi=v});
+ var W=week&&week.timeSeries||[],wa=wxArr(W[0]&&W[0].areas),wi=0;wa.forEach(function(x,i){if(x.area&&x.area.code===c10)wi=i});a=wa[wi];var b=wxArr(W[1]&&W[1].areas)[wi]||wxArr(W[1]&&W[1].areas)[0];
+ if(a)(W[0].timeDefines||[]).forEach(function(t,i){var o=g(t),v=num((a.pops||[])[i]);if(!o.w)o.w=String((a.weatherCodes||[])[i]||"");if(o.p==null)o.p=v});
+ if(b)(W[1].timeDefines||[]).forEach(function(t,i){var o=g(t);if(o.lo==null&&o.d!==rep)o.lo=num((b.tempsMin||[])[i]);if(o.hi==null)o.hi=num((b.tempsMax||[])[i])});
+ var n=wxToday();return Object.keys(D).sort().filter(function(d){return d>=n&&D[d].w}).slice(0,7).map(function(d){return D[d]})}
+/* マーク: 晴・曇・雨・雪・雷。「晴時々曇」は大きい晴+小さい曇、「後」は間に ▸ */
+var WXI={s:'<circle cx="12" cy="12" r="5" fill="#ffb52e"/><g stroke="#ffb52e" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></g>',
+c:'<path d="M7 18.5a4.3 4.3 0 0 1-.3-8.6A5.6 5.6 0 0 1 17.4 11a3.8 3.8 0 0 1-.2 7.5z" fill="var(--wxc)"/>',
+r:'<path d="M7 14.5a3.9 3.9 0 0 1-.3-7.8A5.4 5.4 0 0 1 17 7.7a3.4 3.4 0 0 1-.1 6.8z" fill="var(--wxc)"/><path d="M8.4 17l-1.2 3.6M12.4 17l-1.2 3.6M16.4 17l-1.2 3.6" stroke="#3f9bff" stroke-width="2" stroke-linecap="round"/>',
+y:'<path d="M7 13.5a3.9 3.9 0 0 1-.3-7.8A5.4 5.4 0 0 1 17 6.7a3.4 3.4 0 0 1-.1 6.8z" fill="var(--wxc)"/><g fill="#8fd3ff"><circle cx="8" cy="17" r="1.5"/><circle cx="12.3" cy="19.6" r="1.5"/><circle cx="16.4" cy="17" r="1.5"/></g>'};
+function wxK(s){var o=[],m,re=/晴|曇|くもり|霧|雨|雷|みぞれ|雪/g;while(m=re.exec(s)){var k=m[0]==="晴"?"s":m[0]==="雪"||m[0]==="みぞれ"?"y":m[0]==="雨"||m[0]==="雷"?"r":"c";if(o.indexOf(k)<0)o.push(k)}return o}
+function wxSvg(k,c){return '<svg viewBox="0 0 24 24" class="'+(c||"")+'" aria-hidden="true">'+(WXI[k]||WXI.c)+'</svg>'}
+function wxTx(w){var t=WX.t&&WX.t.t[w];return t||({1:"晴",2:"曇",3:"雨",4:"雪"}[String(w).charAt(0)]||"")}
+function wxIc(w){var t=wxTx(w),k=wxK(t),af=/後|から|夜は|午後/.test(t);if(!k.length)return '<span class="wxi"></span>';return '<span class="wxi'+(k[1]?" two":"")+'" role="img" aria-label="'+esc(t)+'">'+wxSvg(k[0])+(k[1]?(af?'<i></i>':'')+wxSvg(k[1],"b"):"")+'</span>'}
+function wxDn(d,i){var x=new Date(d+"T00:00:00Z"),n=wxToday(),df=Math.round((x-new Date(n+"T00:00:00Z"))/864e5),w=x.getUTCDay();return {n:df===0?"きょう":df===1?"あした":(x.getUTCMonth()+1)+"/"+x.getUTCDate(),w:"日月火水木金土".charAt(w),k:w===0?" su":w===6?" sa":""}}
+function wxT(v,c){return v==null?'<span class="'+c+' no">—</span>':'<span class="'+c+'">'+v+'°</span>'}
+function wxHm(s){var m=/^\d{4}-(\d\d)-(\d\d)T(\d\d)/.exec(s||"");return m?(+m[1])+"/"+(+m[2])+" "+(+m[3])+"時":""}
+/* 上のカード: 選んだ地域 */
+function wxLocHTML(){var L=WX.see||WX.me,T=WX.t,sel='<label class="wxs"><span>地域を選ぶ</span><select id="wxsel" aria-label="地域を選ぶ"><option value="">地域を選ぶ</option>'+(T?(function(){var g={},o=[];Object.keys(T.c).forEach(function(k){var p=T.c[k][3];if(!g[p]){g[p]=[];o.push(p)}g[p].push(k)});return o.map(function(p){return '<optgroup label="'+esc(p)+'">'+g[p].map(function(k){return '<option value="'+k+'">'+esc(T.c[k][0]===p?p:p.replace(/地方$/,"")+" "+T.c[k][0])+'</option>'}).join("")+'</optgroup>'}).join("")})():"")+'</select></label>',
+ geo='<button type="button" id="wxgeo"'+(WX.busy?" disabled":"")+'>'+(WX.busy?"調べています…":L?"現在地":"現在地の天気を見る")+'</button>',msg=WX.msg?'<p class="wxm" role="status">'+esc(WX.msg)+'</p>':"";
+ if(!L)return '<section class="wxl"><div class="wxb">'+geo+sel+'</div>'+msg+'<p class="wxn">位置情報は、市区町村を調べるためだけに使います。端末に残すのは地域の名前だけです。</p></section>';
+ var c=T&&T.c[L.c],o=c&&WX.o[c[1]],h='<section class="wxl"><div class="wxh"><h3>'+esc(L.n||(c?c[0]:""))+(c&&L.n!==c[0]?'<small>'+esc(c[0])+'</small>':"")+'</h3>'+(WX.see&&WX.me?'<button type="button" id="wxbk">'+esc(WX.me.n)+'に戻る</button>':"")+'</div>';
+ if(!o||o.st===0)h+='<p class="pgn">読み込み中…</p>';else if(o.st!==1)h+='<p class="pgn">予報を読み込めませんでした。<button type="button" class="wxr" data-wxr>もう一度</button></p>';
+ else{var d=wxDays(o.j[0],o.j[1],L.c,c[2]),t=d[0];if(!t)h+='<p class="pgn">予報がまだ出ていません。</p>';else{
+ h+='<div class="wxt">'+wxIc(t.w)+'<div><p class="wxx"><b>'+wxDn(t.d).n+'</b> '+esc(t.x||wxTx(t.w))+'</p><p class="wxy">'+wxT(t.hi,"hi")+(t.lo==null?'':' / '+wxT(t.lo,"lo"))+'<span class="pp">降水 '+(t.p==null?"—":t.p+"%")+'</span></p></div></div>'+wxHours(L.c)+
+ '<div class="wxw">'+d.map(function(x){var n=wxDn(x.d);return '<div class="wd'+n.k+'"><b>'+n.n+'</b><small>'+n.w+'</small>'+wxIc(x.w)+wxT(x.hi,"hi")+wxT(x.lo,"lo")+'<span class="pp">'+(x.p==null?"—":x.p+"%")+'</span></div>'}).join("")+'</div>'}
+ h+='<p class="wxn">'+esc(o.j[0].publishingOffice||"気象庁")+' '+wxHm(o.j[0].reportDatetime)+' 発表。上の段が最高、下の段が最低気温、いちばん下が降水確率です。</p>'}
+ return h+'<div class="wxb">'+geo+sel+'</div>'+msg+'</section>'}
+/* 3時間ごと(あすの夜まで) */
+function wxHours(c){var v=WX.v[c],a,p,tp={},n=Date.now(),r;if(!v||v.st!==1)return "";a=v.j.areaTimeSeries;p=v.j.pointTimeSeries;if(!a||!Array.isArray(a.timeDefines))return "";
+ if(p&&Array.isArray(p.timeDefines))p.timeDefines.forEach(function(t,i){tp[t.dateTime]=(p.temperature||[])[i]});
+ var ld="";r=a.timeDefines.map(function(t,i){var b=Date.parse(t.dateTime);if(!(b+108e5>n))return "";var w=String((a.weather||[])[i]||""),k=wxK(w),d=t.dateTime.slice(0,10),nd=d!==ld;ld=d;return '<li'+(nd?' class="nd"':'')+'><small>'+(nd?wxDn(d).n:"")+'</small><b>'+(+t.dateTime.slice(11,13))+'時</b><span class="wxi" role="img" aria-label="'+esc(w)+'">'+(k[0]?wxSvg(k[0]):"")+'</span>'+(tp[t.dateTime]===""||tp[t.dateTime]==null?'<span>—</span>':'<span>'+esc(tp[t.dateTime])+'°</span>')+'</li>'}).join("");
+ return r?'<ul class="wxq" tabindex="0" aria-label="3時間ごとの天気">'+r+'</ul>':""}
+/* 全国の地図: 日本の形は世界地図と同じデータ。沖縄は左上の枠 */
+var WXM=null;function wxMap(){if(WXM)return WXM;var f=COUNTRIES&&COUNTRIES.filter(function(x){return x.properties.n==="Japan"})[0];if(!f)return null;var W=360,H=380,P=function(a){return {type:"MultiPoint",coordinates:a}},
+ main=d3.geoMercator().fitExtent([[26,18],[W-14,H-26]],P([[129.4,30.9],[145.9,45.6]])),ok=d3.geoMercator().fitExtent([[14,40],[104,112]],P([[127.2,26],[128.5,27]]));
+ var g={type:"Feature",geometry:{type:"MultiPolygon",coordinates:f.geometry.coordinates.filter(function(p){var c=p[0][0];return c[1]>30&&c[0]<147})}},o={type:"Feature",geometry:{type:"MultiPolygon",coordinates:f.geometry.coordinates.filter(function(p){var c=p[0][0];return c[1]<27.2&&c[1]>25.8&&c[0]>126.5&&c[0]<128.8})}};
+ return WXM={W:W,H:H,a:d3.geoPath(main)(g)||"",b:d3.geoPath(ok)(o)||"",p:WXC.map(function(c){return c[0]==="那覇"?[59,76,59,76]:(function(q){return [q[0],q[1],q[0]+c[5],q[1]+c[6]]})(main([c[3],c[4]]))})}}
+function wxNatHTML(){var N=WX.nat,h='<section class="wxa"><div class="wxh"><h3>全国の天気</h3>';if(!N)return h+'</div><p class="pgn">'+(WX.err?'予報を読み込めませんでした。<button type="button" class="wxr" data-wxr>もう一度</button>':"読み込み中…")+'</p></section>';
+ var M=wxMap(),by={};N.forEach(function(x){by[x.officeCode]=x});var all=WXC.map(function(c){var x=by[c[2]];return x?wxDays(x.srf,x.week,c[1],""):[]}),ds=[];all.forEach(function(a){a.forEach(function(x){if(ds.indexOf(x.d)<0)ds.push(x.d)})});ds=ds.sort().slice(0,7);if(WX.day>=ds.length)WX.day=0;var D=ds[WX.day];
+ h+='</div><div class="wxd" role="group" aria-label="日にち">'+ds.map(function(d,i){var n=wxDn(d);return '<button type="button" data-wd="'+i+'" aria-pressed="'+(i===WX.day)+'" class="'+n.k.trim()+'">'+n.n+'<small>'+n.w+'</small></button>'}).join("")+'</div>';
+ var it=WXC.map(function(c,i){var x=all[i].filter(function(y){return y.d===D})[0],q=M&&M.p[i];return '<button type="button" class="wxp" data-wc="'+i+'"'+(q?' style="left:'+(q[2]/M.W*100).toFixed(2)+'%;top:'+(q[3]/M.H*100).toFixed(2)+'%"':'')+'><b>'+c[0]+'</b>'+(x?wxIc(x.w):"")+'<span>'+(x?wxT(x.hi,"hi")+(x.lo==null?'':'<em>/</em>'+wxT(x.lo,"lo")):"—")+'</span></button>'}).join("");
+ h+=M?'<div class="wxmap"><svg viewBox="0 0 '+M.W+' '+M.H+'" aria-hidden="true"><path d="'+M.a+'"/><path d="'+M.b+'"/><path class="fr" d="M8 34H112V118H8z"/></svg>'+it+'</div>':'<div class="wxgr">'+it+'</div>';
+ return h+'<p class="wxn">地点を押すと、その地域の予報が出ます。気象庁 '+wxHm(N[0]&&N[0].srf&&N[0].srf.reportDatetime)+' 発表</p></section>'}
+function wxShow(){if(PG!==3)return;var b=$("wxb"),y=b.scrollTop,q=b.querySelector(".wxq"),x=q?q.scrollLeft:0,a=document.activeElement,id=a&&b.contains(a)?a.id||"":"";if(id==="wxsel"&&WX.sf)return;
+ b.innerHTML='<h2 class="pgh">天気</h2>'+wxLocHTML()+wxNatHTML()+'<p class="wxn">出典: <a href="https://www.jma.go.jp/jma/index.html" target="_blank" rel="noopener">気象庁ホームページ</a>の予報を加工して作成。現在地の市区町村は<a href="https://maps.gsi.go.jp/" target="_blank" rel="noopener">国土地理院</a>の住所変換で調べています。</p>';b.scrollTop=y;q=b.querySelector(".wxq");if(q&&!WX.q0)q.scrollLeft=x;WX.q0=false;if(id&&$(id))$(id).focus({preventScroll:true})}
+function wxLoc(force){var L=WX.see||WX.me;if(!L)return;wxTab().then(function(T){var c=T.c[L.c];if(!c){WX.me=null;WX.see=null;wxShow();return}
+ var go=function(S,k,u){var o=S[k];if(o&&(o.st===0||o.st===1&&!force&&Date.now()-o.at<6e5))return;var keep=o&&o.st===1?o:null;if(!keep)S[k]={st:0};wxGet(u).then(function(j){S[k]={st:1,j:j,at:Date.now()};wxShow()}).catch(function(){if(!keep)S[k]={st:3};wxShow()})};
+ go(WX.o,c[1],WXJ+"forecast/data/forecast/"+c[1]+".json");go(WX.v,L.c,WXJ+"jmatile/data/wdist/VPFD/"+L.c+".json");wxShow()}).catch(function(){WX.msg="地域の表を読み込めませんでした。電波のよい所でもう一度開いてください。";wxShow()})}
+function wxNat(force){if(WX.nat&&!force&&Date.now()-WX.nt<6e5||WX.nb)return;WX.nb=true;WX.err=false;Promise.all([wxGet(WXJ+"forecast/data/forecast/010000.json"),wxTab()]).then(function(a){if(!Array.isArray(a[0]))throw 0;WX.nat=a[0];WX.nt=Date.now()}).catch(function(){WX.err=true}).then(function(){WX.nb=false;wxShow()})}
+function wxOpen(){wxShow();wxLoc();wxNat();if(!COUNTRIES)mapReady(wxShow)}
+function wxSet(c,n){WX.me={c:c,n:n};WX.see=null;WX.msg="";WX.q0=true;try{localStorage.setItem("mg-wx",JSON.stringify(WX.me))}catch(e){}wxShow();wxLoc()}
+/* 政令指定都市は区の番号(14101 など)が来るので、市の番号(14100)まで下がって探す */
+function wxMuni(cd){var T=WX.t,s=("0000"+cd).slice(-5),n=+s,i;if(T.m[s])return T.m[s];if(s.charAt(2)!=="1")return null;for(i=1;i<=40;i++){var k=("0000"+(n-i)).slice(-5);if(T.m[k])return k.charAt(4)==="0"?T.m[k]:null}return null}
+function wxGeo(){if(WX.busy)return;var end=function(m){WX.busy=false;WX.msg=m||"";wxShow()};if(!navigator.geolocation){end("このブラウザでは位置情報を使えません。「地域を選ぶ」から選んでください。");return}
+ WX.busy=true;WX.msg="";wxShow();navigator.geolocation.getCurrentPosition(function(p){
+ Promise.all([wxGet("https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat="+p.coords.latitude.toFixed(3)+"&lon="+p.coords.longitude.toFixed(3)),wxTab()]).then(function(a){var r=a[0]&&a[0].results,m=r&&r.muniCd?wxMuni(r.muniCd):null;if(!m){end(r&&r.muniCd?"この市区町村の予報が見つかりませんでした。「地域を選ぶ」から選んでください。":"日本の市区町村が見つかりませんでした。「地域を選ぶ」から選んでください。");return}WX.busy=false;wxSet(m[0],m[1])}).catch(function(){end("市区町村を調べられませんでした。電波のよい所でもう一度押すか、「地域を選ぶ」から選んでください。")})},
+ function(e){end(e&&e.code===1?"位置情報が許可されていません。端末の設定で許可するか、「地域を選ぶ」から選んでください。":"現在地を取れませんでした。もう一度押すか、「地域を選ぶ」から選んでください。")},{enableHighAccuracy:false,timeout:12000,maximumAge:600000})}
+$("wxb").addEventListener("click",function(e){var t=e.target,b;if(t.closest("#wxgeo")){wxGeo();return}if(t.closest("#wxbk")){WX.see=null;WX.q0=true;wxShow();wxLoc();return}if(t.closest("[data-wxr]")){wxShow();wxLoc(true);wxNat(true);return}
+ if(b=t.closest("[data-wd]")){WX.day=+b.getAttribute("data-wd");wxShow();var n=$("wxb").querySelector('[data-wd="'+WX.day+'"]');if(n)n.focus({preventScroll:true});return}
+ if(b=t.closest("[data-wc]")){var c=WXC[+b.getAttribute("data-wc")];WX.see={c:c[1],n:c[0]};WX.msg="";WX.q0=true;wxShow();wxLoc();try{$("wxb").scrollTo({top:0,behavior:smooth()})}catch(x){$("wxb").scrollTop=0}}});
+$("wxb").addEventListener("focusin",function(e){WX.sf=e.target.id==="wxsel"});$("wxb").addEventListener("focusout",function(){WX.sf=false});
+$("wxb").addEventListener("change",function(e){if(e.target.id!=="wxsel"||!e.target.value||!WX.t)return;var c=e.target.value,a=WX.t.c[c];WX.sf=false;e.target.blur();wxSet(c,a[0]===a[3]?a[0]:a[3].replace(/地方$/,"")+" "+a[0])});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&PG===3){wxLoc();wxNat()}});
 /* 映像(持ち主の希望 2026-12-20): NHK の番組の回の一覧(videos.json)。NHK 公式の動画があればアプリの中で再生、なければ NHK の公式ページを開く。本編を無断で上げた動画は使わない */
 var VDSH=null,VDS=[{st:-1,j:null,q:"",f:"videos.json",ti:"映像",ph:"回の題名でさがす"},{st:-1,j:null,q:"",f:"jikkyo.json",ti:"実況",ph:"題名でさがす",jk:1}],VD=VDS[0];
 function vidInit(){var D=VD,H='<h2 class="pgh">'+D.ti+'</h2>';if(D.st===1){if(VDSH!==D)vidRender();return}if(D.st===0){$("vidb").innerHTML=H+'<p class="pgn">読み込み中…</p>';return}D.st=0;$("vidb").innerHTML=H+'<p class="pgn">読み込み中…</p>';fetch(D.f,{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j||!Array.isArray(j.s))throw 0;D.st=1;D.rt=0;D.ft=Date.now();D.j=j;if(VD!==D)return;vidRender();if(D.rs){var y=D.rs;D.rs=0;requestAnimationFrame(function(){$("vidb").scrollTop=y})}}).catch(function(){D.rt=(D.rt||0)+1;if(D.rt<=2){D.st=3;setTimeout(function(){if(D.st===3){if(VD===D)vidInit();else D.st=-1}},900*D.rt);return}D.st=3;D.rt=0;if(VD===D){$("vidb").innerHTML=H+'<p class="pgn">現在、一覧を取得できません。</p><p class="pgn"><button type="button" class="vmix" id="vretry">再読み込み</button></p>';var b=$("vretry");if(b)b.onclick=function(){vidInit()}}})}
@@ -1241,7 +1350,7 @@ try{ret=sessionStorage.getItem("mg-ret")}catch(e){}
 if(ret)return; // 記事から戻って読み直したとき
 var STEPS=[
  {s:"#globe",t:"地図をタップすると全画面で動かせます。"},
- {s:"#pgt",t:"上のタブで 世界・映像・実況 を切り替えます。"},
+ {s:"#pgt",t:"上のタブで 世界・天気・映像・実況 を切り替えます。"},
  {s:"#twl",t:"下のボタンでニュースを開きます。"}];
 var $=function(s){return document.querySelector(s)};
 var vis=function(el){if(!el)return false;var r=el.getBoundingClientRect();return r.width>0&&r.height>0};

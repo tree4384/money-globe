@@ -6,11 +6,11 @@
      (古い index.html と新しい news.js などが混ざらないように)。ネットの分はあとで届けば端末にしまい、次に開いたときに出る。
    - データ(*.json): ネット優先、WAIT ミリ秒たっても届かず端末に前の分があればそれを先に出す。
    - つながらないときは、どれも端末の分を出す。 */
-const CACHE = "money-globe-167";
+const CACHE = "money-globe-168";
 const KEEP_V = "k1";
 const KEEPC = "money-globe-keep-" + KEEP_V;
 const KEEP = ["countries.topo.json","vendor/d3.min.js","vendor/topojson-client.min.js","icon-192.png","icon-512.png","icon-180.png"];
-const FILES = ["./","index.html","data.js","stats.js","news.js","jgb.json","news.json","weekly.json","policy.json","macro.json","notice.json","risk.json","videos.json","jikkyo.json","travel.json","wkphoto.json","manifest.json"];
+const FILES = ["./","index.html","data.js","stats.js","news.js","jgb.json","news.json","weekly.json","policy.json","macro.json","notice.json","risk.json","videos.json","jikkyo.json","travel.json","wx.json","wkphoto.json","manifest.json"];
 const WAIT = 1800;
 const SCOPE = self.registration.scope;
 const keepSet = new Set(KEEP.map(f => new URL(f, SCOPE).pathname));
