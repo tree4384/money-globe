@@ -1,5 +1,5 @@
 /* 先端技術ウォッチ(アプリの中のニュース画面)。
-   news.json(毎朝の定期チェックが更新)を読み、新聞の一面のように出す。最初の画面の下のボタン(#twl)でニュースを開き、画面の左下のボタン(.hubn)を押すたびに ニュース → 週のまとめ → 先端技術 → ニュース と進む。下の「閉じる」で閉じる。
+   news.json(毎朝の定期チェックが更新)を読み、新聞の一面のように出す。下の切り替えバーの「ニュース」(#twl)で開き、右上の小さな点(.hubn)を押すたびに ニュース → 先端技術 → 週のまとめ → 日経平均VI → ニュース と進む。下の切り替えバーは出したままで、ほかの行き先を押すと閉じる。
    まだ見ていない日の記事があれば #twl と切り替えの「先端技術」に点(localStorage mg-nw-seen = 見た最新の日付)。 */
 (() => {
 const FIELDS=[["space","宇宙"],["defense","防衛"],["energy","エネルギー・電力網"],["ai","AI・エージェント"],["robotics","フィジカルAI・ロボット"],["datacenter","データセンター"],["semi","半導体・光電融合"],["quantum","量子"],["network","通信・IOWN・6G"],["xr","AR/AIグラス"],["security","サイバーセキュリティ"],["fintech","金融IT・決済・ID・暗号"],["digital","デジタル基盤・分散処理"],["emerging","新興技術"]];
@@ -33,18 +33,24 @@ const VI={data:null,st:"idle",at:0};
 try{const c=JSON.parse(LS.get("mg-vi")||"null");if(c&&c.now)VI.data=c}catch(e){}
 
 document.head.insertAdjacentHTML("beforeend",`<style id="nw-css">
-/* iPhone のホーム画面アプリは画面の上(時計の所とその少し下)がぼける。そこに文字が入らないよう、ぼける分(安全領域の約1.8倍)を何も置かない余白にする(帯の色が続く) */
-:root{--st:calc(env(safe-area-inset-top,0px)*1.8)}
-/* ニュース側の画面は墨の帯(--hd)と紙の地。色は :root の変数をここだけ入れかえる(見た目の決まりは index.html の先頭の説明と同じ) */
-#nw,#hl{--hd:#2b363a;--bg:#12181a;--card:#1f282b;--card2:#2e3a3e;--line:#2c373a;--ink:#eff3f3;--sub:#a5b2b5;--pt:#7ed8d2;--opt:#12181a;--px:16px;
-position:fixed;inset:0;z-index:20;height:var(--vhp,auto);box-sizing:border-box;display:flex;flex-direction:column;padding-top:var(--st);color:var(--ink);background:linear-gradient(var(--hd),var(--hd)) 0 0/100% var(--st) no-repeat var(--bg)}
+/* ニュース側の画面は墨の帯(--hd)と紙の地。開いている間(html[data-nw])は、題名の帯と下の切り替えバーも同じ色にする(見た目の決まりは index.html の先頭の説明と同じ) */
+html[data-nw],#nw,#hl{--hd:#2b363a;--bg:#12181a;--card:#1f282b;--card2:#2e3a3e;--line:#2c373a;--ink:#eff3f3;--sub:#a5b2b5;--pt:#7ed8d2;--opt:#12181a}
+/* 題名の帯(header)と下の切り替えバー(#dock)の間に入れる。天気・映像・実況の入れ物(#pvid)と同じ位置の決め方(持ち主 2026-12-25「ニュースだけ下の切り替えボタンがなくなるから、他と揃えて」)。--hpx は題名の帯と同じ左右の余白 */
+html[data-nw]{--hpx:var(--px)}
+#nw,#hl{--px:16px;position:fixed;left:0;right:0;top:var(--pgt,0px);bottom:var(--pgb,0px);height:var(--pgh,auto);z-index:6;box-sizing:border-box;display:flex;flex-direction:column;color:var(--ink);background:var(--bg)}
+@media(min-width:701px){#nw,#hl{--px:max(24px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));bottom:0;height:auto}}
 #nw[hidden],#hl[hidden]{display:none}
 #nwb,#hlbd{position:relative;flex:1;margin-top:-1px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 var(--px) 22px}
 #nwb>*{max-width:1040px;margin-left:auto;margin-right:auto}
 /* 見出しの帯(下のふちが波) */
-.nwhd{position:relative;margin:0 calc(var(--px)*-1)!important;max-width:none!important;padding:10px max(var(--px),calc((100% - 1040px)/2 + var(--px))) 20px;background:var(--hd);color:#fff;box-shadow:0 -300px 0 0 var(--hd)}
-.nwhd::after,.lk::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:10px;background:var(--bg);-webkit-mask:var(--wave) 0 0/48px 10px repeat-x;mask:var(--wave) 0 0/48px 10px repeat-x}
-.nwhd h2.t{margin:0;font:400 27px/1.3 var(--title);outline:0;text-wrap:balance}.nwhd.lg h2.t{font-size:21px;line-height:1.35}.nwhd .up{margin:2px 0 0;font-size:12px;color:rgba(255,255,255,.78)}
+.nwhd{position:relative;margin:0 calc(var(--px)*-1)!important;max-width:none!important;padding:0 var(--hpx,var(--px)) 20px;background:var(--hd);color:#fff;box-shadow:0 -300px 0 0 var(--hd)}
+.nwhd::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:10px;background:var(--bg);-webkit-mask:var(--wave) 0 0/48px 10px repeat-x;mask:var(--wave) 0 0/48px 10px repeat-x}
+.nwhd h2.t{margin:0;font:400 27px/1.3 var(--title);outline:0;text-wrap:balance}.nwhd.lg h2.t{font-size:clamp(17px,calc((100vw - 114px)/14.3),21px);line-height:36px}.nwhd h2.t span{display:inline-block}.nwhd .up{margin:2px 0 0;font-size:12px;color:rgba(255,255,255,.78)}
+/* 帯の1行目: 題名 … 点(.hubn) 更新マーク。更新マークの無い画面でも点の位置は同じ(.rfs が更新マークの分の空き) */
+.nwhr{display:flex;align-items:flex-start;gap:10px;min-height:36px}.nwhr h2.t{flex:0 1 auto;min-width:0}.nwhr .up{align-self:center;margin:3px 0 0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nwhr .rfs{flex:none;width:36px;margin-left:-10px}#hl .nwhr h2.t{flex:none}@media(max-width:359px){.nwhd h2.t{font-size:24px;line-height:36px}.nwhd.lg h2.t{line-height:26px}.nwhr{gap:6px}.nwhr .rfs,#hlrf{margin-left:-6px!important}.nwhr .up{font-size:11px}}
+/* 次の画面へ進むボタン: だれも気にしない小さな点(持ち主 2026-12-25「秘密のボタンは右上の更新ボタンの左に誰もが気にしないマークを」)。文字・矢印・新しい印は付けない。押せる所は点より広い */
+.hubn{position:relative;flex:none;width:36px;height:36px;margin-left:auto;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.hubn::before{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff;opacity:.38}.hubn::after{content:"";position:absolute;inset:-5px 0 -5px -8px}.hubn:active::before{opacity:.8}
 .vic{margin:16px 0 0}
 .vic .vh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:16px;font-weight:700}
 .vic .vh small{font-weight:400;font-size:12px;color:var(--sub);white-space:nowrap}
@@ -114,25 +120,13 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 #nwq{width:100%;height:46px;font:inherit;font-size:16px;padding:0 17px;border-radius:23px;border:2px solid transparent;background:var(--card);color:var(--ink);outline:0;-webkit-appearance:none;appearance:none}#nwq:focus{border-color:var(--acc)}#nwq::placeholder{color:var(--sub);opacity:1}
 .hlfew{margin:12px 0 0;font-size:12.5px;line-height:1.6;color:var(--sub)}.nwmsg{padding:34px 0;color:var(--sub)}.nwmsg b{display:block;color:var(--ink)}
 /* 鍵の画面 */
-.lk{position:relative;margin:0 calc(var(--px)*-1)!important;max-width:none!important;padding:19vh var(--px) 40px;text-align:center}.lk::before{bottom:auto;top:0;height:64px;background:var(--hd);-webkit-mask:none;mask:none;box-shadow:0 -300px 0 0 var(--hd)}.lk::after{content:"";position:absolute;left:0;right:0;top:55px;height:10px;background:var(--bg);-webkit-mask:var(--wave) 0 0/48px 10px repeat-x;mask:var(--wave) 0 0/48px 10px repeat-x}
+.lk{padding:min(12vh,96px) 0 40px;text-align:center}
 .lk p{margin:0;font-size:16px;font-weight:600}.lk form{display:flex;gap:8px;max-width:360px;margin:18px auto 0}.lk input{flex:1;min-width:0;height:52px;padding:0 20px;border-radius:26px;border:2px solid transparent;background:var(--card);color:var(--ink);font-size:20px;letter-spacing:.2em;outline:0;-webkit-appearance:none;appearance:none}.lk input:focus{border-color:var(--acc)}.lk button{flex:none;height:52px;padding:0 24px;border-radius:26px;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:16px}.lk .lke{min-height:1.5em;margin-top:12px;color:var(--ng);font-size:14px}
 .nwft{margin:24px 0 0;font-size:12px;line-height:1.7;color:var(--sub)}
-/* 下のバー。左=押すたびに次の画面へ(文字は次の画面の名前。2026-12-20 持ち主の希望)、右=閉じる */
-#nwbar,#hlbar{display:flex;gap:8px;padding:8px var(--px) calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}body.vshort #nwbar,body.vshort #hlbar{padding-bottom:max(8px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))}
-#nwbar>button,#hlbar>button{flex:1;min-height:44px;border-radius:22px;background:var(--card2);color:var(--ink);font-size:14.5px;font-weight:700}#nwbar>button:active,#hlbar>button:active{opacity:.75}
-/* 左の「次の画面」は小さく、「閉じる」を大きく(持ち主 2026-12-24「大きさを閉じると交代」) */
-#nwbar>.hubn,#hlbar>.hubn{flex:0 0 104px}
-.hubn{position:relative;white-space:nowrap}.hubn::after{content:" ›"}.hubn.blank::after{content:none}
-.hubn.new::before{content:"";position:absolute;top:8px;right:14px;width:9px;height:9px;border-radius:50%;background:var(--acc)}
-@media(max-width:359px){#nwbar>.hubn,#hlbar>.hubn{flex-basis:92px}}
-@media(min-width:760px){#nw,#hl{--px:max(24px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}#nwbar,#hlbar{justify-content:center}#nwbar>.pri,#hlbar>.pri{flex:0 1 300px}#hlbd>*:not(.nwhd):not(.hlq){max-width:1040px;margin-left:auto;margin-right:auto}#hlbd>.hlt{padding-inline:0}}
-.ptr{position:absolute;left:0;right:0;top:calc(var(--st) + 6px);height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub);gap:8px;opacity:0;pointer-events:none;z-index:1}
-.ptr i{width:16px;height:16px;border:2px solid var(--sub);border-top-color:transparent;border-radius:50%}
-.ptr.go i{border-color:var(--acc);border-top-color:transparent}.ptr.run i{animation:ptrs .8s linear infinite}
+@media(min-width:760px){#nw,#hl{--px:max(24px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}#hlbd>*:not(.nwhd):not(.hlq){max-width:1040px;margin-left:auto;margin-right:auto}#hlbd>.hlt{padding-inline:0}#nwb,#hlbd{background:var(--bg)}}
 @keyframes ptrs{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.ptr.run i{animation:none}}
 /* 今週のAI・ガジェット・展示会 */
-#nwb>.wkw{margin:8px calc(var(--px)*-1) 0;max-width:none}.wki{margin:12px 0 0;font-size:15px;line-height:1.75}.wkn{margin:9px 0 0;font-size:13px;color:var(--sub)}
+#nwb>.wkw{margin:8px calc(var(--px)*-1) 0;max-width:none;padding-inline:max(var(--px),calc(var(--px) + (100% - 1040px)/2))}.wki{margin:12px 0 0;font-size:15px;line-height:1.75}.wkn{margin:9px 0 0;font-size:13px;color:var(--sub)}
 .wkb{margin-top:16px}.wkb h4{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:0;font-size:14px}.wkb h4 small{font-weight:400;color:var(--sub);font-size:11px;white-space:nowrap}
 .wkb ol{list-style:none;margin:4px 0 0;padding:0}.wkb li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}.wkb .rk{flex:none;width:20px;text-align:center;font:800 17px/1 var(--num);color:var(--sub)}.wkb li:first-child .rk{color:var(--acc);font-size:22px}.wkb .md{flex:1;min-width:0;display:flex;flex-direction:column}.wkb .md b{font-weight:600;overflow-wrap:anywhere}.wkb .md small,.wkg small,.wke small{color:var(--sub);font-size:12px}.wkb .sc{flex:none;font:800 14px/1 var(--num);color:var(--ink)}
 .wkg,.wke{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}.wkg p{margin:4px 0 0;font-size:13.5px;line-height:1.6}.wkg b,.wke b{overflow-wrap:anywhere;font-weight:600}
@@ -144,27 +138,18 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 #twl.new::before{content:"";position:absolute;top:3px;left:calc(50% + 9px);width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--card);z-index:1}@media(min-width:701px){#twl.new::before{left:auto;right:4px;top:0;background:#ffe08a;box-shadow:0 0 0 2px var(--hd)}}
 @media(min-width:760px){.nwl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}.nwl .nwa{aspect-ratio:4/3;max-height:none}.nwl .nwk{margin-top:0}}
 @media(max-width:480px){#nw dl{grid-template-columns:minmax(0,1fr);gap:0}#nw dd{margin-bottom:8px}}
-</style><style class="ltc" media="${window.mgT?mgT.media():"(prefers-color-scheme: light)"}">#nw,#hl{--hd:#17282d;--bg:#fff;--card:#eef3f3;--card2:#dde6e6;--line:#d5dfdf;--ink:#10232a;--sub:#526469;--pt:#0b6a78;--opt:#fff}</style><style>
-@media(max-width:374px){.vig span{white-space:normal}.vig div{display:flex;flex-direction:column}.vig span{margin-bottom:auto}.nwhd.lg h2.t{font-size:18.5px}.wkb h4{flex-wrap:wrap}}.vil{flex-wrap:wrap}.vil span{white-space:nowrap}
+</style><style class="ltc" media="${window.mgT?mgT.media():"(prefers-color-scheme: light)"}">html[data-nw],#nw,#hl{--hd:#17282d;--bg:#fff;--card:#eef3f3;--card2:#dde6e6;--line:#d5dfdf;--ink:#10232a;--sub:#526469;--pt:#0b6a78;--opt:#fff}</style><style>
+@media(max-width:374px){.vig span{white-space:normal}.vig div{display:flex;flex-direction:column}.vig span{margin-bottom:auto}.wkb h4{flex-wrap:wrap}}.vil{flex-wrap:wrap}.vil span{white-space:nowrap}
 </style>`);
-document.body.insertAdjacentHTML("beforeend",`<div id="nw" role="dialog" aria-modal="true" aria-labelledby="nwt" hidden><div id="nwb"></div><div id="nwbar"><button type="button" class="hubn" data-v="wk">AI・ガジェット</button><button type="button" class="pri" id="nwx">閉じる</button></div></div>`);
+document.body.insertAdjacentHTML("beforeend",`<div id="nw" role="region" aria-labelledby="nwt" hidden><div id="nwb"></div></div>`);
 const $=i=>document.getElementById(i), body=$("nwb"), btn=$("twl"), wdock=$("twl");
 let TWN=false,WKN=false;
+const HUBN='<button type="button" class="hubn" aria-label="次の画面"></button>',HUB=HUBN+'<span class="rfs"></span>';
+/* ニュースの画面を開いている間の印(html の data-nw)。色・下の切り替えバーの選んでいる所・うしろの画面を触れなくする処理は index.html の MG_PG が受け持つ */
+function nwMode(on){const d=document.documentElement;on?d.setAttribute("data-nw",""):d.removeAttribute("data-nw");d.style.overflow=on?"hidden":"";/* 戻る操作では、上に開いた要望も一緒に閉じる(書きかけは残る) */if(!on){const y=$("ybDlg");if(y&&y.open)y.close()}if(window.MG_PG)MG_PG()}
 // 下のボタン(#twl)の点: 先端技術か週のまとめに、まだ見ていないものがあれば
 // 鍵を解除していない間は出さない(見られない画面の印が消えないままになるため)
 function dockDot(){const nw=lkOK()&&(TWN||WKN);wdock.classList.toggle("new",nw);wdock.setAttribute("aria-label","ニュース"+(nw?"(新しいものあり)":""))}
-/* 引っ張って更新: いちばん上で下に引っ張り、離すと fn()(Promise)を呼ぶ。72px 以上で「離して更新」 */
-function ptr(sc,fn){
- const el=document.createElement("div");el.className="ptr";el.setAttribute("aria-live","polite");el.innerHTML="<i></i><span></span>";sc.before(el);
- const tx=el.querySelector("span");let y0=null,x0=0,dy=0,busy=false,dir=0;
- const set=(h,anim)=>{sc.style.transition=anim?"transform .2s":"none";sc.style.transform=h?`translateY(${h}px)`:"";el.style.opacity=Math.min(1,h/36)};
- sc.addEventListener("touchstart",e=>{if(busy||sc.scrollTop>0||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;dir=0},{passive:true});
- sc.addEventListener("touchmove",e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;
-  // 横に動かしているとき(分類のスワイプ)は引っ張って更新にしない(画面が上下に揺れないように)
-  if(!dir){const ax=Math.abs(e.touches[0].clientX-x0);if(ax>8||Math.abs(dy)>8)dir=ax>Math.abs(dy)?1:2}if(dir===1){y0=null;set(0);return}if(!dir)return;if(dy<=0||sc.scrollTop>0){set(0,1);return}e.preventDefault();const h=Math.min(90,dy*.5);set(h);el.classList.toggle("go",h>=36);tx.textContent=h>=36?"離して更新":"引っ張って更新"},{passive:false});
- const end=()=>{if(y0==null)return;y0=null;if(Math.min(90,dy*.5)>=36){busy=true;el.classList.add("run");tx.textContent="更新中…";set(44,1);Promise.resolve(fn()).finally(()=>{busy=false;el.classList.remove("run","go");set(0,1)})}else set(0,1)};
- sc.addEventListener("touchend",end);sc.addEventListener("touchcancel",end);
-}
 
 
 const img=(it,cls)=>{const x=arr(it.images).find(m=>m&&url(m.url));return x?`<img src="${esc(url(x.url))}" alt="${esc(x.caption||"")}" loading="lazy" referrerpolicy="no-referrer" onerror="var n=this.nextElementSibling;if(n&&n.tagName==='I')n.remove();this.remove()">${cls?`<i>${esc(x.kind||"種別不明")}</i>`:""}`:""};
@@ -237,18 +222,18 @@ let VIM=false;
 const LK_H="9cb16c840902df8bfba914d190330f50f59cab0fbde6cdfddfaed48acd282459";
 function lkOK(){return LS.get("mg-lk")===LK_H}
 /* 案内は「6桁」と出すが、受け付けるのは決めた4桁だけ(持ち主の希望 2026-12-22)。鍵の画面には題名を出さない(持ち主 2026-12-22「ここの題名もなくそう」。見出しは読み上げとフォーカスのためだけ、画面には見えない) */
-function lkH(){return `<h2 id="nwt" tabindex="-1" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">パスワード</h2><div class="lk"><p>6桁のパスワードを入力してください</p><form id="lkf" autocomplete="off"><input id="lkp" type="password" inputmode="numeric" autocomplete="off" maxlength="20" aria-label="パスワード"><button type="submit">解除</button></form><p class="lke" id="lke" role="alert"></p></div>`}
+function lkH(){return `<div class="nwhd"><div class="nwhr"><h2 id="nwt" tabindex="-1" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">パスワード</h2>${HUB}</div></div><div class="lk"><p>6桁のパスワードを入力してください</p><form id="lkf" autocomplete="off"><input id="lkp" type="password" inputmode="numeric" autocomplete="off" maxlength="20" aria-label="パスワード"><button type="submit">解除</button></form><p class="lke" id="lke" role="alert"></p></div>`}
 body.addEventListener("submit",e=>{if(e.target.id!=="lkf")return;e.preventDefault();const v=($("lkp")||{}).value||"",er=t=>{const x=$("lke");if(x)x.textContent=t};
  if(!(window.crypto&&crypto.subtle)){er("このブラウザでは解除できません");return}
  crypto.subtle.digest("SHA-256",new TextEncoder().encode("mg-lock:"+v.trim())).then(b=>{const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
-  if(h!==LK_H){er("パスワードが違います");const i=$("lkp");if(i){i.value="";i.focus()}return}LS.set("mg-lk",LK_H);render();body.scrollTop=0;wkSeen();if(!W.on&&!VIM&&N.items[0]){LS.set("mg-nw-seen",N.items[0].date);badge()}hubDot()}).catch(()=>er("解除できませんでした"))});
+  if(h!==LK_H){er("パスワードが違います");const i=$("lkp");if(i){i.value="";i.focus()}return}LS.set("mg-lk",LK_H);render();body.scrollTop=0;wkSeen();if(!W.on&&!VIM&&N.items[0]){LS.set("mg-nw-seen",N.items[0].date);badge()}dockDot()}).catch(()=>er("解除できませんでした"))});
 function render(){
  if(!lkOK()){body.innerHTML=lkH();return}
- if(VIM){body.innerHTML=`<div class="nwhd"><h2 class="t" id="nwt" tabindex="-1">日経平均VI</h2><p class="up">日経平均の予想変動率(平日に1日数回、自動で更新)</p></div>`+viH();return}
+ if(VIM){body.innerHTML=`<div class="nwhd"><div class="nwhr"><h2 class="t" id="nwt" tabindex="-1">日経平均VI</h2>${HUB}</div><p class="up">日経平均の予想変動率(平日に1日数回、自動で更新)</p></div>`+viH();return}
  if(W.on){body.innerHTML=wkH();return}
  const hm=v=>{const t=new Date(v);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
  const up=N.checked&&hm(N.checked.at)?`${hm(N.checked.at)} 更新 ・ ${N.checked.count>0?N.checked.count+"件を追加":"新しい記事なし"}`:N.updated&&hm(N.updated)?`${hm(N.updated)} 更新`:"";
- let h=`<div class="nwhd"><h2 class="t" id="nwt" tabindex="-1">先端技術ウォッチ</h2><p class="up">${up||"毎朝の定期チェックが記録した先端技術のニュース"}</p></div>`;
+ let h=`<div class="nwhd"><div class="nwhr"><h2 class="t" id="nwt" tabindex="-1">先端技術ウォッチ</h2>${HUB}</div><p class="up">${up||"毎朝の定期チェックが記録した先端技術のニュース"}</p></div>`;
  if(!N.items.length){h+=N.st==="err"?'<div class="nwmsg"><b>現在、ニュースを取得できません</b>接続が回復すると自動で読み込みます。</div>':N.st==="load"?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>まだ記事はありません</b></div>';body.innerHTML=h;return}
  const [d,l]=byDay(N.items)[0], rest=l.slice(1);
  h+=`<h3 class="sec">${fdate(d)}の一面<small>${l.length}件</small></h3>${leadH(l[0])}${XROW}${rest.length?`<div class="nwg">${rest.map(cardH).join("")}</div>`:""}`;
@@ -260,7 +245,7 @@ function render(){
    持ち主「アプリを変えないで行ける? ウェブ版とか」→ data-app を付けず、ほかの外のリンクと同じく、ホーム画面のアプリでは上に重なる画面でウェブ版の X を開く(X のアプリへは移らない。初めの1回はその画面で X にログイン)。
    ログインなしで見たい人のために、下に小さく Yahoo!リアルタイム検索も残す */
 const XROW="";
-function badge(){const d=N.items[0]?.date||"",nw=!!d&&d>(LS.get("mg-nw-seen")||"");TWN=nw;hubDot()}
+function badge(){const d=N.items[0]?.date||"",nw=!!d&&d>(LS.get("mg-nw-seen")||"");TWN=nw;dockDot()}
 let loading=null;
 function load(){
  if(loading)return loading;
@@ -268,38 +253,40 @@ function load(){
  loading=fetch("news.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{N.items=arr(j.items).filter(x=>x&&x.title&&x.date);N.updated=j.updated||"";N.checked=j.checked&&typeof j.checked==="object"?j.checked:null;N.st="ok"}).catch(()=>{N.st="err"}).finally(()=>{loading=null;badge();if(N.open)render()});
  return loading;
 }
+/* 自分で履歴を1つ戻した知らせ(popstate)は少し遅れて届く。その間にもう一度開いたニュースを閉じないように見分ける */
+let BKT=0;const goBack=()=>{BKT=Date.now();try{history.back()}catch(e){}},ownBack=()=>Date.now()-BKT<500;
 let lastY=0,from=btn;
 // wk=true: 週のまとめで開く。sw: ニュースの画面から切り替えたとき {y}(履歴は増やさず、閉じたら最初の画面の元の位置へ)
 function open(wk,sw,vi){
  VIM=!!vi&&!wk;wkMode(!!wk);wkLoad();
  N.open=true;if(sw){lastY=sw.y}else{lastY=scrollY}from=wdock;hubSet(wk?"wk":VIM?"vi":"tw");
- $("nw").hidden=false;document.documentElement.style.overflow="hidden";render();body.scrollTop=0;
+ $("nw").hidden=false;nwMode(true);render();body.scrollTop=0;
  const seen=()=>{if(!W.on&&!VIM&&N.items[0]){LS.set("mg-nw-seen",N.items[0].date);badge()}};seen();
  load().then(seen);
  if(Date.now()-VI.at>60000)viLoad();
  try{sw?history.replaceState({nw:1},""):history.pushState({nw:1},"")}catch(e){}
  $("nwt")?.focus?.({preventScroll:true});
 }
-function close(fromPop){if(!N.open)return;N.open=false;$("nw").hidden=true;document.documentElement.style.overflow="";scrollTo(0,lastY);from.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.nw)try{history.back()}catch(e){}}
-wdock.addEventListener("click",e=>{e.preventDefault();hlOpen()});
-// 3つの切り替え: 押した画面へ(履歴は増やさない。閉じたら最初の画面の元の位置へ)。最後に見た画面を覚え、下のボタンで次もそこから開く
-/* 左下のボタンの順: ニュース → 先端技術 → AI・ガジェット → 日経平均VI → ニュース(持ち主の希望 2026-12-20) */
-const HNX={hl:"tw",tw:"wk",wk:"vi",vi:"hl"},HNM={hl:"ニュース",wk:"",tw:"",vi:""}/* 鍵のある今週のAI・日経平均VIへのボタンは文字なし(持ち主 2026-12-22「左下の AI ガジェットっていう題名も空白に」「日経平均VIも!」、2026-12-23「先端技術ウォッチも同じように」。矢印・新しい印も出さない) */;let HCUR="hl";
-function hubSet(v){HCUR=v;hubDot()}
-function hubDot(){const n=HNX[HCUR],nw=n==="tw"?TWN:n==="wk"?WKN:false;for(const b of document.querySelectorAll(".hubn")){b.dataset.v=n;b.textContent=HNM[n];b.classList.toggle("blank",!HNM[n]);b.classList.toggle("new",nw&&!!HNM[n]);b.setAttribute("aria-label",HNM[n]?"次の画面: "+HNM[n]+(nw?"(新しいものあり)":""):"次の画面")}dockDot()}
+function close(fromPop,tab){if(!N.open)return;N.open=false;$("nw").hidden=true;nwMode(false);scrollTo(0,lastY);if(!tab)from.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.nw)goBack()}
+/* 開いているときにもう一度「ニュース」: 見出しならいちばん上へ、先端技術などからは見出しへ戻る */
+wdock.addEventListener("click",e=>{e.preventDefault();if(H.open){hb.scrollTop=0;return}if(N.open){hubGo("hl");return}hlOpen()});
+// 3つの切り替え: 押した画面へ(履歴は増やさない。閉じたら最初の画面の元の位置へ)。下の「ニュース」はいつも見出しから開く
+/* 小さな点(.hubn)の順: ニュース → 先端技術 → AI・ガジェット → 日経平均VI → ニュース(持ち主の希望 2026-12-20) */
+const HNX={hl:"tw",tw:"wk",wk:"vi",vi:"hl"};let HCUR="hl";
+function hubSet(v){HCUR=v;dockDot()}
 function hubGo(v){
  if(v==="hl"){if(H.open)return;if(N.open){N.open=false;$("nw").hidden=true;hlOpen({y:lastY})}return}
  if(H.open){H.open=false;$("hl").hidden=true;$("hl").style.display="none";open(v==="wk",{y:hlY},v==="vi");return}
  if(N.open&&v!==HCUR){hubSet(v);VIM=v==="vi";wkMode(v==="wk");if(VIM&&Date.now()-VI.at>60000)viLoad();if(v==="tw"&&N.items[0]){LS.set("mg-nw-seen",N.items[0].date);badge()}}
 }
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".hubn");if(b)hubGo(b.dataset.v)});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".hubn");if(b)hubGo(HNX[HCUR])});
 /* 週1回(月曜の朝)の「AI性能ランキング・最新ガジェット・展示会」。weekly.json(月曜の定期チェックが更新)を読み、
-   最初の画面の下のバーの #twl で開く。まだ見ていない週があれば #twl に点(localStorage mg-wk-seen)。 */
+   ニュースの画面の右上の点(.hubn)で進んで開く。まだ見ていない週があれば #twl に点(localStorage mg-wk-seen)。 */
 const W={on:false,st:"",weeks:[],i:0,loading:null};
 const wbtn=wdock;
 function wkDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");if(!m)return esc(d);const t=new Date(+m[1],m[2]-1,+m[3]);return `${+m[2]}/${+m[3]}(${WD[t.getDay()]})`}
 function wkA(t,u){const h=url(u);return h?`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}
-function wkBadge(){const d=W.weeks[0]?.date||"";WKN=!!d&&d>(LS.get("mg-wk-seen")||"");hubDot()}
+function wkBadge(){const d=W.weeks[0]?.date||"";WKN=!!d&&d>(LS.get("mg-wk-seen")||"");dockDot()}
 function wkSeen(){if(W.on&&W.weeks[0]&&lkOK()){LS.set("mg-wk-seen",W.weeks[0].date);wkBadge()}}
 function wkLoad(){
  if(W.loading)return W.loading;
@@ -309,7 +296,7 @@ function wkLoad(){
 }
 function wkMode(on){W.on=on;if(N.open){render();body.scrollTop=0;$("nwt")?.focus?.({preventScroll:true})}wkSeen()}
 function wkH(){
- let h=`<div class="nwhd lg"><h2 class="t" id="nwt" tabindex="-1">今週のAI・ガジェット・展示会</h2>`;
+ let h=`<div class="nwhd lg"><div class="nwhr"><h2 class="t" id="nwt" tabindex="-1"><span>今週のAI・</span><span>ガジェット・</span><span>展示会</span></h2>${HUB}</div>`;
  const w=W.weeks[W.i];
  if(!w){h+=`<p class="up">毎週月曜の朝に更新</p></div>`+(W.st==="err"?'<div class="nwmsg"><b>現在、取得できません</b>接続が回復すると自動で読み込みます。</div>':W.st==="load"?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>まだありません</b></div>');return h}
  h+=`<p class="up">${wkDate(w.date)} 更新</p></div>`;
@@ -334,9 +321,8 @@ function wkH(){
 }
 body.addEventListener("click",e=>{const b=e.target.closest(".wkw button");if(!b)return;W.i=+b.dataset.wk||0;render();body.scrollTop=0});
 
-$("nwx").addEventListener("click",()=>close());
-addEventListener("popstate",()=>close(true));
-addEventListener("keydown",e=>{if(e.key==="Escape"&&N.open)close()});
+addEventListener("popstate",()=>{if(!ownBack())close(true)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&N.open&&!document.querySelector("dialog[open]"))close()});
 body.addEventListener("click",e=>{const b=e.target.closest(".nwch button");if(!b)return;N.field=b.dataset.f;LS.set("mg-nw-f",N.field);body.querySelectorAll(".nwch button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("nwback").innerHTML=backH()});
 body.addEventListener("input",e=>{if(e.target.id!=="nwq")return;N.q=e.target.value.trim();$("nwback").innerHTML=backH()});
 // 起動から少しあとに読み込んで「新しい記事」の点を出す。アプリに戻ったときも(1時間以上たっていれば)読み直す。
@@ -354,7 +340,7 @@ setInterval(()=>{if(!document.hidden&&navigator.onLine!==false)retry()},60000);
    最後に読めた分は localStorage mg-hl に残し、電波がないときはそれを出す。見出しをタップするとヤフーニュースの記事を開く。 */
 /* 2026-12-20 持ち主の判断(A案): 見出しを GitHub の公開ファイル(news-data の headlines.json)に置くのをやめた。
    見出しは持ち主の Google Apps Script(HL_LIVE)からだけ取り、2日分はそれぞれの端末(localStorage mg-hl)にためる */
-/* 今の見出し(2026-12-20): GitHub の予定実行は何時間も遅れることがあるので、開いたとき・引っ張ったときに
+/* 今の見出し(2026-12-20): GitHub の予定実行は何時間も遅れることがあるので、開いたとき・更新マークを押したとき・開いている間は5分ごとに
    ニュース専用の Google Apps Script(tools/headlines.gs。空のときは使わない)からも取り、headlines.json と合わせる(同じ記事は新しく取った方のコメント数・写真)。 */
 const HL_LIVE="https://script.google.com/macros/s/AKfycbyhdWqRAW5aEo0uqLpl8xenRM1oVavDfvEkyUaLcOyhh07ZNJlz1vQm-nZYu9gwYiaBzw/exec";
 /* 分類はヤフーニュース・トピックスと同じ並び(2026-12-20 持ち主の希望。「すべて」はやめて「主要」から) */
@@ -363,9 +349,8 @@ const H={data:null,cat:HKEYS.includes(LS.get("mg-hl-c"))?LS.get("mg-hl-c"):"top-
 try{const c=JSON.parse(LS.get("mg-hl")||"null");if(c&&c.cats)H.data=c}catch(e){}
 document.head.insertAdjacentHTML("beforeend",`<style id="hl-css">
 /* ヤフーニュースの見出し */
-.nwhr{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#hlrf{position:relative;flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0;border-radius:50%;background:rgba(255,255,255,.17);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#hlrf::after{content:"";position:absolute;inset:-5px}#hlrf:active{background:rgba(255,255,255,.32)}#hlrf.on svg{animation:hlrs .9s linear infinite}
+#hlrf{position:relative;flex:none;margin-left:-10px;width:36px;height:36px;display:grid;place-items:center;padding:0;border-radius:50%;background:rgba(255,255,255,.17);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#hlrf::after{content:"";position:absolute;inset:-5px -5px -5px 0}#hlrf:active{background:rgba(255,255,255,.32)}#hlrf.on svg{animation:hlrs .9s linear infinite}
 @keyframes hlrs{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#hlrf.on svg{animation:none}}
 /* 速報の帯: 赤い札と、右から左へ流れる文 */
 #hlbd>.hlq{display:flex;align-items:center;gap:8px;margin:8px calc(var(--px)*-1) 0;height:38px;background:var(--card);overflow:hidden}
@@ -393,7 +378,7 @@ a.hlr .ph img{width:100%;height:100%;object-fit:cover;display:block}
 a.hll:active,a.hlr:active{opacity:.65}
 @media(min-width:760px){.hlg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}a.hll{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto 1fr;gap:0 28px}a.hll .nwa{grid-row:span 2;max-height:none}a.hll h3{margin-top:0;font-size:28px}a.hll .hlm{align-self:start}}
 </style>`);
-document.body.insertAdjacentHTML("beforeend",`<div id="hl" role="dialog" aria-modal="true" aria-labelledby="hlt" hidden><div id="hlbd"></div><div id="hlbar" class="nwbar2"><button type="button" class="hubn" data-v="wk">AI・ガジェット</button><button type="button" class="pri" id="hlx">閉じる</button></div></div>`);
+document.body.insertAdjacentHTML("beforeend",`<div id="hl" role="region" aria-labelledby="hlt" hidden><div id="hlbd"></div></div>`);
 const hb=$("hlbd"), hbtn=$("twl");
 hb.addEventListener("scroll",()=>hlStk(),{passive:true});
 const ago=d=>{const t=new Date(d);if(isNaN(t))return"";const m=Math.round((Date.now()-t)/60000);return m<1?"たった今":m<60?m+"分前":m<1440?Math.floor(m/60)+"時間前":`${t.getMonth()+1}/${t.getDate()}`};
@@ -449,7 +434,7 @@ function imgKeep(root){const used=new Set();root.querySelectorAll("img[src]").fo
 function hlRender(force){
  if(HSW.on&&!force){HSW.pend=true;return}
  const L=hlList().filter(x=>hurl(x.u)&&x.t);
- let h=`<div class="nwhd"><div class="nwhr"><h2 class="t" id="hlt" tabindex="-1">ニュース</h2><button type="button" id="hlrf" class="${hlLoading?"on":""}" aria-label="${hlLoading?"更新中":"更新"}"${hlLoading?' aria-busy="true"':""}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="up">${H.data&&H.data.updated?`${hm2(H.data.updated)} 更新`:"&nbsp;"}${H.st==="err"&&L.length?" ・ 前回の取得分を表示しています":""}</p></div>`;
+ let h=`<div class="nwhd"><div class="nwhr"><h2 class="t" id="hlt" tabindex="-1">ニュース</h2>${H.data&&H.data.updated?`<p class="up">${hm2(H.data.updated)} 更新</p>`:""}${HUBN}<button type="button" id="hlrf" class="${hlLoading?"on":""}" aria-label="${hlLoading?"更新中":"更新"}"${hlLoading?' aria-busy="true"':""}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>${H.st==="err"&&L.length?'<p class="up">前回の取得分を表示しています</p>':""}</div>`;
  h+=ntH();
  h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div><div id="hlpg">`;
  if(!L.length){h+=hlLoading?'<div class="nwmsg">読み込み中…</div>':H.st==="err"?'<div class="nwmsg"><b>現在、ニュースを取得できません</b>接続が回復すると自動で読み込みます。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h+"</div>";hlTab();return}
@@ -499,17 +484,23 @@ let hlY=0;
 // sw: 先端技術ウォッチの画面から切り替えたとき {y}(履歴は増やさない)
 function hlOpen(sw){
  sw=sw&&typeof sw.y==="number"?sw:null;
- H.open=true;hubSet("hl");hlY=sw?sw.y:scrollY;$("hl").hidden=false;$("hl").style.display="flex";document.documentElement.style.overflow="hidden";hlRender();hb.scrollTop=0;
+ H.open=true;hubSet("hl");hlY=sw?sw.y:scrollY;$("hl").hidden=false;$("hl").style.display="flex";nwMode(true);hlRender();hb.scrollTop=0;
  if(Date.now()-H.at>300000)hlLoad();
  try{sw?history.replaceState({hl:1},""):history.pushState({hl:1},"")}catch(e){}
  $("hlt")?.focus?.({preventScroll:true});
 }
-function hlClose(fromPop){if(!H.open)return;H.open=false;$("hl").hidden=true;$("hl").style.display="none";document.documentElement.style.overflow="";scrollTo(0,hlY);hbtn.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.hl)try{history.back()}catch(e){}}
+function hlClose(fromPop,tab){if(!H.open)return;H.open=false;$("hl").hidden=true;$("hl").style.display="none";nwMode(false);scrollTo(0,hlY);if(!tab)hbtn.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.hl)goBack()}
 badge();
 
-$("hlx").addEventListener("click",()=>hlClose());
-addEventListener("popstate",()=>hlClose(true));
-addEventListener("keydown",e=>{if(e.key==="Escape"&&H.open)hlClose()});
+/* 下の切り替えバーのほかの行き先を押したら、ニュースを閉じてからそのページへ(ページの切り替えは index.html の #pgt の処理) */
+$("pgt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!H.open&&!N.open)return;
+ /* うしろの画面を一瞬見せないように、この切り替えだけは入れ物(#pvid)の出し入れの動きを止める */
+ const v=$("pvid");v.style.transition="none";requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.transition=""}));
+ if(H.open)hlClose(false,true);else close(false,true);
+ /* ニュースを開く前と同じ行き先なら、閉じるだけ(世界の一覧を見ていたとき、相場へめくられないように) */
+ if(b.dataset.pg===document.documentElement.dataset.pg)e.stopImmediatePropagation()},true);
+addEventListener("popstate",()=>{if(!ownBack())hlClose(true)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&H.open&&!document.querySelector("dialog[open]"))hlClose()});
 
 // ニュースの画面を開いている間は5分ごとに最新を取る(アプリに戻ってきたときも、5分たっていれば取る)
 setInterval(()=>{if(H.open&&!document.hidden&&Date.now()-H.at>=300000)hlLoad()},30000);
