@@ -17,8 +17,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 新しい回を足す
+        id: get
+        continue-on-error: true  # 相手のサーバーが止まっているだけなら、失敗のメールを出さない。何日も止まれば自動チェック(tools/watch.py)が知らせる
         run: python3 -u tools/videos.py videos.json
+      - name: 取れました
+        if: steps.get.outcome == 'success'
+        run: echo ok
       - name: 変わったときだけ main に入れる
+        if: steps.get.outcome == 'success'
         run: |
           if git diff --quiet -- videos.json; then echo "変化なし"; exit 0; fi
           git config user.name "github-actions[bot]"

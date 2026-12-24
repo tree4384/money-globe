@@ -79,10 +79,17 @@ def bis(freq, start):
         if v != v: continue                      # NaN(休みの日)
         out.setdefault(r["REF_AREA"], {})[r["TIME_PERIOD"]] = v
     return out
-bm = bis("M", f"{Y0}-01")
+# BIS が止まっている日(2026-12-23・24 は 503)は、政策金利だけ前の stats.js の値を使い、ほかの数字はふつうに新しくする
+KEEP = None
+try:
+    bm = bis("M", f"{Y0}-01")
+except SystemExit:
+    bm = {}
+    KEEP = json.loads(re.search(r"var CSTAT=(\{.*\});", open("stats.js", encoding="utf-8").read(), re.S).group(1))
+    print("::warning::BIS から政策金利を取れなかったので、前の値を使います", flush=True)
 t0 = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 120 * 86400))
 try:
-    bd = bis("D", t0)
+    bd = bis("D", t0) if KEEP is None else {}
 except SystemExit:
     bd = {}
 print("BIS", len(bm), "areas (monthly),", len(bd), "areas (daily)", flush=True)
@@ -111,7 +118,14 @@ def latest(area):
     if time.time() - calendar.timegm(time.strptime(best[0], "%Y-%m-%d")) > STALE * 86400: return None
     return {"v": best[1], "d": best[2]}
 rate_n = 0
-areas = set(bm) | set(EURO)
+areas = set(bm) | set(EURO) if KEEP is None else set()
+if KEEP is not None:
+    for ja, o in KEEP["c"].items():
+        if not o.get("r"): continue
+        raw.setdefault(ja, {})["r"] = {KEEP["y0"] + i: v for i, v in enumerate(o["r"]) if v is not None}
+        lt = o.get("rl")
+        if lt and time.time() - calendar.timegm(time.strptime((lt["d"] + "-28")[:10], "%Y-%m-%d")) <= STALE * 86400: raw[ja]["rl"] = lt
+        rate_n += 1
 for a2 in sorted(areas):
     if a2 == "XM": continue
     ja = ja3(ISO2.get(a2, ""))

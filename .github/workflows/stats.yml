@@ -17,7 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: データを取る
+        id: get
+        continue-on-error: true  # 相手のサーバーが止まっているだけなら、失敗のメールを出さない。何日も止まれば自動チェック(tools/watch.py)が知らせる
         run: python3 -u tools/wb_stats.py
+      - name: 取れました
+        if: steps.get.outcome == 'success'
+        run: echo ok
       - name: 最新の月・四半期の指標(macro.json)
         continue-on-error: true
         run: python3 -u tools/macro.py

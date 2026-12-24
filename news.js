@@ -112,7 +112,7 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 .nwch button span{font-weight:400;color:var(--sub);margin-left:5px;font-size:12px}
 .nwch button[aria-pressed=true],.wkw button[aria-pressed=true]{background:var(--pt);color:var(--opt)}.nwch button[aria-pressed=true] span{color:inherit}
 #nwq{width:100%;height:46px;font:inherit;font-size:16px;padding:0 17px;border-radius:23px;border:2px solid transparent;background:var(--card);color:var(--ink);outline:0;-webkit-appearance:none;appearance:none}#nwq:focus{border-color:var(--acc)}#nwq::placeholder{color:var(--sub);opacity:1}
-.nwmsg{padding:34px 0;color:var(--sub)}.nwmsg b{display:block;color:var(--ink)}
+.hlfew{margin:12px 0 0;font-size:12.5px;line-height:1.6;color:var(--sub)}.nwmsg{padding:34px 0;color:var(--sub)}.nwmsg b{display:block;color:var(--ink)}
 /* 鍵の画面 */
 .lk{position:relative;margin:0 calc(var(--px)*-1)!important;max-width:none!important;padding:19vh var(--px) 40px;text-align:center}.lk::before{bottom:auto;top:0;height:64px;background:var(--hd);-webkit-mask:none;mask:none;box-shadow:0 -300px 0 0 var(--hd)}.lk::after{content:"";position:absolute;left:0;right:0;top:55px;height:10px;background:var(--bg);-webkit-mask:var(--wave) 0 0/48px 10px repeat-x;mask:var(--wave) 0 0/48px 10px repeat-x}
 .lk p{margin:0;font-size:16px;font-weight:600}.lk form{display:flex;gap:8px;max-width:360px;margin:18px auto 0}.lk input{flex:1;min-width:0;height:52px;padding:0 20px;border-radius:26px;border:2px solid transparent;background:var(--card);color:var(--ink);font-size:20px;letter-spacing:.2em;outline:0;-webkit-appearance:none;appearance:none}.lk input:focus{border-color:var(--acc)}.lk button{flex:none;height:52px;padding:0 24px;border-radius:26px;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:16px}.lk .lke{min-height:1.5em;margin-top:12px;color:var(--ng);font-size:14px}
@@ -120,11 +120,12 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 /* 下のバー。左=押すたびに次の画面へ(文字は次の画面の名前。2026-12-20 持ち主の希望)、右=閉じる */
 #nwbar,#hlbar{display:flex;gap:8px;padding:8px var(--px) calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}body.vshort #nwbar,body.vshort #hlbar{padding-bottom:max(8px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))}
 #nwbar>button,#hlbar>button{flex:1;min-height:44px;border-radius:22px;background:var(--card2);color:var(--ink);font-size:14.5px;font-weight:700}#nwbar>button:active,#hlbar>button:active{opacity:.75}
-#nwbar>.pri,#hlbar>.pri{flex:0 0 104px}
+/* 左の「次の画面」は小さく、「閉じる」を大きく(持ち主 2026-12-24「大きさを閉じると交代」) */
+#nwbar>.hubn,#hlbar>.hubn{flex:0 0 104px}
 .hubn{position:relative;white-space:nowrap}.hubn::after{content:" ›"}.hubn.blank::after{content:none}
 .hubn.new::before{content:"";position:absolute;top:8px;right:14px;width:9px;height:9px;border-radius:50%;background:var(--acc)}
-@media(max-width:359px){#nwbar>.pri,#hlbar>.pri{flex-basis:84px}}
-@media(min-width:760px){#nw,#hl{--px:max(24px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}#nwbar,#hlbar{justify-content:center}#nwbar>.hubn,#hlbar>.hubn{flex:0 1 300px}#hlbd>*:not(.nwhd):not(.hlq){max-width:1040px;margin-left:auto;margin-right:auto}#hlbd>.hlt{padding-inline:0}}
+@media(max-width:359px){#nwbar>.hubn,#hlbar>.hubn{flex-basis:92px}}
+@media(min-width:760px){#nw,#hl{--px:max(24px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}#nwbar,#hlbar{justify-content:center}#nwbar>.pri,#hlbar>.pri{flex:0 1 300px}#hlbd>*:not(.nwhd):not(.hlq){max-width:1040px;margin-left:auto;margin-right:auto}#hlbd>.hlt{padding-inline:0}}
 .ptr{position:absolute;left:0;right:0;top:calc(var(--st) + 6px);height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--sub);gap:8px;opacity:0;pointer-events:none;z-index:1}
 .ptr i{width:16px;height:16px;border:2px solid var(--sub);border-top-color:transparent;border-radius:50%}
 .ptr.go i{border-color:var(--acc);border-top-color:transparent}.ptr.run i{animation:ptrs .8s linear infinite}
@@ -397,27 +398,19 @@ const hb=$("hlbd"), hbtn=$("twl");
 hb.addEventListener("scroll",()=>hlStk(),{passive:true});
 const ago=d=>{const t=new Date(d);if(isNaN(t))return"";const m=Math.round((Date.now()-t)/60000);return m<1?"たった今":m<60?m+"分前":m<1440?Math.floor(m/60)+"時間前":`${t.getMonth()+1}/${t.getDate()}`};
 const hm2=d=>{const t=new Date(d);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
-/* 日本時間の今日の0時(ミリ秒) */
-function hlDay0(now){const j=now+9*3600e3;return j-j%86400e3-9*3600e3}
+/* 出す見出し(持ち主 2026-12-24「各項目ごとに、コメントが多いニュース順にして、表示期間は12時間に」): どの分類も、出てから12時間以内のものをコメントの多い順に(同じ数なら新しい順)。
+   主要は全部の分類から。分類名は主要以外で最初に出た分類。同じ記事が2つの分類にあるときは、多いほうのコメント数にそろえる(分類を切り替えても数が変わらないように)。
+   12時間以内のものが1件も無いときだけ、空にせず新しい順に3件(H.few。前に持ち主「科学がない?」) */
+const HL_W=12;
 function hlList(){
- const c=(H.data&&H.data.cats)||{};
- // 主要(2026-12-20 持ち主の希望): 今日(日本時間の0時から)の見出しを、全部の分類からコメントの多い順に。分類名は主要以外で最初に出た分類
- // 朝早くで今日の分が10件に満たないときは、直近24時間の分で足す(今日の分が先)
- if(H.cat==="top-picks"){const m=new Map(),now=Date.now(),d0=hlDay0(now),from=Math.min(d0,now-24*3600e3);
-  for(const k of HKEYS)for(const x of arr(c[k])){if(!x||!x.u)continue;const t=new Date(x.d);if(isNaN(t)||+t<from||now-t>=HL_H*3600e3)continue;
-   const o=m.get(x.u),n=Number.isInteger(x.n)?x.n:-1;
-   if(!o)m.set(x.u,{...x,n:n<0?undefined:n,c:k==="top-picks"?"":k});
-   else{if(n>(Number.isInteger(o.n)?o.n:-1))o.n=n;if(!o.c&&k!=="top-picks")o.c=k;if(!o.img&&x.img)o.img=x.img}}
-  const cn=x=>Number.isInteger(x.n)?x.n:-1;
-  const all=[...m.values()].sort((p,q)=>cn(q)-cn(p)||(p.d<q.d?1:p.d>q.d?-1:0)),td=all.filter(x=>+new Date(x.d)>=d0);
-  return td.length>=10?td:td.concat(all.filter(x=>+new Date(x.d)<d0))}
- // ほかの分類も今日の分だけ(新しい順)。今日の分が5件に満たないときは直近24時間の分をうしろに足す(持ち主「前日のものは過去の話」)
- {const now=Date.now(),d0=hlDay0(now),L=arr(c[H.cat]).filter(x=>{const t=+new Date(x&&x.d);return isFinite(t)&&now-t<24*3600e3}).map(x=>({...x,c:H.cat})),td=L.filter(x=>+new Date(x.d)>=d0);
-  if(td.length>=5)return td;const r=td.concat(L.filter(x=>+new Date(x.d)<d0));if(r.length>=5)return r;
-  // 科学など1日に数本しか出ない分類で空にならないように、24時間で足りないときだけ3日以内の新しいものを5件まで足す(持ち主「科学がない?」2026-12-20)
-  const old=arr(c[H.cat]).filter(x=>{const t=+new Date(x&&x.d);return isFinite(t)&&now-t>=24*3600e3&&now-t<72*3600e3}).sort((p,q)=>p.d<q.d?1:p.d>q.d?-1:0).map(x=>({...x,c:H.cat}));
-  return r.concat(old.slice(0,5-r.length))}
-}
+ const c=(H.data&&H.data.cats)||{},m=new Map(),now=Date.now(),cn=x=>Number.isInteger(x.n)?x.n:-1,nw=(p,q)=>+new Date(q.d)-+new Date(p.d);
+ for(const k of HKEYS)for(const x of arr(c[k])){const t=+new Date(x&&x.d);if(!x||!x.u||!isFinite(t)||now-t>=HL_H*3600e3)continue;
+  const o=m.get(x.u);
+  if(!o)m.set(x.u,{...x,c:k==="top-picks"?"":k,ks:[k]});
+  else{o.ks.push(k);if(cn(x)>cn(o))o.n=x.n;if(!o.c&&k!=="top-picks")o.c=k;if(!o.img&&x.img)o.img=x.img}}
+ const top=H.cat==="top-picks",all=[...m.values()].filter(x=>top||x.ks.includes(H.cat)).map(x=>top?x:{...x,c:H.cat});
+ const L=all.filter(x=>now-+new Date(x.d)<HL_W*3600e3).sort((p,q)=>cn(q)-cn(p)||nw(p,q));
+ H.few=!L.length;return L.length?L:all.sort(nw).slice(0,3)}
 const hurl=u=>typeof u==="string"&&/^https:\/\/news\.yahoo\.co\.jp\//.test(u)?u:null;
 // HSW: スワイプ中(指で横に動かしている間と切り替えの動きの間)は描き直しを待たせ(pend)、終わったら1回だけ描く
 const HSW={on:false,pend:false};
@@ -460,14 +453,15 @@ function hlRender(force){
  h+=ntH();
  h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div><div id="hlpg">`;
  if(!L.length){h+=hlLoading?'<div class="nwmsg">読み込み中…</div>':H.st==="err"?'<div class="nwmsg"><b>現在、ニュースを取得できません</b>接続が回復すると自動で読み込みます。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h+"</div>";hlTab();return}
- const top=H.cat==="top-picks"?L[0]:L.find(x=>url(x.img))||L[0], rest=L.filter(x=>x!==top);
+ const top=L[0], rest=L.slice(1);
+ if(H.few)h+=`<p class="hlfew">12時間以内の見出しはまだありません。それより前のものを、新しい順に${L.length}件出しています。</p>`;
  const meta=x=>`<span class="hlm">${x.c?`<b>${esc(HCL[x.c]||"")}</b>`:""}${esc(ago(x.d))}${Number.isInteger(x.n)&&x.n>=0?`<span class="hlc">コメント ${x.n.toLocaleString("ja-JP")}</span>`:""}</span>`;
  h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;
  /* 主要に X の話題への入口(持ち主「主要に X の話題も」2026-12-20)。X の話題そのものは、X の決まりで自動では取れない(無料の公式の取り方が無く、勝手に読み取るのは不可)ので、
     X の投稿のトレンドが見られる Yahoo!リアルタイム検索を開く行を、いちばん上の記事のすぐ下に置く */
  if(H.cat==="top-picks")h+=XROW;
  h+=`<div class="hlg">${rest.map(x=>`<a class="hlr" href="${esc(hurl(x.u))}" target="_blank" rel="noopener"><span><span class="h">${esc(x.t)}</span><br>${meta(x)}</span><span class="ph">${url(x.img)?`<img src="${esc(url(x.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></a>`).join("")}</div>`;
- h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。主要は今日の見出しをコメントの多い順に並べています(少ないときは直近24時間の分も)。タップするとヤフーニュースの記事を開きます。開いたときと、開いている間は5分ごとに新しくなります。</p>`;
+ h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。${H.few?"":"12時間以内の見出しを、コメントの多い順に並べています。"}タップするとヤフーニュースの記事を開きます。開いたときと、開いている間は5分ごとに新しくなります。</p>`;
  hb.innerHTML=h+"</div>";imgKeep(hb);hlTab();
 }
 // 選んでいる分類のボタンが見えるように、分類の列を横に動かす(描き直すと列が左に戻るため)
@@ -475,8 +469,8 @@ function hlRender(force){
 function hlStkY(){const t=hb.querySelector(".hlt"),u=t&&t.previousElementSibling;if(!u)return 0;return Math.max(0,u.offsetTop+u.offsetHeight+12-(parseFloat(getComputedStyle(hb).paddingTop)||0))}
 function hlStk(){const t=hb.querySelector(".hlt");if(t)t.classList.toggle("stk",hb.scrollTop>0&&hb.scrollTop>=hlStkY()-.5)}
 function hlTab(){hlStk();const p=hb.querySelector(".hlt [aria-pressed=true]");if(!p)return;const t=p.parentNode;t.scrollLeft=Math.max(0,p.offsetLeft-(t.clientWidth-p.offsetWidth)/2)}
-// a に b を合わせる(記事ごとに、取った時刻 s が新しい方の中身。36時間より古いものは捨て、1分類20件まで)
-const HL_H=72,HL_N=40; // 見出しを残す時間(72時間。画面は今日の分+足りないときだけ24時間以内、それでも少ない分類は3日以内を5件まで)と1分類の件数
+// a に b を合わせる(記事ごとに、取った時刻 s が新しい方の中身。HL_H 時間より古いものは捨て、1分類 HL_N 件まで)
+const HL_H=72,HL_N=40; // 端末に残す時間と件数(画面に出すのは12時間以内 = HL_W。残りは、12時間以内が1件も無い分類のため)
 function hlMerge(a,b){
  const bs=b.updated||"",now=Date.now(),cats={};
  for(const k of HKEYS){

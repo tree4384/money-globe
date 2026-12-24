@@ -43,16 +43,15 @@ a{color:var(--pt)}
 .wv::before,.vqh::after,#wxb>.pgh::after{content:"";background:var(--bg);-webkit-mask:var(--wave) 0 0/48px 10px repeat-x;mask:var(--wave) 0 0/48px 10px repeat-x}
 .wv::before{position:absolute;inset:0 -48px 0 0;animation:wv 9s linear infinite}
 @keyframes wv{to{transform:translate3d(-48px,0,0)}}
-@media(prefers-reduced-motion:reduce){.wv::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.wv::before{animation:none}#tv,#pg2{transition:none!important}}
+.tvl{display:none}
 
 /* ヘッダー: 題名と要望のマークだけ。iPhone のホーム画面アプリは上がぼけるので、文字はその下から(安全領域×1.8) */
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:max(calc(env(safe-area-inset-top) + 8px),calc(env(safe-area-inset-top)*1.8)) var(--px) 4px;background:var(--hd);color:#fff}
 header h1{margin:0 auto 0 0;font:400 21px/1.35 var(--title);white-space:nowrap}
 #ybq{all:unset;position:relative;box-sizing:border-box;cursor:pointer;width:30px;height:30px;margin-right:-4px;display:grid;place-items:center;border-radius:50%;color:#fff;opacity:.72;-webkit-tap-highlight-color:transparent}
-/* 画面の色のマーク(要望のマークの左)と、押すと出る小さい板(自動・ライト・ダーク) */
-#thb{all:unset;position:relative;box-sizing:border-box;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:#fff;opacity:.72;-webkit-tap-highlight-color:transparent}#thb svg{width:20px;height:20px}#thb::after{content:"";position:absolute;inset:-7px -5px}#thb:active,#thb[aria-expanded="true"]{opacity:1}#thb:focus-visible{outline:2px solid #fff}
-#thp{position:fixed;z-index:40;display:flex;gap:2px;padding:5px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.34)}#thp[hidden]{display:none}
-#thp button{all:unset;box-sizing:border-box;cursor:pointer;min-width:74px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;color:var(--sub);font-size:12.5px;font-weight:700;-webkit-tap-highlight-color:transparent}#thp svg{width:22px;height:22px}#thp button[aria-pressed="true"]{background:var(--pt);color:var(--opt)}#thp button:active{opacity:.7}#thp button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+/* 画面の色のマーク(要望のマークの左)。押すたびにライト ⇄ ダーク。絵は「押すとなる色」(ダークのとき太陽、ライトのとき月。ライトの決まりは style.ltc) */
+#thb{all:unset;position:relative;box-sizing:border-box;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:#fff;opacity:.72;-webkit-tap-highlight-color:transparent}#thb svg{width:20px;height:20px}#thb .tm{display:none}#thb::after{content:"";position:absolute;inset:-7px -5px}#thb:active{opacity:1}#thb:focus-visible{outline:2px solid #fff}
 #ybq svg{width:20px;height:20px}#ybq::after{content:"";position:absolute;inset:-7px}#ybq:active{opacity:1}#ybq:focus-visible{outline:2px solid #fff}
 .yb-foot{display:none!important}
 
@@ -264,16 +263,20 @@ main{max-width:1180px;margin:auto;padding:0 var(--px) 28px}
 #dock button:active svg{opacity:.7}#dock button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:12px}
 @media(max-width:359px){#dock svg{padding-inline:11px}#pgt button,#twl{font-size:10.5px}}
 
-/* スマホ(縦): 画面は縦に動かさない。上から 題名・地図(余った高さを全部)・相場。世界のページは縦にすべらせると一覧 */
+/* スマホ(縦): 画面は縦に動かさない。上から 題名・地図(余った高さを全部)・相場。相場を上へすべらせると一覧に、ぴったり1ページめくれる(pwGo。途中で止まる位置は無い) */
 @media(max-width:700px) and (min-height:501px){body{position:fixed;top:0;left:0;right:0;height:100vh;height:var(--vhp,100dvh);padding-bottom:0;display:flex;flex-direction:column;overflow:hidden}#dock{position:static;flex:0 0 auto}#pgt{display:flex}
 header{position:static;flex:0 0 auto}body:not(.mfull) #gwrap{flex:1 1 120px;min-height:120px;width:100%;display:flex;flex-direction:column}body:not(.mfull) #cinfo{display:none}
 #globe{aspect-ratio:auto;height:auto;flex:1 1 auto;min-height:0}
-main{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:0;margin:0;max-width:none;width:100%}
-#pgs{flex:1 1 auto;min-height:0;display:flex;overflow:hidden}#pgs>*{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
-/* #pg2 は #tv の下に重ねずに置く(top は JS の pwFit。#pgs の高さは #tv で決まる) */
-#pw{position:relative;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}#pw::-webkit-scrollbar{display:none}
-#tv{padding:2px 6px 0;scroll-snap-align:start}#tvr{right:10px;top:27px}
-#pg2{position:absolute;left:0;right:0;top:100%;height:100%;scroll-snap-align:start}#pg2i{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 var(--px) 14px}
+/* 題名・地図・相場・下のバーを指で引いても、画面全体が上下に揺れないように(持ち主 2026-12-24「上にスクロール少しだけできるようになってて、重いし、使い難く感じる」) */
+html,body{overscroll-behavior:none}header,body:not(.mfull) #gwrap,body:not(.mfull) #globe,#dock,#pw{touch-action:none}
+main{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:0;margin:0;max-width:none;width:100%;background:var(--bg)}
+#pgs{flex:1 1 auto;min-height:0;display:flex;overflow:hidden}#pgs>*{flex:0 0 100%;min-width:0}
+/* #pg2 は #tv の下に重ねずに置く(top と --pwh は JS の pwFit。#pgs の高さは #tv で決まる)。めくるのは .p2 の transform だけ(中身を描き直さないので軽い) */
+#pw{position:relative;overflow:hidden;overflow:clip}#tv,#pg2{transition:transform .24s cubic-bezier(.2,.75,.25,1)}#pw.p2>#tv,#pw.p2>#pg2{transform:translate3d(0,calc(-1*var(--pwh,100%)),0)}#pw.q>#tv,#pw.q>#pg2{transition:none}
+/* 相場の箱(TradingView)は指の動きを自分で受け取ってしまい、上にすべらせてもめくれないことがある → 箱は見るだけにし、上に同じ銘柄のページへのリンク(.tvl)を重ねる */
+.tvq .tvs{pointer-events:none}.tvq .tvl{display:block;position:absolute;inset:0;z-index:1;-webkit-tap-highlight-color:transparent}.tvq .tvl:active{background:rgba(127,160,165,.16)}
+#tv{padding:2px 6px 0}#tvr{right:10px;top:27px}
+#pg2{position:absolute;left:0;right:0;top:100%;height:100%}#pg2i{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch;padding:0 var(--px) 14px}
 #vdots{position:absolute;right:2px;top:50%;z-index:2;display:flex;flex-direction:column;gap:4px;transform:translateY(-50%);pointer-events:none}#vdots i{width:4px;height:4px;border-radius:2px;background:var(--line)}#vdots i.on{height:12px;background:var(--pt)}
 /* 天気・映像・実況は、地図・相場の上にかぶせる */
 body.pgv #gwrap,body.pgv #pw{visibility:hidden;transition:visibility 0s linear .24s}#pvid{position:fixed;left:0;right:0;top:var(--pgt,0px);bottom:var(--pgb,0px);height:var(--pgh,auto);z-index:6;background:var(--bg);visibility:hidden;opacity:0;transition:opacity .18s ease,visibility 0s linear .18s}body.pgv:not(.mfull) #pvid{visibility:visible;opacity:1;transition:opacity .18s ease}
@@ -300,7 +303,10 @@ body.mfull{--px:max(24px,env(safe-area-inset-left,0px),env(safe-area-inset-right
 #pvid{position:fixed;left:0;right:0;top:var(--pgt,0px);bottom:var(--pgb,0px);z-index:6;background:var(--bg);visibility:hidden;opacity:0}body.pgv:not(.mfull) #pvid{visibility:visible;opacity:1}html:has(body.pgv:not(.mfull)){overflow:hidden}#pvid>.pin{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:0 var(--px) 16px}#dock #twl.new::before{left:calc(50% - 16px)}}
 
 /* ホーム画面アプリで高さが短いとき(vhp())。向きに関係なく効くよう @media の外に置く */
-html:has(body.vshort){background:var(--card)}html:has(body.vshort.mfull #cinfo[hidden]){background:var(--sea)}html:has(body.vshort #hl:not([hidden])),html:has(body.vshort #nw:not([hidden])){background:var(--ncard)}body.vshort #dock{padding-bottom:max(5px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))}body.vshort{--sb:max(6px,calc(env(safe-area-inset-bottom) + 6px - var(--vgap,0px)))}
+/* 下の空きは body の背景で塗られる(実機の画面で確かめた 2026-12-24。html の背景だけでは、バーの下が地の色のままだった) */
+html:has(body.vshort){background:var(--card)}html:has(body.vshort.mfull #cinfo[hidden]){background:var(--sea)}html:has(body.vshort #hl:not([hidden])),html:has(body.vshort #nw:not([hidden])){background:var(--ncard)}
+@media(max-width:700px){body.vshort{background:var(--card)}body.vshort.mfull:has(#cinfo[hidden]){background:var(--sea)}body.vshort:has(#hl:not([hidden])),body.vshort:has(#nw:not([hidden])){background:var(--ncard)}}
+body.vshort #dock{padding-bottom:max(5px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))}body.vshort{--sb:max(6px,calc(env(safe-area-inset-bottom) + 6px - var(--vgap,0px)))}
 
 /* ライト。build で <style class="ltc" media=…> に分け、mgT が media を入れかえる(自動=端末の設定・ライト=いつも・ダーク=使わない)。帯の色は時計の白い文字が読める濃さにしてある */
 </style>
@@ -309,10 +315,10 @@ html:has(body.vshort){background:var(--card)}html:has(body.vshort.mfull #cinfo[h
 html[data-pg="3"]{--hd:#2673b8;--bg:#eef5fb;--card:#fff;--card2:#dce9f5;--line:#c8d9e8;--sub:#4a6178;--pt:#1c5f9e;--opt:#fff}
 html[data-pg="1"]{--hd:#8c2f4e;--bg:#faf3f5;--card:#fff;--card2:#f1dfe5;--line:#e3cdd5;--sub:#6f5561;--pt:#8c2f4e;--opt:#fff}
 html[data-pg="2"]{--hd:#6444b0;--bg:#f5f2fb;--card:#fff;--card2:#e5ddf5;--line:#d5cae9;--sub:#5f5678;--pt:#5a3aa6;--opt:#fff}
-#yrv{opacity:.5}#globe .lb{fill:#0b2a31;stroke:rgba(255,255,255,.88)}#globe .land.on,#globe .lo.on{stroke:#06222a}#globe .sdd{fill:#0b2a31;stroke:#fff}#globe .sd.on .sdd{fill:var(--acc)}
+#thb .ts{display:none}#thb .tm{display:block}#yrv{opacity:.5}#globe .lb{fill:#0b2a31;stroke:rgba(255,255,255,.88)}#globe .land.on,#globe .lo.on{stroke:#06222a}#globe .sdd{fill:#0b2a31;stroke:#fff}#globe .sd.on .sdd{fill:var(--acc)}
 #wxb{--wxc:#8fa5b8}.wxt{--wxc:#eaf3fb;--wxr:#a9dcff}.wxmap>svg path:not(.fr){fill:#174f88}
 </style>
-<script>/* 画面の色: 自動(端末の設定)・ライト・ダーク。描く前に決める。ライトの決まりは style.ltc に分けてあり、media を入れかえて効かせる */
+<script>/* 画面の色: 自動(端末の設定。はじめ)・ライト・ダーク。題名の右のマーク(#thb)で切り替える。描く前に決める。ライトの決まりは style.ltc に分けてあり、media を入れかえて効かせる */
 var mgT=(function(){var K="mg-theme",Q=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null,t="auto",M=document.querySelector('meta[name="theme-color"][media]');
 try{var v=localStorage.getItem(K);if(v==="light"||v==="dark")t=v}catch(e){}
 function media(){return t==="light"?"all":t==="dark"?"not all":"(prefers-color-scheme: light)"}
@@ -380,9 +386,8 @@ body.mfull #gwrap::before{content:"";position:absolute;left:0;right:0;top:0;heig
 </head>
 <body>
 <header>
-<h1>〜ただの暇つぶし〜</h1><button type="button" id="thb" aria-label="画面の色" title="画面の色" aria-expanded="false" aria-controls="thp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button><button type="button" id="ybq" data-yb aria-label="要望・改善依頼" title="要望・改善依頼"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
+<h1>〜ただの暇つぶし〜</h1><button type="button" id="thb" aria-label="ライトとダークの切り替え" title="ライトとダークの切り替え"><svg class="ts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg><svg class="tm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2z"/></svg></button><button type="button" id="ybq" data-yb aria-label="要望・改善依頼" title="要望・改善依頼"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
 </header>
-<div id="thp" role="group" aria-label="画面の色" hidden><button type="button" data-th="auto" aria-pressed="false" title="端末の設定に合わせる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>自動</button><button type="button" data-th="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg>ライト</button><button type="button" data-th="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2z"/></svg>ダーク</button></div>
 <div id="yrbar" hidden><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><i class="wv" aria-hidden="true"></i><b id="yrv" aria-live="off">2025</b><button type="button" id="clo" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>国一覧</button><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="play" aria-label="2000年から順に再生">▶</button><button type="button" id="mfo" aria-label="地図を全画面で見る">全画面</button><button type="button" id="home">全体</button><button type="button" id="mfx">閉じる</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
 <main><div id="pgs"><div id="pw"><section id="tv" hidden aria-label="相場"><div id="tvw"></div><button type="button" id="tvr" aria-label="相場を更新" title="更新"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></section><div id="pg2"><div id="pg2i"><div id="ysel" role="group" aria-label="見る年"><button type="button" id="yprev" aria-label="前の年">‹</button><select id="ysl" aria-label="年"></select><button type="button" id="ynext" aria-label="次の年">›</button></div><div id="panel1"></div><div id="panel"></div></div></div><div id="vdots" aria-hidden="true"><i class="on"></i><i></i></div></div><section id="pvid" aria-label="映像"><div class="pin" id="vidb"></div><div class="pin" id="wxb" hidden></div></section></div></main>
 <nav id="dock" aria-label="画面の切り替え"><span id="pgt" role="group" aria-label="ページ"><button type="button" data-pg="0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.4 2.6 3.4 15.4 0 18M12 3c-3.4 2.6-3.4 15.4 0 18"/></svg>世界</button><button type="button" data-pg="3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 3.2v1.3M3.2 8.6h1.3M4.8 4.8l.9.9M12.4 4.8l-.9.9M5.4 11.2A4 4 0 1 1 12.3 7.2"/><path d="M10 20.5h7.6a3.6 3.6 0 0 0 .5-7.1 5 5 0 0 0-9.6 1A3.1 3.1 0 0 0 10 20.5z"/></svg>天気</button><button type="button" data-pg="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M10.2 9v6l5-3z" fill="currentColor"/></svg>映像</button><button type="button" data-pg="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 6.8h8.8a4.8 4.8 0 0 1 4.7 3.9l.9 4.7a2.5 2.5 0 0 1-4.4 2l-1.9-2.2H8.3l-1.9 2.2a2.5 2.5 0 0 1-4.4-2l.9-4.7a4.8 4.8 0 0 1 4.7-3.9z"/><path d="M8.3 9.6v3M6.8 11.1h3M15.2 10.1h.01M17.2 12.1h.01" stroke-width="2.2"/></svg>実況</button></span><button type="button" class="pri" id="twl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h12.5V18a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M16.5 9H20v9a1.8 1.8 0 0 1-3.5 0M7.4 8.5h5.7M7.4 12h5.7M7.4 15.5h3"/></svg>ニュース</button></nav>
@@ -568,10 +573,20 @@ function pgInert(){var on=PG>=1&&getComputedStyle($("pgt")).display!=="none"&&!d
 if(window.MutationObserver)new MutationObserver(pgInert).observe(document.body,{attributes:true,attributeFilter:["class"]});
 /* PG: 3=天気(持ち主 2026-12-24「世界と映像の間に天気」。並びは 世界・天気・映像・実況。入れ物は #wxb)、0=世界の今、1=映像(NHK)、2=実況(YouTube。持ち主「映像の隣に実況のタブ」2026-12-20)。1 と 2 は同じ入れ物(#pvid・#vidb)に、データ(VDS)を入れかえて出す */
 function pgSet(){var n=PG;$("wxb").hidden=n!==3;$("vidb").hidden=n===3;if(n===3){if(PLAYT)stopPlay();pgEdge();$("pvid").setAttribute("aria-label","天気");wxOpen()}else if(n>=1){if(PLAYT)stopPlay();pgEdge();$("pvid").setAttribute("aria-label",VDS[n-1].ti);if(VD!==VDS[n-1]){VD=VDS[n-1];$("pvid").setAttribute("aria-label",VD.ti);$("vidb").scrollTop=0}vidInit()}document.body.classList.toggle("pgv",n>=1);document.documentElement.setAttribute("data-pg",n);pgInert();[].forEach.call($("pgt").children,function(b,i){b.setAttribute("aria-pressed",String(+b.getAttribute("data-pg")===n))})}
-function pwFit(){var w=$("pw"),t=$("tv"),g=$("pg2");if(!w||!g)return;if(getComputedStyle(g).position!=="absolute"){g.style.top="";return}g.style.top=Math.max(w.clientHeight,t.offsetHeight)+"px";g.style.height=w.clientHeight+"px"}
-/* 起動のときは必ず相場のページ(上)から(持ち主「開くと2ページ目から始まる」2026-12-20)。高さが落ち着くまで何回か上に戻す。指でさわったら・戻す印(MG_RET)があればやめる */
-var PWH=true;function pwHome(){[0,120,400,900,1600,2600].forEach(function(t){setTimeout(function(){if(!PWH)return;var w=$("pw");if(w&&w.scrollTop){w.scrollTop=0;pwDots()}},t)});setTimeout(function(){PWH=false},2700)}
-function pwDots(){var w=$("pw"),d=$("vdots");if(!w||!d)return;var on=w.scrollTop>w.clientHeight/2?1:0;d.children[0].className=on?"":"on";d.children[1].className=on?"on":""}
+function pwFit(){var w=$("pw"),t=$("tv"),g=$("pg2");if(!w||!g)return;if(getComputedStyle(g).position!=="absolute"){g.style.top=g.style.height="";return}var y=Math.max(w.clientHeight,t.offsetHeight)+"px";g.style.top=y;w.style.setProperty("--pwh",y);g.style.height=w.clientHeight+"px"}
+/* 相場(上)⇄ 一覧(下)。開いたときはいつも相場から(持ち主「開くと2ページ目から始まる」2026-12-20)。
+   前はふつうのスクロール+吸い付きだったので、少しだけ動いて戻る・箱の上では動かない、が起きた(持ち主 2026-12-24)。今は指が 14px 動いたらめくる。横の動き・一覧の途中では何もしない */
+var PW2=false;
+function pwGo(n,q){var w=$("pw"),i=$("pg2i");n=!!n;if(n===PW2)return;PW2=n;if(q){w.classList.add("q");setTimeout(function(){w.classList.remove("q")},60)}if(n&&!q)i.scrollTop=0;w.classList.toggle("p2",n);var d=$("vdots").children;d[0].className=n?"":"on";d[1].className=n?"on":""}
+(function(){var w=$("pw"),i=$("pg2i"),s=null,wt=0;function on(){return getComputedStyle($("pg2")).position==="absolute"}
+function eat(e){e.stopPropagation();e.preventDefault();removeEventListener("click",eat,true)}
+w.addEventListener("touchstart",function(e){var t=e.touches[0];s=e.touches.length===1&&on()?{x:t.clientX,y:t.clientY,top:i.scrollTop<=0}:null},{passive:true});
+w.addEventListener("touchmove",function(e){if(!s)return;if(e.touches.length!==1){s=null;return}var t=e.touches[0],x=Math.abs(t.clientX-s.x),y=t.clientY-s.y;if(Math.max(x,Math.abs(y))<14)return;
+if(x<=Math.abs(y)&&(PW2?s.top&&y>0:y<0)){pwGo(!PW2);/* めくった指を離したときに、下のリンクが押されないように */addEventListener("click",eat,true);setTimeout(function(){removeEventListener("click",eat,true)},600)}s=null},{passive:true});
+w.addEventListener("touchend",function(){s=null},{passive:true});w.addEventListener("touchcancel",function(){s=null},{passive:true});
+w.addEventListener("wheel",function(e){var n=Date.now();if(n-wt<500||!on()||Math.abs(e.deltaY)<8||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;if(PW2?e.deltaY<0&&i.scrollTop<=0:e.deltaY>0){wt=n;pwGo(!PW2)}},{passive:true});
+/* キーボードで進んだとき: その部品のあるページを出す */
+w.addEventListener("focusin",function(e){if(on())pwGo(!!e.target.closest("#pg2"))});w.addEventListener("scroll",function(){if(w.scrollTop&&on())w.scrollTop=0})})();
 function pgGo(n){PG=n===1||n===2||n===3?n:0;pgSet()}
 function mapVB(){if(!MAP)return;var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H,vw=FULL?W:Math.max(W/1.12,Math.min(W,H*cw/ch));if(FULL){var s=Math.max(cw/W,ch/H),bw=(cw+2*OVS)/s,bh=(ch+2*OVS)/s;var vb=(W/2-bw/2)+" "+(H/2-bh/2)+" "+bw+" "+bh;MAP.svg.attr("viewBox",vb);MAP.shs.attr("viewBox",vb);if(!SHF){SHF=true;shoreFit()}return}MAP.svg.attr("viewBox",((W-vw)/2)+" 0 "+vw+" "+H);MAP.shs.attr("viewBox",((W-vw)/2)+" 0 "+vw+" "+H);if(SHF){SHF=false;shoreFit()}}
 function mfExt(){if(!MAP)return;mapVB();var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H;
@@ -659,8 +674,8 @@ LIVE.tv[0].symbols.forEach(function(x){
  if(/^JGB:/.test(x[0])){var n=x[0].slice(4),a=document.createElement("a");a.className="tvq jq";a.href="https://jp.tradingview.com/symbols/"+x[2]+"/";a.target="_blank";a.rel="noopener";
   a.innerHTML='<small>'+esc(x[1].replace("日本国債","国債")).replace(" 利回り","<i> 利回り</i>")+'</small><div class="r"><b id="jgb'+n+'">—</b><span id="jgb'+n+'c"></span></div><em id="jgb'+n+'d"></em>';jrow.appendChild(a);return}
  /* 読み込むまで・読み込めないときは、うしろの札(.tvp)に日本語の短い名前と状態を出す */
- var c=document.createElement("div");c.className="tvq";c.innerHTML='<div class="tvp"><b>'+esc(x[3]||x[1])+'</b><span>読み込み中…</span></div><div class="tvs tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';box.appendChild(c);
- var ph=c.firstChild,t=c.lastChild,ok=false;
+ var c=document.createElement("div");c.className="tvq";c.innerHTML='<div class="tvp"><b>'+esc(x[3]||x[1])+'</b><span>読み込み中…</span></div><div class="tvs tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div><a class="tvl" href="https://jp.tradingview.com/symbols/'+esc(x[0].replace(":","-"))+'/" target="_blank" rel="noopener" aria-label="'+esc(x[3]||x[1])+' を TradingView で見る"></a>';box.appendChild(c);
+ var ph=c.firstChild,t=c.children[1],ok=false;
  function bad(){if(!ok)ph.lastChild.textContent=navigator.onLine===false?"オフライン":"表示できません"}
  /* TradingView は作るときの箱の大きさで中身を並べるので、せまい箱では幅255pxで作ってから箱の幅に合わせて縮める(%指定だと騰落率が切れた)。高さが100px(縮める前)より低いとグラフが出ない → --tvh */
  var cw=c.clientWidth||176,k=Math.min(1,cw/255),w=Math.max(255,Math.min(400,Math.floor(cw))),hh=Math.round(c.clientHeight/k);t.style.width=w+"px";t.style.height=hh+"px";t.style.transform="scale("+k+")";
@@ -864,7 +879,7 @@ var pg=Math.max(0,Math.min(2,Math.round(x/w))),was=cpg(k);if(pg===was)return;WKO
    日本語版の要約 API を、押したときだけ読む(国名だけを送る)。記事名が国名と違う国は WKT。曖昧さ回避のページ・無いページは次の候補(かっこを取った名前・「(国)」付き)へ */
 var WK={},GD={},WKO=null,WKP=1,WKT={"中国":"中華人民共和国","北キプロス":"北キプロス・トルコ共和国","ジョージア":"ジョージア (国)","マリ":"マリ共和国","タイ":"タイ王国","パレスチナ":"パレスチナ国","ジャージー":"ジャージー代官管轄区","ピトケアン":"ピトケアン諸島","バミューダ":"バミューダ諸島","フォークランド（マルビナス）諸島":"フォークランド諸島","サン・マルタン（フランス領）":"サン・マルタン (フランス領)","シント・マールテン（オランダ領）":"シント・マールテン","セントビンセントおよびグレナディーン諸島":"セントビンセント・グレナディーン","スワジランド":"エスワティニ","バチカン市国":"バチカン","ミクロネシア":"ミクロネシア連邦","キュラソー":"キュラソー (オランダ王国)"};
 /* ホーム画面のアプリで Wikipedia のリンクを開いて戻ったとき用(news.js の mg-ret が使う): 選んでいた国・Wikipedia の開閉・全画面 */
-window.MG_RET={get:function(){return {k:SEL,w:SEL?cpg(SEL):0,f:FULL,p:pgNow(),v:$("pw").scrollTop,vs:VD.si||0,vb:VD.sub||null,vy:$("vidb").scrollTop||0}},set:function(g){try{if(!g)return;if(g.v>0)PWH=false;if(g.p===2)VD=VDS[1];if(g.vs>0)VD.si=+g.vs||0;if(g.vb&&typeof g.vb==="object"){VD.sub={};Object.keys(g.vb).slice(0,8).forEach(function(k){VD.sub[k]=+g.vb[k]||0})}if(g.vy>0){if(VD.st===1)$("vidb").scrollTop=g.vy;else VD.rs=g.vy}if(g.p>0||g.v>0)setTimeout(function(){pwFit();if(g.p>0)pgGo(g.p);if(g.v>0)$("pw").scrollTop=g.v;pgSet();pwDots()},60);if(g.f)mfOpen();if(g.k&&typeof g.k==="string"&&(WORLD_TOT.c[g.k]||EN[g.k])){SEL=g.k;if(g.w){WKO=g.k;WKP=g.w===2?2:1;if(WKP===2)gdLoad(g.k);else wkLoad(g.k)}render()}}catch(e){}}};
+window.MG_RET={get:function(){return {k:SEL,w:SEL?cpg(SEL):0,f:FULL,p:pgNow(),v:PW2?1:0,vl:$("pg2i").scrollTop,vs:VD.si||0,vb:VD.sub||null,vy:$("vidb").scrollTop||0}},set:function(g){try{if(!g)return;if(g.p===2)VD=VDS[1];if(g.vs>0)VD.si=+g.vs||0;if(g.vb&&typeof g.vb==="object"){VD.sub={};Object.keys(g.vb).slice(0,8).forEach(function(k){VD.sub[k]=+g.vb[k]||0})}if(g.vy>0){if(VD.st===1)$("vidb").scrollTop=g.vy;else VD.rs=g.vy}if(g.p>0||g.v>0)setTimeout(function(){pwFit();if(g.p>0)pgGo(g.p);if(g.v>0){pwGo(1,true);$("pg2i").scrollTop=+g.vl||0}pgSet()},60);if(g.f)mfOpen();if(g.k&&typeof g.k==="string"&&(WORLD_TOT.c[g.k]||EN[g.k])){SEL=g.k;if(g.w){WKO=g.k;WKP=g.w===2?2:1;if(WKP===2)gdLoad(g.k);else wkLoad(g.k)}render()}}catch(e){}}};
 function wkUrl(t){return "https://ja.wikipedia.org/wiki/"+encodeURIComponent(String(t).replace(/ /g,"_"))}
 /* 国の写真と国旗(2026-12-21 持ち主の希望): wkphoto.json(tools/wkphoto.py がウィキデータの P18・P41 と Wikimedia Commons の決まりから前もって選んだもの)を、
    Wikipedia のページを開いたときだけ1回読む。画像はアプリに置かず、Commons の縮小画像をそのとき読む。写真と、作者の表示が要る国旗は、写真の下の1行に作者と決まり(リンク)を必ず出す。
@@ -987,22 +1002,19 @@ function clOpen(){if(!FULL||!MAP)return;if(PLAYT)stopPlay();var d=$("cl");if(!d)
 document.addEventListener("error",function(ev){var t=ev.target;if(!t||t.tagName!=="IMG"||!t.hasAttribute("data-clf"))return;if(!t.getAttribute("data-rt")){t.setAttribute("data-rt","1");var u=(t.getAttribute("src")||"").split("?")[0];setTimeout(function(){t.src=u+"?r=1"},1500);return}t.style.visibility="hidden"},true);
 $("clo").addEventListener("click",clOpen);
 $("mfx").addEventListener("click",function(){/* 国を選んでいるときは、まず全画面の地図に戻る(持ち主 2026-12-21) */if(SEL){SEL=null;WKO=null;render();return}mfClose()});$("tvr").addEventListener("click",tvRefresh);
-/* 画面の色(#thb → #thp) */
-(function(){var b=$("thb"),p=$("thp");function show(){[].forEach.call(p.children,function(x){x.setAttribute("aria-pressed",String(x.dataset.th===mgT.cur()))})}
-function off(f){if(p.hidden)return;p.hidden=true;b.setAttribute("aria-expanded","false");if(f)b.focus({preventScroll:true})}
-b.addEventListener("click",function(){if(!p.hidden){off();return}show();var r=b.getBoundingClientRect();p.style.top=Math.round(r.bottom+8)+"px";p.style.right=Math.max(8,Math.round(document.documentElement.clientWidth-r.right-34))+"px";p.hidden=false;b.setAttribute("aria-expanded","true")});
-p.addEventListener("click",function(e){var x=e.target.closest("button");if(!x)return;mgT.set(x.dataset.th);show();ltGo();if(TVOK&&TVLT!==LT())tvRefresh();setTimeout(function(){off(true)},220)});
-function eat(e){e.stopPropagation();e.preventDefault();removeEventListener("click",eat,true)}
-document.addEventListener("pointerdown",function(e){if(p.hidden||p.contains(e.target)||b.contains(e.target))return;off();/* 板を閉じるだけのタップで、下の地図・相場まで開かないように(上の帯と行き先のバーは、そのまま押せる) */if(e.target.closest("header,#dock"))return;addEventListener("click",eat,true);setTimeout(function(){removeEventListener("click",eat,true)},500)},true);
-document.addEventListener("keydown",function(e){if(e.key==="Escape")off(true)});addEventListener("resize",function(){off()});document.addEventListener("scroll",function(){off()},{passive:true,capture:true})})();
+/* 画面の色(#thb): 押すたびにライト ⇄ ダーク(持ち主 2026-12-24「タップすると切り替えでいいやろ」)。はじめは iPhone の設定どおり。
+   選んだ色が iPhone の設定と同じになったら「自動」に戻す(夜だけダークなどの iPhone の設定に、また付いていくように) */
+(function(){var b=$("thb");function show(){var t=LT()?"ダークに切り替え":"ライトに切り替え";b.title=t;b.setAttribute("aria-label",t)}show();
+b.addEventListener("click",function(){var n=LT()?"dark":"light",d=mgT.q&&mgT.q.matches?"light":"dark";mgT.set(n===d?"auto":n);show();ltGo();if(TVOK&&TVLT!==LT())tvRefresh()});
+if(mgT.q&&mgT.q.addEventListener)mgT.q.addEventListener("change",show)})();
 $("mfo").addEventListener("click",function(){mfOpen()});
 addEventListener("popstate",function(){if(FULL)mfClose(true)});
 addEventListener("keydown",function(e){if(e.key==="Escape"&&FULL&&!($("cl")&&$("cl").open))mfClose()});
 /* 全画面でも、地図の箱の大きさが変わったら(国の情報が出て縮む・閉じて戻る・回転)地図を合わせ直す。前は全画面のときに合わせ直さず、国をタップすると地図の上下が切れていた */
 var MFW=0,MFH=0;function mapFit(){if(!MAP)return;var g=$("globe"),w=g.clientWidth,h=g.clientHeight;if(FULL){if(w===MFW&&h===MFH)return;MFW=w;MFH=h;var f=function(){mfExt();MAP.svg.call(MAP.zoom.translateBy,0,0);labUpd()};if(GZRE)GZRE(f);else f()}else{MFW=MFH=0;mapVB()}}
 window.addEventListener("resize",mapFit);try{var MFR=0;new ResizeObserver(function(){if(MFR)return;MFR=requestAnimationFrame(function(){MFR=0;mapFit()})}).observe($("globe"))}catch(x){}
-$("pgt").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var n=+b.getAttribute("data-pg");if(n===0&&pgNow()===0){var w=$("pw");try{w.scrollTo({top:0,behavior:smooth()})}catch(x){w.scrollTop=0}return}pgGo(n)});
-$("pw").addEventListener("scroll",pwDots,{passive:true});["touchstart","wheel","pointerdown","keydown"].forEach(function(n){$("pw").addEventListener(n,function(){PWH=false},{passive:true})});if(window.ResizeObserver){var pwRO=new ResizeObserver(pwFit);pwRO.observe($("pw"));pwRO.observe($("tv"))}window.addEventListener("resize",pwFit);window.addEventListener("resize",function(){if(document.body.classList.contains("pgv"))pgEdge();pgInert();if(getComputedStyle($("pgt")).display==="none")vidInit()});
+$("pgt").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var n=+b.getAttribute("data-pg");if(n===0&&pgNow()===0){pwGo(0);return}pgGo(n)});
+if(window.ResizeObserver){var pwRO=new ResizeObserver(pwFit);pwRO.observe($("pw"));pwRO.observe($("tv"))}window.addEventListener("resize",pwFit);window.addEventListener("resize",function(){if(document.body.classList.contains("pgv"))pgEdge();pgInert();if(getComputedStyle($("pgt")).display==="none")vidInit()});
 $("ysl").addEventListener("change",function(){ysGo(+this.value)});$("yprev").addEventListener("click",function(){ysGo(Math.floor(TF+1e-6)-1)});$("ynext").addEventListener("click",function(){ysGo(Math.floor(TF+1e-6)+1)});
 /* ---------- 天気(持ち主 2026-12-24「全国の天気と、使用者が位置情報を提供する事で、その地域の天気予報」) ----------
    もとは気象庁ホームページの予報(全国 010000.json・府県ごと・3時間ごと VPFD)。対応表 wx.json は tools/wx_build.py で作る。
@@ -1091,8 +1103,8 @@ function vidRender(){var j=VD.j,q=VD.q.trim(),ss=Array.isArray(j.s)?j.s:[],G=Arr
  /* 放送予定の印(nx)は毎朝の自動更新でしか外れないので、画面では日付でも見る: きょうより前=放送ずみ、きょう=「きょう放送」、あした以降=放送予定(up) */
  function up(e){return !!e.nx&&String(e.d||"")>now}
  function cnt(se,E){var a=E.filter(function(e){return !up(e)});return se.g==="asa"?a.filter(function(e){return e.no}).length:a.length}
- function tile(o,n){var e=o.e,d=/^(\d{4})-(\d\d)-(\d\d)$/.exec(e.d||""),YT=/^[\w-]{11}$/.test(e.yt||""),im=e.i?j.img+vidId(e)+'/'+e.i:YT?'https://i.ytimg.com/vi/'+e.yt+'/mqdefault.jpg':'';
-  return '<li><button type="button" data-n="'+n+'"'+(e.u||e.yt||o.se.w&&o.se.w[0]?'':' disabled')+'><span class="vth">'+(im?'<img class="a" src="'+esc(im)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'"><img class="b" alt="" decoding="async" referrerpolicy="no-referrer">':'<span class="vph0">'+esc(o.se.n)+'</span>')+(up(e)?'<span class="vnx">'+(d?(+d[2])+'/'+(+d[3])+' ':'')+'放送予定</span>':e.nx&&e.d===now?'<span class="vnx">きょう放送</span>':'')+(e.no?'<span class="vno">'+(/^\d+$/.test(e.no)?'第'+esc(e.no)+'回':esc(e.no))+'</span>':'')+vwBar(e)+'<span class="vgo">'+(e.yt?'▶ もう1回で再生':e.u?'▶ もう1回で NHK':'もう1回で 有料の配信へ')+'</span></span><span class="vtt">'+esc(e.t)+'</span>'+(d||e.c?'<span class="vdt">'+(e.c?esc(e.c)+(d?' ・ ':''):'')+(d?(+d[1])+'/'+(+d[2])+'/'+(+d[3]):'')+pay(e)+'</span>':'')+'</button></li>'}
+ function tile(o,n){var e=o.e,d=/^(\d{4})-(\d\d)-(\d\d)$/.exec(e.d||""),YT=/^[\w-]{11}$/.test(e.yt||""),im=e.i?vthPick(e,j.img):YT?'https://i.ytimg.com/vi/'+e.yt+'/mqdefault.jpg':'';
+  return '<li><button type="button" data-n="'+n+'"'+(e.u||e.yt||o.se.w&&o.se.w[0]?'':' disabled')+'><span class="vth">'+(im?'<img class="a" src="'+esc(im)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="vthNext(this)"><img class="b" alt="" decoding="async" referrerpolicy="no-referrer">':'<span class="vph0">'+esc(o.se.n)+'</span>')+(up(e)?'<span class="vnx">'+(d?(+d[2])+'/'+(+d[3])+' ':'')+'放送予定</span>':e.nx&&e.d===now?'<span class="vnx">きょう放送</span>':'')+(e.no?'<span class="vno">'+(/^\d+$/.test(e.no)?'第'+esc(e.no)+'回':esc(e.no))+'</span>':'')+vwBar(e)+'<span class="vgo">'+(e.yt?'▶ もう1回で再生':e.u?'▶ もう1回で NHK':'もう1回で 有料の配信へ')+'</span></span><span class="vtt">'+esc(e.t)+'</span>'+(d||e.c?'<span class="vdt">'+(e.c?esc(e.c)+(d?' ・ ':''):'')+(d?(+d[1])+'/'+(+d[2])+'/'+(+d[3]):'')+pay(e)+'</span>':'')+'</button></li>'}
  /* 日付のあとに、見るのに何がいるか(持ち主の希望 2026-12-20): NHK の回は、放送から7日までは NHK ONE の見逃し配信(ログインがいる・受信契約があれば無料)、それより前は有料の配信。YouTube・放送前の回には付けない */
  function pay(e){if(e.yt||JK||!e.d||up(e)||e.nx)return "";var t=Date.parse(e.d+"T00:00:00+09:00");if(!isFinite(t))return "";return (Date.now()-t)<8*864e5&&e.u?'<small class="vpy">(見逃し配信中)</small>':""}
  function links(se){var wl=[],seen={};(Array.isArray(se.w)?se.w:[]).forEach(function(x){var u=String(x.u||"");if(/^https:\/\/www\.youtube\.com\//.test(u)){if(!seen.yt){seen.yt=1;wl.push('<a href="'+esc(u)+'" target="_blank" rel="noopener">YouTube で見る ›</a>')}return}var n=/nhk-ondemand\.jp/.test(u)?"昔の回(有料)":/web\.nhk\//.test(u)&&!/\/ep\//.test(u)&&(se.ep||[]).some(function(e){return e.u})?"最近の回":"";/* だれでも分かる言葉に(持ち主「オンデマンドって? 万人でも分かる言葉に」2026-12-20)。サービスの名前は読み上げ・長押しの説明に残す */if(n&&!seen[n]&&/^https:\/\//.test(u)){seen[n]=1;var ti=n==="最近の回"?"最近の回を NHK ONE(見逃し配信)で見る":"昔の回を NHKオンデマンド(有料の配信)で見る";wl.push('<a href="'+esc(u)+'" target="_blank" rel="noopener" title="'+ti+'" aria-label="'+ti+'">'+n+' ›</a>')}});return wl.join("")}
@@ -1107,7 +1119,7 @@ function vidRender(){var j=VD.j,q=VD.q.trim(),ss=Array.isArray(j.s)?j.s:[],G=Arr
   ep.forEach(function(e){list.push({e:e,se:se})});
   if(JK&&se.g!=="all")body+='<p class="vw'+(many?' vws':'')+'">'+(many?'<b>'+esc(se.sn&&se.sn.indexOf("\n")<0?se.sn:se.n)+'</b>':'')+'<span>'+(se.per?esc(se.per)+' ・ ':'')+(JK?cnt(se,E)+'本(新しい順)':'全'+cnt(se,E)+'回'+(se.g==="asa"?'+ダイジェスト':'')+'(新しい順)')+'</span>'+links(se)+'</p>';body+=(ep.length?'<ul class="vg">'+list.slice(a).map(function(o,k){return tile(o,a+k)}).join("")+'</ul>':'')})}
  VD.L=list;VDSH=VD;h+=body;
- h+='<p class="pgn">'+esc(j.note||"")+'</p>';vidStop();$("vidb").innerHTML=h}
+ h+='<p class="pgn">'+esc(j.note||"")+'</p>';vidStop();$("vidb").innerHTML=h;vthSee()}
 /* 実況の「ミックス」(持ち主「X みたいに引っぱって更新すると、いろんなのが見られる」2026-12-20): 全部のチャンネルの動画をまぜて30本。
    引っぱる(または「入れかえ」)たびに並びを変える。半分は新しいものから、半分は前のものからも拾う。同じチャンネルが続きすぎないように順に取る */
 /* ミックス(持ち主「更新しても同じものが出やすい。もっと軽く、いろいろ出るように」2026-12-20): 出した動画を端末に覚え(localStorage mg-jkseen、300本まで)、まだ出していない動画から先に出す。
@@ -1155,11 +1167,25 @@ function jkRefresh(){var D=VD;if(!D.jk||D.busy)return;D.mix=null;var tip=$("vptr
  function end(){if(y0==null)return;var go=dy>70&&b.scrollTop<=0;y0=null;if(go)jkRefresh();else tip.classList.remove("on")}
  b.addEventListener("touchend",end);b.addEventListener("touchcancel",function(){y0=null;tip.classList.remove("on")})})();
 function vidId(e){var m=/\/ep\/([A-Za-z0-9]+)$/.exec(e.u||"");return m?m[1]:""}
+/* 写真が読めないとき(持ち主 2026-12-24「右上画像がない」): NHK が写真を差しかえると、前の名前の写真は返事が来ないまま止まる。
+   エラーのときと、見えてから8秒たっても出ないときは、同じ回の別の写真に替える。1枚も読めないときは番組名の札を出す。毎日の更新(tools/videos.py)でも今の名前に合わせる */
+var VBAD={},VTHO=null;
+function vthAll(e,b){return e.i?[e.i].concat((Array.isArray(e.p)?e.p:[]).filter(function(x){return x&&x!==e.i})).map(function(x){return b+vidId(e)+'/'+x}):[]}
+function vthPick(e,b){var L=vthAll(e,b);return L.filter(function(u){return !VBAD[u]})[0]||L[0]||""}
+function vthNext(im,slow){var t=im.closest("button[data-n]"),o=t&&VD.L[+t.getAttribute("data-n")];if(!o)return;var u=im.getAttribute("src");VBAD[u]=slow?2:1;
+ var L=o.e.i?vthAll(o.e,VD.j.img):[],n=L.filter(function(x){return !VBAD[x]})[0];
+ if(n){im.src=n;vthTm(im);return}
+ /* 時間切れだけなら電波が弱いだけかもしれないので、はじめの写真で待つ */
+ if(L.some(function(x){return VBAD[x]===2})){L.forEach(function(x){if(VBAD[x]===2)delete VBAD[x]});if(!im._w){im._w=1;im.src=L.filter(function(x){return !VBAD[x]})[0];return}}
+ var p=document.createElement("span");p.className="vph0";p.textContent=o.se.n;im.replaceWith(p)}
+window.vthNext=vthNext;/* タイルの onerror から呼ぶ */
+function vthTm(im){clearTimeout(im._t);im._t=setTimeout(function(){if(im.isConnected&&!im.naturalWidth)vthNext(im,true)},8000)}
+function vthSee(){if(!window.IntersectionObserver)return;if(VTHO)VTHO.disconnect();VTHO=new IntersectionObserver(function(L){L.forEach(function(x){if(!x.isIntersecting)return;VTHO.unobserve(x.target);if(!x.target.naturalWidth)vthTm(x.target)})},{root:$("vidb")});[].forEach.call($("vidb").querySelectorAll(".vth>img.a"),function(x){VTHO.observe(x)})}
 /* タイルを1回押すと、その回の画像がゆっくり動き(写真が数枚あれば入れかわる)、「NHK公式で見る」が出る。もう1回押すと公式ページへ */
 var VPV={b:null,t:0,k:0};
 function vidStop(){clearInterval(VPV.t);if(VPV.b&&VPV.b.parentNode)VPV.b.parentNode.classList.remove("on");VPV={b:null,t:0,k:0}}
 function vidPrev(b){vidStop();var o=VD.L[+b.getAttribute("data-n")];if(!o)return;b.parentNode.classList.add("on");VPV.b=b;var e=o.e,P=(Array.isArray(e.p)?e.p:[]).filter(function(x){return x&&x!==e.i});if(!e.i||!P.length||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- var L=[e.i].concat(P).map(function(x){return VD.j.img+vidId(e)+'/'+x}),A=b.querySelector("img.a"),B=b.querySelector("img.b");if(!A||!B)return;
+ var L=vthAll(e,VD.j.img).filter(function(u){return !VBAD[u]}),A=b.querySelector("img.a"),B=b.querySelector("img.b");if(!A||!B)return;
  VPV.t=setInterval(function(){VPV.k=(VPV.k+1)%L.length;var nx=new Image();nx.referrerPolicy="no-referrer";nx.onload=function(){if(VPV.b!==b)return;var show=A.classList.contains("b")?A:B,hide=show===A?B:A;show.src=L[VPV.k];show.classList.remove("b");hide.classList.add("b")};nx.src=L[VPV.k]},2200)}
 function vidUrl(o){return o.e.u||(o.se.w&&o.se.w[0]&&o.se.w[0].u)||""}
 /* 2回目のタップ(持ち主「一番楽なのに」2026-12-20): NHK 公式の YouTube があればアプリの中で再生、なければすぐ NHK の公式ページを開く(ホーム画面のアプリではアプリの上に全画面で重なる) */
@@ -1175,7 +1201,7 @@ var VWC=vwAll(),VWY={id:"",f:0};
 window.addEventListener("message",function(ev){if(!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(ev.origin)||!VWY.id)return;var d;try{d=typeof ev.data==="string"?JSON.parse(ev.data):ev.data}catch(x){return}var i=d&&d.info;if(!i||typeof i!=="object")return;if(typeof i.duration==="number"&&i.duration>0)VWY.du=i.duration;if(typeof i.currentTime==="number"&&i.currentTime>0){VWY.ct=i.currentTime;if(Math.abs(i.currentTime-(VWY.ps||0))>=5){VWY.ps=i.currentTime;vpPosSet(VWY.id,i.currentTime,VWY.du)}}if(typeof i.currentTime==="number"&&VWY.du>0){var f=i.currentTime/VWY.du;if(f>VWY.f){VWY.f=f;if(f-(VWY.sv||0)>.03||f>.97){VWY.sv=f;vwSet(VWY.id,f>.93?1:f)}}}});
 function vidOpen(o){var e=o.e;if(e.yt&&/^[\w-]{11}$/.test(e.yt)){vidBig(o);return}var u=vidUrl(o);if(!u){vidBig(o);return}vwSet(vwKey(e),1);VWC=vwAll();if(VDSH===VD)vidRender();var a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
 /* 2回目のタップ: アプリの中の大きい画面。NHK 公式の YouTube 動画があれば再生、なければ その回の写真を大きく動かして「NHK公式で見る」 */
-var VPB=0;function vidBig(o){var e=o.e;if(e.yt&&/^[\w-]{11}$/.test(e.yt)){vpOpen(e.yt,e.t);return}vpClose();var u=vidUrl(o),id=vidId(e),L=e.i?[e.i].concat((Array.isArray(e.p)?e.p:[]).filter(function(x){return x&&x!==e.i})).map(function(x){return VD.j.img+id+'/'+x}):[],d=/^(\d{4})-(\d\d)-(\d\d)$/.exec(e.d||"");
+var VPB=0;function vidBig(o){var e=o.e;if(e.yt&&/^[\w-]{11}$/.test(e.yt)){vpOpen(e.yt,e.t);return}vpClose();var u=vidUrl(o),L=vthAll(e,VD.j.img).filter(function(u){return !VBAD[u]}),d=/^(\d{4})-(\d\d)-(\d\d)$/.exec(e.d||"");
  var w=document.createElement("div");w.id="vp";w.innerHTML='<div class="vpb" role="dialog" aria-label="'+esc(e.t)+'"><div class="vph"><b>'+(e.no?(/^\d+$/.test(e.no)?'第'+esc(e.no)+'回 ':esc(e.no)+' '):'')+esc(e.t)+'</b>'+(u?'<button type="button" class="mgsh" id="vpsh" aria-label="共有">'+SHV+'</button>':'')+'<button type="button" id="vpx" aria-label="閉じる">×</button></div><div class="vpf">'+(L.length?'<img class="a" src="'+esc(L[0])+'" alt="" referrerpolicy="no-referrer"><img class="b" alt="" referrerpolicy="no-referrer">':'<span class="vph0" style="position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:700">'+esc(o.se.n)+'</span>')+(u?'<a class="vpplay" href="'+esc(u)+'" target="_blank" rel="noopener" aria-label="NHK の公式ページで再生"><i>▶</i><span>NHK の公式ページで再生</span></a>':'')+'</div><div class="vpm"><span>'+esc(o.se.n)+(d?' ・ '+(+d[1])+'/'+(+d[2])+'/'+(+d[3])+' 放送':'')+'<br>'+(/nhk-ondemand/.test(u)?'昔の回は、NHK の有料の配信(NHKオンデマンド)で見られます。':'NHK ONE で再生し、プレーヤーの全画面ボタンで大きく見られます(ログインが必要。新しい回は放送後しばらく無料、前の回は NHK オンデマンド)。')+'</span>'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">NHK公式で見る ›</a>':'')+'</div></div>';
  document.body.appendChild(w);w.addEventListener("click",function(ev){if(ev.target.closest("#vpsh")){mgShare({title:e.t,text:(e.no?'第'+e.no+'回 ':'')+e.t,url:u});return}if(ev.target===w||ev.target.closest("#vpx"))vpClose()});
  if(L.length>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var k=0,A=w.querySelector("img.a"),B=w.querySelector("img.b");VPB=setInterval(function(){if(!w.isConnected){clearInterval(VPB);return}k=(k+1)%L.length;var nx=new Image();nx.referrerPolicy="no-referrer";nx.onload=function(){var sh=A.classList.contains("b")?A:B,hi=sh===A?B:A;sh.src=L[k];sh.classList.remove("b");hi.classList.add("b")};nx.src=L[k]},3000)}}
@@ -1203,7 +1229,7 @@ if(v===VHP)return;VHP=v;if(v)d.style.setProperty("--vhp",v);else d.style.removeP
 function vhpSettle(){vhp();[80,250,600,1200,2500].forEach(function(t){setTimeout(function(){vhp();try{if(document.body.classList.contains("pgv"))pgEdge()}catch(x){}},t)})}
 vhp();window.addEventListener("resize",vhp);window.addEventListener("orientationchange",vhpSettle);window.addEventListener("pageshow",vhpSettle);document.addEventListener("visibilitychange",function(){if(!document.hidden)vhpSettle()});if(window.visualViewport)visualViewport.addEventListener("resize",vhp);
 function hh(){document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px")}hh();window.addEventListener("resize",hh);
-mkGlobe();yrInit();fxLoad();$("tv").hidden=false;$("pgs").scrollLeft=0;mapReady(function(){requestAnimationFrame(tvLoad)});render();home();pgSet();pwFit();pwHome();ysUpd();if(getComputedStyle($("pgt")).display==="none")vidInit();hashC();addEventListener("hashchange",hashC);
+mkGlobe();yrInit();fxLoad();$("tv").hidden=false;$("pgs").scrollLeft=0;mapReady(function(){requestAnimationFrame(tvLoad)});render();home();pgSet();pwFit();ysUpd();if(getComputedStyle($("pgt")).display==="none")vidInit();hashC();addEventListener("hashchange",hashC);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});/* 端末の記録(mg-diag)が全画面の地図の指の動きを数えるため */
 window.MG_ZOOM=function(){return MAP&&MAP.zoom||null};window.MG_READY=mapReady;
 })();

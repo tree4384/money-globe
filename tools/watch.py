@@ -140,14 +140,19 @@ def judge(name, label, mark, limit, what, problems, newer=None):
 
 @functools.lru_cache(maxsize=None)
 def gh_fresh(path, wf):
-    """そのファイルの最後のコミットと、そのワークフローの最後の成功した実行の、新しいほう(JST)。どちらも読めなければ None。"""
+    """そのファイルの最後のコミットと、そのワークフローでデータを取れた最後の実行の、新しいほう(JST)。どちらも読めなければ None。
+    データを取る所で失敗しても実行は成功になる(失敗のメールを出さないため)ので、「取れました」の段まで進んだ実行だけを数える。"""
     ts = []
     c = api("commits?sha=main&per_page=1&path=" + path)
     if isinstance(c, list) and c:
         ts.append(when(c[0].get("commit", {}).get("committer", {}).get("date")))
-    w = api("actions/workflows/%s/runs?status=success&per_page=1" % wf)
-    if isinstance(w, dict) and w.get("workflow_runs"):
-        ts.append(when(w["workflow_runs"][0].get("updated_at")))
+    w = api("actions/workflows/%s/runs?status=success&per_page=8" % wf)
+    for r in (w.get("workflow_runs") if isinstance(w, dict) else None) or []:
+        j = api("actions/runs/%s/jobs" % r.get("id"))
+        st = {s.get("name"): s.get("conclusion") for x in (j.get("jobs") if isinstance(j, dict) else None) or [] for s in x.get("steps") or []}
+        if st.get("取れました", "success") == "success":  # この段が無い前の実行は、成功=取れた
+            ts.append(when(r.get("updated_at")))
+            break
     ts = [x for x in ts if x]
     return max(ts) if ts else None
 
@@ -175,6 +180,10 @@ def check():
     judge("risk.json", "渡航の危険レベル", lambda d: datetime.datetime.combine(
         datetime.date.fromisoformat(d["got"]), datetime.time(23, 59), JST), lim, "確認日",
         P, newer=lambda: gh_fresh("risk.json", "risk.yml"))
+
+    # 国の基本データ: 週に1回ほどしか変わらない。取れた実行が4日無ければ知らせる(政策金利の BIS だけが止まっているときは、前の値で続けるので数えない)
+    g = gh_fresh("stats.js", "stats.yml")
+    if g is not None and NOW - g > datetime.timedelta(days=4): P.append("stats.js(国の基本データ)が%s(%s)から取れていません" % (ago(g), md(g)))
 
     # 国債金利: 前営業日の値。取引のある日のあいだに2営業日以上ぬけていたら知らせる
     r = both("jgb.json")

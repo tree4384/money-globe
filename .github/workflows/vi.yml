@@ -23,8 +23,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 予想を計算する
+        id: get
+        continue-on-error: true  # 相手のサーバーが止まっているだけなら、失敗のメールを出さない。何日も止まれば自動チェック(tools/watch.py)が知らせる
         run: python3 tools/vi_har.py /tmp/vi.json
+      - name: 取れました
+        if: steps.get.outcome == 'success'
+        run: echo ok
       - name: vi-data に置く
+        if: steps.get.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898+github-actions[bot]@users.noreply.github.com"

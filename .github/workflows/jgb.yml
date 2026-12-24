@@ -11,9 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/jgb.py
-      - run: |
+      - name: 国債利回りを取る
+        id: get
+        continue-on-error: true  # 相手のサーバーが止まっているだけなら、失敗のメールを出さない。何日も止まれば自動チェック(tools/watch.py)が知らせる
+        run: python3 tools/jgb.py
+      - name: 取れました
+        if: steps.get.outcome == 'success'
+        run: echo ok
+      - name: 変わったときだけ main に入れる
+        if: steps.get.outcome == 'success'
+        run: |
           if git diff --quiet jgb.json; then echo "変更なし"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898+github-actions[bot]@users.noreply.github.com"
-          git add jgb.json && git commit -m "国債利回りを更新" && git push
+          git add jgb.json && git commit -q -m "国債利回りを更新"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 10; done

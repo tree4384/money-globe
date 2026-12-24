@@ -17,8 +17,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 危険レベルを取る
+        id: get
+        continue-on-error: true  # 相手のサーバーが止まっているだけなら、失敗のメールを出さない。何日も止まれば自動チェック(tools/watch.py)が知らせる
         run: python3 -u tools/risk.py risk.json
+      - name: 取れました
+        if: steps.get.outcome == 'success'
+        run: echo ok
       - name: 変わったときだけ main に入れる
+        if: steps.get.outcome == 'success'
         run: |
           git add -N risk.json
           if git diff --quiet -- risk.json; then echo "変化なし"; exit 0; fi

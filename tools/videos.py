@@ -87,15 +87,16 @@ def main(path):
             i = img_name(x.get("eyecatch"), eid)
             p = [f for f in (img_name(o, eid) for o in x.get("eyecatchList") or []) if f]
             seen.add(eid)
-            if eid in have:  # 入っている回: 画像の追加と「次回」の印を外すだけ(題名・番号は変えない)
+            if eid in have:  # 入っている回: 写真の名前を今のものに合わせ、「次回」の印を外すだけ(題名・番号は変えない)
                 e = have[eid]
                 if e.get("nx") and e.get("d") != d:  # 放送予定の日がずれたら合わせる
                     e["d"] = d; changed += 1
                 if e.get("nx") and t <= now:
                     e.pop("nx", None); e["d"] = d; changed += 1
-                if i and not e.get("i"):
+                # 写真は、NHK が差しかえると前の名前では読めなくなる(返事が来ない)。いつも今の名前に合わせる
+                if i and e.get("i") != i:
                     e["i"] = i; changed += 1
-                if p and not e.get("p"):
+                if p and e.get("p") != p:
                     e["p"] = p; changed += 1
                 continue
             if d < latest:  # 古い回(再放送の一覧のずれなど)は足さない
