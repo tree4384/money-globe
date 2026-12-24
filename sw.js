@@ -1,15 +1,15 @@
 /* 端末にしまったファイルの出し方(持ち主「地図の読み込みに時間がかかる」2026-12-21 で見直し)。
-   - 国境・ライブラリ・アイコン(KEEP)は別の入れ物 KEEPC に入れ、端末の分をすぐ出す(ネットを待たない)。
+   - 国境・ライブラリ・アイコン・書体(KEEP)は別の入れ物 KEEPC に入れ、端末の分をすぐ出す(ネットを待たない)。
      中身を変えたときは KEEP_V を上げる(入れ物の名前が変わり、入れ直しのときにネットから取り直す)。CACHE を上げるだけでは取り直さない。
    - 画面とコード(./・index.html・*.js・manifest.json): ネット優先(cache:"no-cache" で毎回新しいか確かめる。新しい版をすぐ見せるため)。
      ただし画面を開くとき(navigate)に WAIT ミリ秒たってもネットから届かなければ端末の分を出し、その画面のあいだはコードも端末の分にそろえる
      (古い index.html と新しい news.js などが混ざらないように)。ネットの分はあとで届けば端末にしまい、次に開いたときに出る。
    - データ(*.json): ネット優先、WAIT ミリ秒たっても届かず端末に前の分があればそれを先に出す。
    - つながらないときは、どれも端末の分を出す。 */
-const CACHE = "money-globe-171";
+const CACHE = "money-globe-172";
 const KEEP_V = "k1";
 const KEEPC = "money-globe-keep-" + KEEP_V;
-const KEEP = ["countries.topo.json","vendor/d3.min.js","vendor/topojson-client.min.js","icon-192.png","icon-512.png","icon-180.png"];
+const KEEP = ["countries.topo.json","vendor/d3.min.js","vendor/topojson-client.min.js","icon-192.png","icon-512.png","icon-180.png","fonts/title.woff2","fonts/num.woff2"];
 // はじめて使うときに入れて、そのあとは端末の分を使う(最初には入れない)。中身を変えたら KEEP_V を上げる
 const LAZY = ["partners.json"];
 const FILES = ["./","index.html","data.js","stats.js","news.js","jgb.json","news.json","weekly.json","policy.json","macro.json","notice.json","risk.json","videos.json","jikkyo.json","travel.json","wx.json","wkphoto.json","manifest.json"];

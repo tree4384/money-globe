@@ -4,296 +4,337 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d131c">
+<meta name="theme-color" content="#0e8090" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c4a56">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="暇つぶし">
+<link rel="preload" href="fonts/title.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="countries.topo.json" as="fetch" crossorigin="anonymous">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>〜ただの暇つぶし〜</title>
 <style>
-:root{--bg:#0d131c;--card:#151d29;--card2:#1b2533;--line:#263245;--ink:#e7ecf3;--sub:#93a0b4;--acc:#5aa2ff;--out:#ff9f5a;--in:#4fd1a5;--yb-in:var(--card2);--ng:#ff7a6b;--pil:rgb(150,220,255);--dock:56px;
---serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+/* 見た目の作り直し(2026-12-24)。考え方は1つ: 題名「〜ただの暇つぶし〜」の「〜」を波にして、全部の画面の印にする。
+   - ページごとに帯の色(--hd)があり、ヘッダーから見出しまでその1色。帯の下のふちは波(--wave)。世界=海、天気=空、映像=劇場の幕、実況=夜のゲーム、ニュース=墨。
+   - 色は html[data-pg] で切り替わる変数だけ。部品の決まりに色を直接書かない。ライト/ダークは iPhone の設定に合わせる。
+   - 枠と影で囲まず、細い線(--line)と余白で分ける。 */
+@font-face{font-family:mgT;src:url(fonts/title.woff2) format("woff2");font-display:swap}
+@font-face{font-family:mgN;src:url(fonts/num.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{--ncard:#1f282b;/* ニュースの下のバーの色(nw.css の --card と同じ) */--title:mgT,"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;--num:mgN,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+--sea:#0c4a56;--sea2:#125c69;--none:#2b6b75;--hd:var(--sea);--bg:#07232a;--card:#0d313a;--card2:#164650;--line:#1d4953;--ink:#eef6f4;--sub:#a0bfc2;--pt:#7ed8d2;--opt:#07232a;
+--acc:#ff8463;--on-acc:#2b0c04;--out:#ffb46a;--in:#8fe3a5;--ol:#ffb46a;--il:#8fe3a5;--ng:#ff9384;--fdi:#8fd3ea;--yb-in:var(--card2);--hot:#ff9b85;--cool:#8cc8ff;
+--wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q12 -4 24 5T48 5V10H0Z'/%3E%3C/svg%3E");
+--wline:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8' fill='none' stroke='%23000' stroke-width='3'%3E%3Cpath d='M-6 4Q0 -2 6 4T18 4T30 4'/%3E%3C/svg%3E");
+--px:16px;--dock:59px;--tvh:max(calc(19.7vw - 1px),min(9vh,92px));--sb:calc(env(safe-area-inset-bottom,0px) + 6px)}
+html[data-pg="3"]{--hd:#1d5384;--bg:#0a1d2f;--card:#122c45;--card2:#1c3f5e;--line:#204360;--sub:#a3bdd4;--pt:#8cc8ff;--opt:#0a1d2f}
+html[data-pg="1"]{--hd:#6d2942;--bg:#1c0f15;--card:#2e1a23;--card2:#432634;--line:#452a37;--sub:#c9acb7;--pt:#ff9fb6;--opt:#1c0f15}
+html[data-pg="2"]{--hd:#4b3489;--bg:#141020;--card:#221b36;--card2:#32284d;--line:#362c52;--sub:#b7add2;--pt:#c7b0ff;--opt:#141020}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;overflow-x:clip}
-/* 下のバー(#dock)の分だけ下を空ける(要望・改善依頼のボタンは ds-yb の fit が空ける) */
 body{padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom))}
-button,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
-/* ヘッダーと年のゲージは不透明(すりガラス+sticky だと iPhone で文字がぼやけた) */
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:max(calc(env(safe-area-inset-top) + 8px),calc(env(safe-area-inset-top)*1.8)) 14px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
-header h1{margin:0;font:600 18px/1.2 var(--serif);letter-spacing:.02em;white-space:nowrap}
-#gwrap{position:relative;max-width:760px;margin:auto;isolation:isolate}
-#globe{position:relative;width:100%;aspect-ratio:2/1.02;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-#yrbar{position:sticky;top:var(--hh,40px);z-index:4;max-width:740px;margin:6px auto 4px;width:calc(100% - 20px);display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:auto auto;align-items:center;gap:0 8px;padding:4px 10px 3px;border-radius:11px;background:#121a26;border:1px solid var(--line)}
-/* 年は地図の右上に透かしで(持ち主の希望 2026-12-20)。年のゲージは使わない */
-#yrbar{display:none!important}
-#yrv{position:absolute;top:3px;right:8px;z-index:1;font:700 17px/1 var(--serif);letter-spacing:.02em;color:rgba(255,255,255,.26);pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
-body.mfull #yrv{font-size:26px;top:8px;right:14px}
-/* 全画面では線の上を走る白い光は出さない(持ち主の希望 2026-12-20。箱と札束で向きは分かる) */
-body.mfull #globe .ap{display:none}
-/* 小さいボタンは、見た目はそのままで押せる範囲(::after)を広げる */
-#play,#gbtn button,.lx,#cix{position:relative}
-#play::after,#gbtn button::after,.lx::after,#cix::after{content:"";position:absolute;inset:-7px -3px}
-#gbtn #play{width:32px;padding:0;font-size:12px;background:var(--acc);border-color:var(--acc);color:#04121f}
-#play::after{inset:-7px}
-#yr{width:100%;accent-color:var(--acc);height:32px;margin:-4px 0;touch-action:pan-y}
-.yrl{grid-column:3;position:relative;height:12px;font-size:10px;line-height:12px;color:var(--sub);margin:-5px 11px 0}.yrl span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
-#legend{flex:1;min-width:0;display:flex;gap:4px 10px;flex-wrap:wrap;font-size:12px;color:var(--sub);pointer-events:none;text-shadow:0 0 4px #0d131c}
-#legend span{display:inline-flex;align-items:center;white-space:nowrap}
-#legend .hg{gap:6px}#legend .hg i{width:54px;height:6px;border-radius:3px;margin:0}
-#legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px}
-#legend i.pl{width:4px;height:12px;border-radius:1px;background:var(--pil)}
-#mbar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;gap:8px;padding:0 6px 4px;pointer-events:none}
-#gbtn{pointer-events:auto;display:flex;gap:6px;margin-left:auto}
-#gbtn button.z{width:32px;padding:0;font-size:18px;line-height:1;color:var(--ink)}
-#gbtn button{min-height:30px;padding:0 8px;border-radius:8px;background:rgba(21,29,41,.85);border:1px solid var(--line);font-size:13px;color:var(--sub)}
-#cinfo{position:relative;margin:6px 10px 0;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
-.ci{font-size:12px;color:var(--sub)}
-#cinfo .ch{display:flex;align-items:center;gap:8px}#cinfo .ch b{font-size:16px;color:var(--ink)}
-#cix{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--card2);color:var(--ink);font-size:16px;line-height:1}
-.ci .cg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}.ci .cg div{display:flex;flex-direction:column;min-width:0}.ci .cg small{font-size:12px}.ci .cg b{font-size:14px;color:var(--ink);white-space:nowrap}.ci .cg b.up{color:var(--in)}.ci .cg b.dn{color:var(--ng)}
-/* 国の指標(cstat): 4列×3段(2026-12-20 に預金金利・長期金利・マネーストック・マネタリーベースを足した)。列の幅は中身に合わせ(GDP など長い数字の列を広く)、狭い画面でも4列のまま。マスを押すと下の行(.cih)に意味を出す */
-.ci .cg4{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:3px 6px;margin-top:6px;padding-top:5px;border-top:1px solid var(--line)}
-.ci .cg4>div{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:6px}
-.ci .cg4>div.on small{color:var(--acc)}
-.ci .cg4 small{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ci .cg4 b{font-size:13px;line-height:1.3}.ci .cg4 b.wn{color:var(--ng)}
-.ci .cg4 i{line-height:1.2;white-space:nowrap}
-.ci .cih{margin:3px 0 0;font-size:11px;line-height:1.35;color:var(--sub)}
-#cinfo .cih{display:none}
-/* 一覧の上の年の切り替え(持ち主の希望 2026-12-20「各年の情報も見られるように」) */
-#ysel{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:10px;margin:0 -14px 6px;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
-#ysel button{all:unset;box-sizing:border-box;cursor:pointer;width:36px;height:32px;border-radius:9px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:20px;line-height:30px;text-align:center}#ysel button:disabled{opacity:.35;cursor:default}
-@media(min-width:701px){#ysel{position:static;margin:0 0 6px}}
-.pgh{margin:4px 0 8px;font-size:17px}.pgn{margin:10px 0 0;font-size:11.5px;line-height:1.5;color:var(--sub)}
-
-#vq{width:100%;box-sizing:border-box;margin:0 0 8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
-#vidb .vsr{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:2px;padding:2px;margin:0 0 6px;border-radius:10px;background:var(--card);border:1px solid var(--line)}.vch::-webkit-scrollbar{display:none}#vidb .vsr.vsrx{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.vsr.vsrx::-webkit-scrollbar{display:none}.vsr.vsrx button{flex:0 0 auto;min-width:27%;max-width:46%;padding:4px 10px}.vsr.vsrx button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vsr button{all:unset;box-sizing:border-box;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:4px 2px;border-radius:8px;color:var(--sub);font-size:12px;font-weight:600;line-height:1.3;text-align:center;cursor:pointer}#vidb .vsr button span{display:block;white-space:nowrap}#vidb .vsr button span+span{font-size:10.5px;font-weight:500}#vidb .vsr button[aria-pressed="true"]{background:var(--acc);color:#fff}@media(max-width:360px){#vidb .vsr button{font-size:10.5px;letter-spacing:-.03em}#vidb .vsr button span+span{font-size:9.5px}}
-.vw{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:12px;color:var(--sub)}#vptr{position:absolute;left:50%;top:6px;transform:translate(-50%,-140%);z-index:3;padding:5px 13px;font-size:17px!important;line-height:1.2;border-radius:999px;background:var(--acc);color:#06121f;font-size:12.5px;font-weight:700;white-space:nowrap;pointer-events:none;opacity:0;transition:transform .15s ease,opacity .15s ease}#vptr.on{transform:translate(-50%,0);opacity:1}.vqh{align-items:center!important;justify-content:space-between}.vqh .pgh{margin:0 auto 0 0!important}.vqh .vmixi{width:38px;height:34px}.vqr{display:flex;gap:8px;align-items:stretch;margin:0 0 8px}.vqr #vq{margin:0;flex:1;min-width:0}.vmixi{all:unset;box-sizing:border-box;flex:none;width:42px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--acc);cursor:pointer}.vmixi:active{opacity:.6}.vmix{all:unset;flex:none;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--acc);font-size:11.5px;cursor:pointer}.vsb{display:flex;gap:6px;margin:0 0 8px}.vsb button{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:40px;padding:4px 6px;border-radius:10px;border:1px solid var(--line);color:var(--sub);font-size:13px;font-weight:600;text-align:center;cursor:pointer;white-space:nowrap;overflow:hidden}.vsb button small{font-size:10.5px;font-weight:400;opacity:.85}.vsb button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}.vsb button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.vws{flex-wrap:wrap;margin:14px 0 8px;padding-top:10px;border-top:1px solid var(--line)}.vg+.vws{margin-top:18px}.vws:first-of-type{border-top:0;padding-top:0;margin-top:0}.vws b{flex:1 0 100%;font-size:14px;color:var(--ink)}.vw span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vw a{flex:none;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--acc);text-decoration:none;font-size:11.5px}.vth .vnx{position:absolute;left:5px;top:4px;padding:1px 6px;border-radius:5px;background:#e5484d;color:#fff;font:700 10.5px/1.4 system-ui,sans-serif}
-.vg{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;list-style:none;margin:0;padding:0}
-.vg button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;touch-action:manipulation;color:var(--ink);-webkit-tap-highlight-color:transparent}
-.vth{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#2a3346,#151b27);border:1px solid var(--line)}
-.vord{padding:5px 11px!important;font-size:12px!important}.vpy{font-size:inherit;margin-left:3px;opacity:.85}.vwb{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.28);z-index:2}.vwb i{display:block;height:100%;background:#f03}.vth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s ease}.vth img.b{opacity:0}
-.vth .vno{position:absolute;left:5px;bottom:4px;padding:1px 5px;border-radius:5px;background:rgba(0,0,0,.62);color:#fff;font:600 10.5px/1.4 system-ui,sans-serif}
-.vth .vph0{position:absolute;inset:0;display:grid;place-items:center;padding:8px;color:rgba(255,255,255,.75);font:700 12px/1.35 system-ui,sans-serif;text-align:center}
-.vg .on .vth{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.vg .on .vth img{animation:vkb 7s ease-in-out infinite alternate}
-@keyframes vkb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.18) translate(-4%,-3%)}}
-.vth .vgo{position:absolute;right:5px;bottom:4px;padding:3px 8px;border-radius:999px;background:var(--acc);color:#fff;font:700 11px/1.3 system-ui,sans-serif;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none}.vg .on .vgo{opacity:1;transform:none}
-.vtt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;font-size:12px;line-height:1.35}.vdt{display:block;color:var(--sub);font-size:10.5px;margin-top:1px}
-@media(prefers-reduced-motion:reduce){.vg .on .vth img{animation:none}.vth img{transition:none}}
-#rq{box-sizing:border-box;border:0;padding:0;margin:auto;width:calc(100% - 28px);max-width:420px;border-radius:16px;background:var(--card,#fff);color:var(--ink,#141413);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-#rq::backdrop{background:rgba(0,0,0,.55)}
-#rq .rqb{display:flex;flex-direction:column;gap:10px;padding:16px;position:relative;margin:0}
-#rq h2{margin:0;font-size:1.05rem;font-weight:800;outline:0}
-#rq .rqn{margin:0;font-size:.78rem;line-height:1.5;color:var(--sub)}
-#rq input[type=text]{box-sizing:border-box;width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--yb-in,var(--card2,rgba(127,127,127,.12)));border:1px solid var(--line);border-radius:10px;padding:11px 12px}
-#rq .rqm{margin:0;min-height:1.2em;font-size:.78rem;color:var(--neg,#d33)}
-#rq .rqf{display:flex;gap:8px;justify-content:flex-end}
-#rq .rqf button{all:unset;box-sizing:border-box;cursor:pointer;font-weight:700;font-size:.9rem;padding:10px 16px;border-radius:10px;border:1px solid var(--line);color:var(--ink)}
-#rq .rqf #rqS{background:var(--acc);border-color:var(--acc);color:#fff}
-#rq .rqf button:disabled{opacity:.5}
-.rqt{white-space:nowrap;position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;background:rgba(20,24,32,.94);color:#fff;font-size:.85rem;font-weight:600;padding:10px 16px;border-radius:999px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
-#tv{position:relative}
-/* 相場の手動更新(持ち主 2026-12-21)。国債10年のカードの右上の空きに小さく置く */
-#tvr{all:unset;box-sizing:border-box;position:absolute;top:5px;right:5px;z-index:3;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--sub);cursor:pointer;-webkit-tap-highlight-color:transparent}
-#tvr:active{color:var(--acc)}#tvr:focus-visible{outline:2px solid var(--acc)}
-#tvr.on svg{animation:tvrs .7s linear infinite}#tvr:disabled{opacity:.6}
-@keyframes tvrs{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){#tvr.on svg{animation:none}}
-#vp{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:0 8px;background:rgba(0,0,0,.62)}.vpb{width:100%;max-width:min(720px,calc((100vh - 96px)*16/9));background:var(--card);border-radius:16px;padding:10px 10px 12px;box-sizing:border-box}
-.vph{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--ink);font-size:14px}.vph b{flex:1;min-width:0}.vph button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;background:var(--bg);text-align:center;line-height:34px;font-size:18px;color:var(--ink)}
-.vpf{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}.vpf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vpf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .8s ease;animation:vkb 9s ease-in-out infinite alternate}.vpf img.b{opacity:0}.vpplay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;text-decoration:none;background:linear-gradient(transparent 40%,rgba(0,0,0,.45))}.vpplay i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.85);font-style:normal;font-size:24px;padding-left:4px;box-sizing:border-box}.vpplay span{font:700 12px/1.3 system-ui,sans-serif;text-shadow:0 1px 3px #000}.vpm{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--sub)}.vpm span{flex:1;min-width:0}.vpm a{flex:none;padding:9px 14px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;font-size:13px}@media(prefers-reduced-motion:reduce){.vpf img{animation:none}}
-/* 共有(2026-12-21): 国のカードの見出し・再生の画面の見出しに、四角から上向きの矢印のマークだけ */
-
-
-#ysel select{font:700 15px/1 inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 10px;min-width:110px;text-align:center}
-/* 指標の名前の右の (i) を押すと、そのマスのそばに小さな吹き出しで意味を出す(持ち主の希望 2026-12-20) */
-#cinfo .cg>div[data-h]:not([data-h=""]),#cinfo .cg4>div[data-h]{cursor:pointer;-webkit-tap-highlight-color:transparent}
-#cinfo .cg>div[data-h]:not([data-h=""]) small::after,#cinfo .cg4>div[data-h] small::after{content:"i";display:inline-block;width:11px;height:11px;margin-left:3px;border:1px solid currentColor;border-radius:50%;font:italic 700 8px/11px Georgia,serif;text-align:center;vertical-align:1px;opacity:.75}
-#cinfo .cg>div.on small{color:var(--acc)}
-#cinfo .cg4 small{display:flex;align-items:center}#cinfo .cg4 small::after{flex:none}
-#cip{position:absolute;z-index:5;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--acc);color:var(--ink);font-size:12px;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:auto}
-.row .ci .cih{display:none}
-@media (max-width:359px){.ci .cg b{font-size:13px}.ci .cg4{gap:3px 4px}.ci .cg4 b{font-size:12px;letter-spacing:-.02em}}
-.ci i{font-style:normal;font-size:11px}.ci i.up{color:var(--in)}.ci i.dn{color:var(--ng)}
-.ci .trl i{display:inline-block;width:10px;height:2px;margin:0 3px 3px 6px;vertical-align:middle}
-.ci p{margin:3px 0 0;line-height:1.35}.ci p span{display:block}
-.row .ci.det{margin:8px 0 2px 28px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
-/* 一覧の行の中のカードは地図のカードより狭いので、399px以下は左の空きをなくして字を少し小さく。359px以下は「1人あたりGDP」を「1人GDP」(.ab を隠す)、推移グラフを36px に */
-@media (max-width:399px){.row.on{padding-left:8px;padding-right:8px}.row .ci.det{margin:4px 0 0;padding:6px}.row .ci .cg b{font-size:13px}.row .ci .cg4{gap:3px 4px}.row .ci .cg4 b{font-size:12px;letter-spacing:-.02em}}
-@media (max-width:359px){.row .ci .cg b{font-size:12px}.ci .cg4 .ab{display:none}}
-/* マネーストック・マネタリーベースは狭い画面では短い名前(通貨量・資金供給量)。マスを押すと正式の名前の説明が出る */
-.ci .cg4 .ls{display:none}@media (max-width:420px){.ci .cg4 .lf{display:none}.ci .cg4 .ls{display:inline}}
-.more{display:block;width:100%;margin-top:8px;min-height:44px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--acc);font-size:14px}
-/* 相場の箱: 2列×5段(国債2枚は自前、ほかは TradingView)。高さ82px・すき間4px(下のバーの分を空けて最初の画面に収める) */
-#tvw{display:grid;grid-template-columns:1fr 1fr;gap:4px}.tvq{position:relative;height:82px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.tvq .tvs{position:absolute;left:0;top:0;transform-origin:0 0}
-.tvp{position:absolute;inset:0;display:flex;flex-direction:column;gap:3px;padding:12px 12px 0 13px;pointer-events:none}.tvp b{font-size:13px}.tvp span{font-size:11px;color:var(--sub)}
-.jrow{display:contents}.jq{display:flex;flex-direction:column;justify-content:flex-start;gap:3px;padding:12px 12px 0 13px;color:var(--ink);text-decoration:none}.jq small{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jq em{font-style:normal;font-size:11px;color:var(--sub);white-space:nowrap}.jq .r{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.jq b{font:400 13px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}.jq span{font-size:13px;font-variant-numeric:tabular-nums}.jq span.up{color:#4fd1a5}.jq span.dn{color:#ff6b6b}
-main{max-width:760px;margin:auto;padding:4px 14px 28px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 14px}
-.kc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
-.kc small{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kc b{display:block;font-size:16px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kc.o b{color:var(--out)}.kc.i b{color:var(--in)}
-.list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.lh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 6px 12px;font-size:12px;color:var(--sub);border-bottom:1px solid var(--line)}.lhr{display:flex;align-items:center;gap:10px;white-space:nowrap}
-.lh .lg{display:inline-flex;align-items:center}.lh .lg i{display:inline-block;width:10px;height:4px;border-radius:2px;margin:0 3px 0 6px}
-/* 「閉じる/開く」の右に開閉マーク(くの字。開いている=上向き、閉じている=下向き。ほかのアプリと同じ) */
-.lx{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border-radius:8px;background:var(--card2);border:1px solid var(--line);color:var(--acc);font-size:12px}
-.lx::before{content:"";order:2;width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg)}
-.lx[aria-expanded="true"]::before{transform:translateY(2px) rotate(-135deg)}
-.row{display:block;width:100%;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
-.row:last-child{border-bottom:0}.row.on{background:var(--card2)}
-.rt{display:flex;align-items:baseline;gap:8px}.rt .n{font-weight:600}.rt .rk{width:20px;color:var(--sub);font-size:12px}.rt .dot{width:9px;height:9px;border-radius:50%;flex:none;align-self:center;box-shadow:0 0 6px currentColor}.rt .v{margin-left:auto;font-weight:700;white-space:nowrap}
-.bars{margin:5px 0 0 28px;display:grid;gap:3px}
-.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
-.det{margin:6px 0 2px 28px;font-size:13px;color:var(--sub)}
-.det b{color:var(--ink);font-weight:600}
-.src{margin-top:12px;font-size:12px;color:var(--sub);line-height:1.6}
-.src a{color:var(--acc)}
+button,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:var(--pt)}
 .up{color:var(--in)}.dn{color:var(--ng)}
-/* 下のバー(よく使う操作を親指の届くところに。不透明: すりガラスは iPhone で文字がぼやけた) */
-#dock{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:#111925;border-top:1px solid var(--line)}
-#dock>*{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 8px;border-radius:11px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-#dock>*:active{background:var(--card2)}
-#dock .pri{flex:1.6 1 0;background:var(--acc);border-color:var(--acc);color:#04121f}
-#dock .pri:active{filter:brightness(.9);background:var(--acc)}
-#dock .pri::after{content:"";width:7px;height:7px;border-top:1.8px solid currentColor;border-right:1.8px solid currentColor;transform:rotate(45deg);margin-left:1px}
-@media(max-width:400px){.kc{padding:8px}.kc b{font-size:15px;letter-spacing:-.01em}}
-/* 320px(iPhone SE 初代)でも「今週のAI・ガジェット ›」が切れないように */
-@media(max-width:359px){#dock{gap:6px;padding-left:8px;padding-right:8px}#dock>*{font-size:13px;padding:0 4px}}
-/* スマホ: 最初の画面(ヘッダー・年のゲージ・地図・相場10枚)が下のバーの上にスクロールなしで収まるように、地図の高さを画面に合わせる。
-   --fx = 地図以外の高さの合計(下のバーを含む)。上の部品の高さを変えたら測り直す(390×763 で最後の相場の箱の下端 ≦ 763 − 下のバー) */
-header h1{margin-right:auto}#pgt{display:none}
+/* 波のふち: 帯の下に、次の地の色を波の形で重ねる */
+.wv{position:absolute;left:0;right:0;bottom:-1px;height:10px;overflow:hidden;pointer-events:none;z-index:1}
+.wv::before,.vqh::after,#wxb>.pgh::after{content:"";background:var(--bg);-webkit-mask:var(--wave) 0 0/48px 10px repeat-x;mask:var(--wave) 0 0/48px 10px repeat-x}
+.wv::before{position:absolute;inset:0 -48px 0 0;animation:wv 9s linear infinite}
+@keyframes wv{to{transform:translate3d(-48px,0,0)}}
+@media(prefers-reduced-motion:reduce){.wv::before{animation:none}}
+
+/* ヘッダー: 題名と要望のマークだけ。iPhone のホーム画面アプリは上がぼけるので、文字はその下から(安全領域×1.8) */
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:max(calc(env(safe-area-inset-top) + 8px),calc(env(safe-area-inset-top)*1.8)) var(--px) 4px;background:var(--hd);color:#fff}
+header h1{margin:0 auto 0 0;font:400 21px/1.35 var(--title);white-space:nowrap}
+#ybq{all:unset;position:relative;box-sizing:border-box;cursor:pointer;width:30px;height:30px;margin-right:-4px;display:grid;place-items:center;border-radius:50%;color:#fff;opacity:.72;-webkit-tap-highlight-color:transparent}
+/* 画面の色のマーク(要望のマークの左)と、押すと出る小さい板(自動・ライト・ダーク) */
+#thb{all:unset;position:relative;box-sizing:border-box;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:#fff;opacity:.72;-webkit-tap-highlight-color:transparent}#thb svg{width:20px;height:20px}#thb::after{content:"";position:absolute;inset:-7px -5px}#thb:active,#thb[aria-expanded="true"]{opacity:1}#thb:focus-visible{outline:2px solid #fff}
+#thp{position:fixed;z-index:40;display:flex;gap:2px;padding:5px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.34)}#thp[hidden]{display:none}
+#thp button{all:unset;box-sizing:border-box;cursor:pointer;min-width:74px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;color:var(--sub);font-size:12.5px;font-weight:700;-webkit-tap-highlight-color:transparent}#thp svg{width:22px;height:22px}#thp button[aria-pressed="true"]{background:var(--pt);color:var(--opt)}#thp button:active{opacity:.7}#thp button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#ybq svg{width:20px;height:20px}#ybq::after{content:"";position:absolute;inset:-7px}#ybq:active{opacity:1}#ybq:focus-visible{outline:2px solid #fff}
 .yb-foot{display:none!important}
-#ybq{all:unset;box-sizing:border-box;cursor:pointer;color:var(--sub);opacity:.45;padding:8px 2px 8px 6px;display:grid;place-items:center}
-/* スマホ(縦): 画面は縦に動かさない。上から 題名・地図(余った高さを全部)・横にすべらせる2ページ(相場 ⇄ 数字カード〜一覧〜出典)。2ページ目は中で縦にスクロール */
-@media(max-width:700px) and (min-height:501px){body{position:fixed;top:0;left:0;right:0;height:100vh;height:var(--vhp,100dvh);padding-bottom:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}#dock{position:static;flex:0 0 auto}
-header{position:static;flex:0 0 auto}body:not(.mfull) #gwrap{flex:1 1 120px;min-height:120px;width:100%;display:flex;flex-direction:column}body:not(.mfull) #cinfo{display:none}
-#globe{aspect-ratio:auto;height:auto;flex:1 1 auto;min-height:0}
-main{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:4px 0 7px;margin:0;max-width:none;width:100%;box-sizing:border-box}
-#pgs{flex:1 1 auto;min-height:0;display:flex;overflow:hidden}#pgs::-webkit-scrollbar{display:none}
-#pgs>*{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always}
-/* 世界の今(#pw): 縦にすべらせると 相場(#tv) → 一覧(#pg2) に切り替わる(持ち主の希望 2026-12-20)。#pg2 は #tv の下に重ねずに置く(top は JS の pwFit。#pgs の高さは #tv で決まる) */
-#pw{position:relative;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}#pw::-webkit-scrollbar{display:none}
-#tv{padding:0 14px;scroll-snap-align:start}
-#tvr{right:19px}
-#pg2{position:absolute;left:0;right:0;top:100%;height:100%;scroll-snap-align:start}#pg2i{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px 10px}
-#vdots{position:absolute;right:3px;top:50%;z-index:2;display:flex;flex-direction:column;gap:5px;transform:translateY(-50%);pointer-events:none}#vdots i{width:4px;height:4px;border-radius:50%;background:var(--line)}#vdots i.on{background:var(--sub)}
-/* 映像のページは、タブを押すと地図・世界の今の上にかぶせる(持ち主の希望 2026-12-20。横にすべらせる切り替えは縦のスクロールとまざるのでやめた) */body.pgv #gwrap,body.pgv #pw{visibility:hidden;transition:visibility 0s linear .24s}#pvid{position:fixed;left:0;right:0;top:var(--pgt,0px);bottom:var(--pgb,0px);height:var(--pgh,auto);z-index:6;background:var(--bg);visibility:hidden;opacity:0;transform:translateY(-14px);transition:opacity .2s ease,transform .22s ease,visibility 0s linear .22s}body.pgv:not(.mfull) #pvid{visibility:visible;opacity:1;transform:none;transition:opacity .2s ease,transform .22s ease}@media(prefers-reduced-motion:reduce){#pvid{transition:none}}#pvid>.pin{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:2px 14px 12px}
-#pgt{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--card);border:1px solid var(--line)}
-#pgt button{all:unset;box-sizing:border-box;cursor:pointer;font-size:12px;line-height:1;padding:6px 9px;border-radius:7px;color:var(--sub);white-space:nowrap}#pgt button[aria-pressed="true"]{background:var(--acc);color:#06121f;font-weight:600}
-}
-@media(max-width:430px){header{gap:7px}header h1{font-size:16px}#pgt button{padding:6px 7px}}@media(max-width:374px){header{gap:5px}header h1{font-size:14.5px}#pgt button{padding:6px 5px}}
-/* 天気(2026-12-24) */
-#wxb{--wxc:#a9b6c8}#wxb[hidden],#vidb[hidden]{display:none}#wxb p{margin:0}#wxb button,#wxb select{font-family:inherit}
-.wxl,.wxa{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}.wxh{display:flex;align-items:center;gap:8px;margin:0 0 8px}.wxh h3{margin:0;font-size:16px;line-height:1.3;min-width:0;overflow-wrap:anywhere}.wxh h3 small{margin-left:7px;font-size:11.5px;font-weight:400;color:var(--sub)}
-#wxbk,.wxr{all:unset;box-sizing:border-box;margin-left:auto;flex:none;cursor:pointer;color:var(--acc);font-size:12px;padding:6px 0}.wxr{margin-left:6px}
-.wxb{display:flex;gap:8px;margin-top:10px}.wxl>.wxb:first-child{margin-top:0}.wxs{flex:1 1 0;min-width:0;box-sizing:border-box;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:13px;display:grid;place-items:center;position:relative;cursor:pointer;white-space:nowrap;overflow:hidden}.wxl>.wxb:first-child .wxs{background:var(--acc);border-color:transparent;color:#06121f;font-weight:600}
-.wxs select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px!important;cursor:pointer}.wxs:focus-within{outline:2px solid var(--acc);outline-offset:1px}
-#wxb .wxn{margin-top:8px;font-size:11px;line-height:1.5;color:var(--sub)}.wxn a{color:var(--acc)}
-.wxi{position:relative;display:inline-flex;align-items:center;justify-content:center;height:26px}.wxi svg{width:26px;height:26px;flex:none}.wxi.two svg{width:23px;height:23px}.wxi.two svg.b{width:16px;height:16px;margin-left:-3px;align-self:flex-end}.wxi i{width:0;height:0;border-left:4px solid var(--sub);border-top:3px solid transparent;border-bottom:3px solid transparent;margin:0 2px 0 1px}
-#wxb .hi{color:#ff8f73}#wxb .lo{color:#74b4ff}#wxb .no{color:var(--sub)}#wxb .pp{color:var(--sub);font-size:11px}
-.wxt{display:flex;align-items:center;gap:12px}.wxt .wxi{height:52px;min-width:56px}.wxt .wxi svg{width:52px;height:52px}.wxt .wxi.two svg{width:44px;height:44px}.wxt .wxi.two svg.b{width:28px;height:28px;margin-left:-6px}#wxb .wxx{font-size:13px;line-height:1.45}#wxb .wxy{margin-top:3px;font-size:19px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}#wxb .wxy .pp{margin-left:12px;font-size:13px;font-weight:400}
-.wxq{list-style:none;display:flex;gap:0;margin:10px -12px 0;padding:8px 12px 6px;overflow-x:auto;border-top:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.wxq::-webkit-scrollbar{display:none}.wxq li{flex:0 0 46px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-variant-numeric:tabular-nums}.wxq li small{font-size:10px;line-height:12px;height:12px;color:var(--acc)}.wxq li b{font-size:11px;font-weight:400;color:var(--sub)}.wxq li.nd+li,.wxq li{border-left:1px solid transparent}.wxq li.nd:not(:first-child){border-left-color:var(--line)}
-.wxw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}.wd{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums;min-width:0}.wd b{font-size:11px;font-weight:600;white-space:nowrap}.wd small{font-size:10px;color:var(--sub)}.wd .wxi{margin:2px 0}.wd .wxi.two svg{width:21px;height:21px}.wd .wxi.two svg.b{width:15px;height:15px;margin-left:-4px}.wd .wxi i{margin:0;border-left-width:3px}.wd.su small,.wxd .su small{color:#ff8f73}.wd.sa small,.wxd .sa small{color:#74b4ff}
-.wxd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:2px;border-radius:10px;background:var(--card2)}.wxd button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-size:11.5px;line-height:1.25;padding:5px 0;border-radius:8px;color:var(--ink);white-space:nowrap}.wxd small{display:block;font-size:10px;color:var(--sub)}.wxd button[aria-pressed="true"]{background:var(--acc);color:#06121f;font-weight:600}.wxd button[aria-pressed="true"] small{color:inherit!important}
-.wxmap{position:relative;max-width:520px;margin:8px auto 0}.wxmap>svg{display:block;width:100%;height:auto}.wxmap>svg path{fill:#2f6d5a;stroke:#5fae95;stroke-width:.6}.wxmap>svg path.fr{fill:none;stroke:var(--line);stroke-width:1}
-.wxp{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;-webkit-tap-highlight-color:transparent}.wxmap .wxp{position:absolute;transform:translate(-50%,-50%);padding:2px 3px;border-radius:8px;text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 2px var(--card)}.wxp b{font-size:10.5px;font-weight:600}.wxp em{font-style:normal;color:var(--sub);margin:0 1px}.wxp .wxi{height:23px}.wxp .wxi svg{width:23px;height:23px}.wxp .wxi.two svg{width:21px;height:21px}.wxp .wxi.two svg.b{width:15px;height:15px;margin-left:-4px}
-.wxgr{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4px;margin-top:10px}#wxb button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-@media(min-width:900px){#wxb:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-content:start;align-items:start}#wxb>.pgh,#wxb>.wxn{grid-column:1/-1}}
-@media(max-width:359px){.wxp{font-size:11px}.wxd button{font-size:10.5px}}
-/* パソコン: 下のバーはまん中に小さく */
-@media(min-width:701px){#dock{left:50%;right:auto;transform:translateX(-50%);width:min(520px,100%);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
-/* パソコン・横向き(701px〜)でも 映像・実況 に行けるように(持ち主 2026-12-21)。スマホの決まり(〜700px)は変えない。タブを出し、映像の入れ物(#pvid)をヘッダーの下いっぱいにかぶせる。タイルは幅に合わせて列を増やす */
-@media(min-width:701px){#pgt{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--card);border:1px solid var(--line)}
-#pgt button{all:unset;box-sizing:border-box;cursor:pointer;font-size:13px;line-height:1;padding:7px 13px;border-radius:7px;color:var(--sub);white-space:nowrap}#pgt button[aria-pressed="true"]{background:var(--acc);color:#06121f;font-weight:600}#pgt button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-#pvid{position:fixed;left:0;right:0;top:var(--pgt,0px);bottom:0;z-index:4;background:var(--bg);visibility:hidden;opacity:0;transition:opacity .2s ease,visibility 0s linear .2s}
-body.pgv:not(.mfull) #pvid{visibility:visible;opacity:1;transition:opacity .2s ease}
-#pvid>.pin{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;padding:10px max(20px,calc((100% - 1240px)/2)) calc(var(--dock) + 40px)}
-#pvid .vg{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px 14px}
-body.pgv:not(.mfull){overflow:hidden}}
-@media(min-width:701px) and (prefers-reduced-motion:reduce){#pvid{transition:none}}
-/* 横向き(高さが低い): ヘッダーは止めず、地図を画面の高さに合わせ、下のバーを小さく */
-@media(max-height:500px) and (orientation:landscape){:root{--dock:46px}header{position:static}#yrbar{top:0}#globe{aspect-ratio:auto;height:calc(100svh - 104px - var(--dock))}#dock{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}#dock>*{min-height:36px}}
-#globe svg{display:block;width:100%;height:100%;transform-origin:0 0}body.mfull #globe{background:#173f68}body.mfull #globe>svg{will-change:transform;position:absolute;left:-150px;top:-150px;width:calc(100% + 300px);height:calc(100% + 300px)}#globe .gz .ap{animation-play-state:paused}/* 地図の全画面(2026-12-20 持ち主の希望: 地図をタップすると全画面に)。年のゲージは上に固定、国の情報は下に重ねる */
-#mfx,#home{display:none}
-/* 2026-12-20 持ち主の希望: 最初の画面の地図は動かさない(＋ − なし・年のゲージなし。さわると全画面)。操作は全画面で */
-body:not(.mfull) #yrbar{display:none!important}body:not(.mfull) #gbtn .z{display:none}body:not(.mfull) #globe{touch-action:manipulation;cursor:pointer}
-/* 動かしている間(.mv)は軽くする: 国は間引いた形(.lo)、にじみは隠す。走る光は止めない(持ち主の希望)。箱・札束は、指で動かしている間は止めたまま見せる(持ち主 2026-12-21「スクロールすると線だけになる」。拡大・縮小で大きさが1割ほど変わるごとに mkFix で大きさだけ直す) */
-#globe .lo{cursor:pointer;stroke:#9fb6d4;stroke-width:.4;vector-effect:non-scaling-stroke}#globe .lo.on{stroke:#fff;stroke-width:1.4}
-#globe g.glo{display:none}#globe .mv g.glo{display:inline}#globe .mv g.ghi{display:none}#globe .mv .glow{display:none}
-/* ウィキペディア(国のカード) */
-#ciw,#cit{flex:none;padding:5px 10px;border-radius:999px;background:var(--card2);color:var(--ink);font-size:12px;line-height:1.2;white-space:nowrap}#ciw{margin-left:auto}#ciw[aria-expanded="true"],#cit[aria-expanded="true"]{color:var(--acc)}.mgsh{all:unset;box-sizing:border-box;flex:none;position:relative;width:28px;height:30px;margin:0 -3px;display:grid;place-items:center;border-radius:8px;color:var(--sub);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.mgsh::after{content:"";position:absolute;inset:-6px 0}
-.mgsh:active{color:var(--acc)}
-.mgsh:focus-visible{outline:2px solid var(--acc)}
-.vph .mgsh{position:relative;display:grid;place-items:center;line-height:1;width:34px;height:34px;margin:0;border-radius:50%;background:var(--bg);color:var(--ink)}
-#mgst{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483000;max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px 14px;border-radius:12px;background:var(--ink);color:var(--card);font-size:14px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:none}
-#cit+#cix{margin-left:0;flex:none}#cinfo .ch b{min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cinfo .ch>span{flex:none;white-space:nowrap}@media(max-width:360px){#cinfo .ch{gap:5px}#ciw,#cit{padding:5px 8px}}
-/* カードの中身は横に2ページ(指標 ⇄ Wikipedia)。指で横にすべらせるか「Wikipedia」で切り替え、右下の点が今のページ */
-#cisw{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}#cisw::-webkit-scrollbar{display:none}
-#cisw>.cipg{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
-#cidots{display:flex;justify-content:flex-end;gap:6px;padding:4px 2px 0}#cidots i{width:7px;height:7px;border-radius:50%;background:var(--line)}#cidots i.on{background:var(--acc)}
-.cwp{padding:6px 2px 0 8px;font-size:13px;line-height:1.55;color:var(--ink)}.cwp p{margin:0}
-.cwp{overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}.tn{margin:0 0 4px;padding:0;border:0}.mm .rkt{font-size:11px;color:var(--acc);margin:4px 0 2px}.kn{margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid var(--line)}.kn .rkt{font-size:11px;color:var(--acc);margin:4px 0 2px}.kn .rkt small{margin-left:6px;color:var(--sub)}.kn ul{list-style:none;margin:0;padding:0}.kn li{display:flex;gap:8px;margin:5px 0;font-size:12.5px;line-height:1.45}.kn li small{flex:none;min-width:34px;color:var(--sub);font-size:11px;padding-top:1px}.kn li a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
-.mm{margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid var(--line)}.mm ul{list-style:none;margin:0 0 4px;padding:0}.mm li{margin:5px 0;font-size:13px;line-height:1.45}.mm li b{display:block;color:var(--ink)}.mm li span{color:var(--sub);font-size:12px}.mkv{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:6px 0 8px}.mkv div{min-width:0}.mkv dt{font-size:11px;color:var(--sub)}.mkv dd{margin:1px 0 0;font-size:12.5px;line-height:1.35;color:var(--ink)}.tn ul{list-style:none;margin:0 0 6px;padding:0}.tn li{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;margin:3px 0;font-size:13px;line-height:1.4}.tn li b{color:var(--ink)}.tn li span{color:var(--sub);font-size:12px}.tn .rkt{font-size:11px;color:var(--acc);margin:4px 0 2px}.tn .rkt small{margin-left:6px;color:var(--sub)}.tn .tnt{font-size:12px;margin:4px 0 0}.tn .tns{font-size:10.5px;color:var(--sub);margin-top:4px}.rk{margin:0 0 8px;padding:0 0 8px;border-bottom:1px solid var(--line)}.rk .rkt{font-size:11px;color:var(--sub);margin-bottom:4px}.rk .rkt small{margin-left:6px}.rk .rkn{font-size:12px;color:var(--sub)}.rk .rkl{display:flex;gap:8px;align-items:flex-start;margin:3px 0;font-size:13px;line-height:1.4}.rk .rkl small{display:block;font-size:11px;color:var(--sub)}.rkb{flex:none;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;color:#1a1300;white-space:nowrap}.rkb.l0{background:var(--card2);color:var(--ink)}.rkb.l1{background:#ffe45c}.rkb.l2{background:#ffc04d}.rkb.l3{background:#ff8a3c}.rkb.l4{background:#ff5a52;color:#fff}#citb .cwt{-webkit-line-clamp:5}.cwp .cwt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:11;overflow:hidden}
-.cwph{margin:0 0 6px}.cwpi{position:relative;aspect-ratio:16/9;max-height:clamp(76px,27vw,132px);width:100%;border-radius:8px;overflow:hidden;background:var(--card2)}.cwpp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.cwpf{display:block;height:18px;width:auto;max-width:40px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.35);background:var(--card2)}.cwpi .cwpf{position:absolute;left:6px;top:6px}.cwph.fo{display:flex;align-items:center;gap:8px;margin:2px 0 6px}.cwph.fo .cwpf{flex:none}.cwph figcaption{display:flex;flex-wrap:wrap;gap:0 10px;min-width:0;margin-top:2px;font-size:10.5px;line-height:1.3;color:var(--sub);white-space:nowrap;overflow:hidden}.cwph figcaption>span{max-width:100%}.cwph.fo figcaption{margin:0}.cwph figcaption>span{display:flex;min-width:0;overflow:hidden}.cwph figcaption>span>a:first-of-type{overflow:hidden;text-overflow:ellipsis;min-width:2em}.cwph figcaption a{color:var(--sub);text-decoration:none}.cwph figcaption i{font-style:normal;flex:none;margin:0 .3em}.cwph figcaption b{font-weight:400;flex:none;margin-right:.3em}.cwph figcaption a.l{flex:none}@media(min-width:701px){.cwph:not(.fo){float:left;width:min(42%,320px);margin:2px 12px 4px 0}.cwpi{max-height:none}.cwpf{height:22px;max-width:48px}}
-.cwp .cws{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;margin-top:5px;font-size:11px;color:var(--sub)}.cwp .cws a{color:var(--acc);font-size:12px;font-weight:600;padding:4px 0}
-#mfo{display:none}/* 持ち主 2026-12-21: 全画面ボタンは出さない。地図をタップすると全画面(気づいた人だけ) */
-body.mfull #home{display:block}
-/* 2026-12-20 持ち主の希望: ふつうの画面の「全体」を「全画面」ボタンに。全画面の中では「全体」(元の大きさに戻す)と「閉じる」 */
-body.mfull{overflow:hidden}
-body.mfull #gwrap{position:fixed;inset:0;height:var(--vhp,auto);box-sizing:border-box;z-index:20;max-width:none;margin:0;display:flex;flex-direction:column;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 6px)}
-body.mfull #globe{flex:1 1 auto;min-height:0;height:auto;aspect-ratio:auto}
-body.mfull #cinfo{flex:0 1 auto;max-height:48%;overflow:auto;-webkit-overflow-scrolling:touch;margin:6px 10px 0}
-body.mfull #play{display:none}
-body:not(.mfull) #yrbar{grid-template-columns:1fr}body:not(.mfull) .yrl{grid-column:1}
-body.mfull #yrbar{position:fixed;top:calc(env(safe-area-inset-top) + 30px);left:10px;right:10px;width:auto;margin:0 auto;z-index:21}
-body.mfull #mfx{display:block;color:var(--ink)}
-body.mfull #mbar{padding-bottom:8px}
-/* 全画面の国一覧(持ち主 2026-12-21): 左上の小さいボタン → 下から出るシート(国旗・国名・貿易額の多い順、検索) */
-#clo{display:none}body.mfull #clo{display:flex;align-items:center;gap:5px;position:absolute;left:8px;top:8px;z-index:3;min-height:30px;padding:0 10px 0 8px;border-radius:8px;background:rgba(21,29,41,.85);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent}#clo::after{content:"";position:absolute;inset:-7px -4px}#globe #clo svg{flex:none;display:block;width:14px;height:14px}
-#cl{box-sizing:border-box;border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;height:min(78vh,640px);height:min(78dvh,640px);max-height:none;border-radius:16px 16px 0 0;background:var(--card);color:var(--ink);box-shadow:0 -6px 30px rgba(0,0,0,.25);overflow:hidden}#cl::backdrop{background:rgba(10,18,28,.5)}@media(min-width:700px){#cl{margin:auto;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.28)}}
-#cl .clb{display:flex;flex-direction:column;height:100%}#cl .clh{display:flex;align-items:baseline;gap:8px;padding:14px 10px 8px 16px}#cl h2{margin:0;font-size:1.05rem;font-weight:800;outline:0}#cl .cly{font-size:12px;color:var(--sub)}#cl .clx{all:unset;position:relative;margin-left:auto;align-self:center;width:30px;height:30px;border-radius:50%;text-align:center;line-height:30px;font-size:18px;color:var(--sub);cursor:pointer;background:var(--card2)}#cl .clx::after{content:"";position:absolute;inset:-7px}
-#cl input{box-sizing:border-box;flex:none;margin:0 12px 8px;width:calc(100% - 24px);font:inherit;font-size:16px;color:var(--ink);background:var(--yb-in,var(--card2));border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:0;-webkit-appearance:none;appearance:none}#cl input:focus{border-color:var(--acc)}
-#cl ul{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;list-style:none;margin:0;padding:0 0 calc(8px + env(safe-area-inset-bottom))}#cl li[hidden]{display:none}#cl li button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 16px;border-top:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}#cl li button:active{background:var(--card2)}#cl li button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-#cl .clf{flex:none;display:block;width:27px;height:18px;object-fit:contain}#cl .clk{flex:1 1 auto;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cl .clv{flex:none;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}#cl button[aria-current] .clk{color:var(--acc);font-weight:700}#cl .cl0{padding:18px 16px;font-size:13px;color:var(--sub)}#cl .cl0[hidden]{display:none}
-#globe .sea{fill:#173f68}#globe .land{stroke:#9fb6d4;stroke-width:.4;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .12s linear}#globe .land.on{stroke:#fff;stroke-width:1.4}
+
+/* 地図。海の色をそのまま画面の端まで広げる(地球の丸い外形は出さない) */
+#gwrap{position:relative;margin:auto;isolation:isolate;background:var(--sea)}
+#globe{position:relative;width:100%;aspect-ratio:2/1.02;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#globe svg{display:block;width:100%;height:100%;transform-origin:0 0}
+#yrbar{display:none!important}
+#yrv{position:absolute;top:0;right:var(--px);z-index:1;font:800 26px/1 var(--num);color:#fff;opacity:.38;pointer-events:none;font-variant-numeric:tabular-nums}
+#globe>svg{position:relative}#globe>.shs{position:absolute;inset:0;pointer-events:none;will-change:transform}/* 浅瀬は地図と別の絵(.shs)に描く。線の光や箱が動いても描き直さない(軽さのため) */
+#globe .sea{fill:transparent;pointer-events:all}#globe .grat{fill:none;stroke:#fff;stroke-opacity:.07;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+#globe .shore{fill:none;stroke:var(--sea2);stroke-width:9;stroke-linejoin:bevel;vector-effect:non-scaling-stroke;pointer-events:none}
+#globe .land{stroke:var(--sea);stroke-width:.5;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .12s linear}
+#globe .lo{cursor:pointer;stroke:var(--sea);stroke-width:.5;vector-effect:non-scaling-stroke}#globe .land.on,#globe .lo.on{stroke:#fff;stroke-width:1}
 #globe .ac{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;pointer-events:none}#globe .ap{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:6 90;animation:apulse 2.4s linear infinite;pointer-events:none}
 /* 線のタップは国のタップを横取りするので受けない。マウスのパソコンだけ、細い芯に重ねると金額が出る */
 @media(hover:hover) and (pointer:fine){#globe .ac.core{pointer-events:stroke}}
+#globe .pil{fill:var(--fdi)}#globe .sd{cursor:pointer}#globe .sdh{fill:transparent}#globe .sdd{fill:#ffe3a0;stroke:#07232a;stroke-width:1;pointer-events:none}#globe .sd.on .sdd{fill:#fff;r:4px}
+#globe .lb{fill:#fff;paint-order:stroke;stroke:rgba(6,34,41,.82);stroke-width:.24em;stroke-linejoin:round;stroke-linecap:round;font-weight:700;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
 body:not(.mfull) #globe .mk{display:none}#globe .mk use{pointer-events:none}
-
-
 @keyframes apulse{from{stroke-dashoffset:96}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){#globe .ap{animation:none;opacity:0}}
-#globe .pil{fill:rgba(150,220,255,.85)}#globe .sd{cursor:pointer}#globe .sdh{fill:transparent}#globe .sdd{fill:#ffd84d;stroke:#0d131c;stroke-width:1;pointer-events:none}#globe .sd.on .sdd{fill:#fff;r:4px}#globe .lb{fill:#e7ecf3;paint-order:stroke;stroke:rgba(13,19,28,.85);stroke-width:.24em;stroke-linejoin:round;stroke-linecap:round;font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+/* 動かしている間(.mv)は軽くする: 国は間引いた形(.lo)、にじみ・浅瀬は隠す。走る光は止めない */
+#globe g.glo{display:none}#globe .mv g.glo{display:inline}#globe .mv g.ghi{display:none}#globe .mv .glow{display:none}body:not(.mfull) #globe .glow{display:none}#globe .gz .ap{animation-play-state:paused}
+#mbar{position:absolute;left:0;right:0;bottom:15px;z-index:2;display:flex;align-items:center;gap:8px;padding:0 var(--px);pointer-events:none}
+#legend{flex:1;min-width:0;display:flex;gap:4px 12px;flex-wrap:wrap;font-size:12px;font-weight:600;color:#fff;pointer-events:none;text-shadow:0 0 3px var(--sea),0 0 3px var(--sea),0 0 6px var(--sea)}
+#legend span{display:inline-flex;align-items:center;white-space:nowrap}#legend .hg{gap:7px}#legend .hg i{width:64px;height:7px;border-radius:4px;margin:0}
+#legend i{flex:none;display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px}#legend i.pl{width:4px;height:12px;border-radius:1px;background:var(--fdi)}
+#gbtn{pointer-events:auto;display:flex;gap:7px;margin-left:auto}
+#gbtn button{position:relative;min-width:42px;height:42px;padding:0 13px;border-radius:21px;background:var(--card);color:var(--ink);font-size:14px;font-weight:700;white-space:nowrap}#gbtn button::after{content:"";position:absolute;inset:-4px -3px}
+#gbtn button:active{background:var(--card2)}#gbtn button.z{padding:0;font-size:22px;font-weight:500;line-height:1}
+#gbtn #play{min-width:38px;width:38px;height:38px;padding:0 0 0 2px;font-size:13px;background:var(--acc);color:var(--on-acc)}
+#mfx,#home,#mfo,#clo{display:none}/* 「全画面」ボタンは出さない(持ち主 2026-12-21。地図をタップすると全画面) */
+body:not(.mfull) #gbtn .z{display:none}body:not(.mfull) #globe{touch-action:manipulation;cursor:pointer}
+
+/* 地図の全画面 */
+body.mfull{overflow:hidden}
+body.mfull #gwrap{position:fixed;inset:0;height:var(--vhp,auto);z-index:20;max-width:none;margin:0;display:flex;flex-direction:column}
+body.mfull #globe{flex:1 1 auto;min-height:0;height:auto;aspect-ratio:auto;max-width:none}body.mfull #globe>svg{will-change:transform;position:absolute;left:-150px;top:-150px;width:calc(100% + 300px);height:calc(100% + 300px)}
+body.mfull #globe .ap{display:none}/* 線の上を走る白い光は出さない(持ち主 2026-12-20。箱と札束で向きは分かる) */
+body.mfull{--mft:max(calc(env(safe-area-inset-top) + 14px),calc(env(safe-area-inset-top)*1.8))}body.mfull #yrv{font-size:38px;top:calc(var(--mft) + 3px);right:var(--px)}
+@media(max-width:374px){body.mfull #mbar{flex-direction:column;align-items:stretch}}
+body.mfull #home,body.mfull #mfx{display:block}body.mfull #play{display:none}
+body.mfull #mbar{bottom:calc(var(--sb) + 4px)}body.mfull #gwrap:has(#cinfo:not([hidden])) #mbar{bottom:17px}
+body.mfull #gwrap:has(#cinfo[hidden]) .wv{display:none}body.mfull .wv::before{background:var(--card)}
+body.mfull #clo{display:flex;align-items:center;gap:7px;position:absolute;left:var(--px);top:var(--mft);z-index:3;height:42px;padding:0 16px 0 13px;border-radius:21px;background:var(--card);color:var(--ink);font-size:14px;font-weight:700}#clo::after{content:"";position:absolute;inset:-4px}#clo:active{background:var(--card2)}#globe #clo svg{flex:none;display:block;width:17px;height:17px}
+
+/* 国のカード: 国旗と国名 → 大きい数字3つ → 細かい指標 → 主な相手国 */
+.ci{font-size:12px;color:var(--sub)}
+#cinfo{position:relative;padding:6px var(--px) 8px;background:var(--card)}
+body.mfull #cinfo{flex:0 1 auto;max-height:54%;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:var(--sb)}
+#cinfo .ch{display:flex;align-items:center;gap:8px;min-height:42px}#cinfo .ch>.clf{flex:none;width:33px;height:22px;object-fit:contain}#cinfo .ch>span.clf{display:none}
+#cinfo .ch b{min-width:0;flex:0 1 auto;font-size:20px;line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cinfo .ch>span{flex:none;white-space:nowrap}
+#ciw,#cit{position:relative;flex:none;height:32px;padding:0 12px;border-radius:16px;background:var(--card2);color:var(--ink);font-size:12.5px;font-weight:600;white-space:nowrap}#ciw{margin-left:auto}#ciw::after,#cit::after,#cix::after{content:"";position:absolute;inset:-6px -2px}#ciw[aria-expanded="true"],#cit[aria-expanded="true"]{background:var(--pt);color:var(--opt)}
+#cix{position:relative;flex:none;width:32px;height:32px;border-radius:50%;background:var(--card2);color:var(--ink);font-size:17px;line-height:1}
+.ci .cg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}.ci .cg div{display:flex;flex-direction:column;min-width:0}.ci .cg small{font-size:12px}
+.ci .cg b{font:800 18px/1.3 var(--num);letter-spacing:-.02em;color:var(--ink);white-space:nowrap}.ci .cg:not(.cg4)>div:first-child b{color:var(--out)}.ci .cg:not(.cg4)>div:nth-child(2) b{color:var(--in)}.ci .cg b.up{color:var(--ink)}.ci .cg b.dn{color:var(--ng)}
+/* 国の指標(cstat): 4列×3段。列の幅は中身に合わせる。マスを押すと意味の吹き出し */
+.ci .cg4{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:5px 6px;margin-top:7px;padding-top:7px;border-top:1px solid var(--line)}
+.ci .cg4>div{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:6px}.ci .cg4>div.on small,#cinfo .cg>div.on small{color:var(--pt)}
+.ci .cg4 small{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .cg4 b{font-size:14px;line-height:1.3}.ci .cg4 b.up{color:var(--in)}.ci .cg4 b.wn{color:var(--ng)}.ci .cg4 i{line-height:1.2;white-space:nowrap}
+.ci .cih{margin:3px 0 0;font-size:11px;line-height:1.35;color:var(--sub)}#cinfo .cih,.row .ci .cih{display:none}
+/* マネーストック・マネタリーベースは狭い画面では短い名前(通貨量・資金供給量) */
+.ci .cg4 .ls{display:none}@media (max-width:420px){.ci .cg4 .lf{display:none}.ci .cg4 .ls{display:inline}}
+#cinfo .cg>div[data-h]:not([data-h=""]),#cinfo .cg4>div[data-h]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#cinfo .cg>div[data-h]:not([data-h=""]) small::after,#cinfo .cg4>div[data-h] small::after{content:"i";display:inline-block;width:11px;height:11px;margin-left:3px;border:1px solid currentColor;border-radius:50%;font:italic 700 8px/11px Georgia,serif;text-align:center;vertical-align:1px;opacity:.6}
+#cinfo .cg4 small{display:flex;align-items:center}#cinfo .cg4 small::after{flex:none}
+#cip{position:absolute;z-index:5;padding:9px 12px;border-radius:12px;background:var(--ink);color:var(--card);font-size:12.5px;line-height:1.5;pointer-events:auto}
+.ci i{font-style:normal;font-size:11px}.ci i.up{color:var(--in)}.ci i.dn{color:var(--ng)}
+.ci p{margin:6px 0 0;line-height:1.5}.ci p span{display:block}
+.row .ci.det{margin:8px 0 2px;padding:10px 0 0;border-top:1px solid var(--line)}
+@media (max-width:399px){.row .ci .cg b{font-size:15px}.row .ci .cg4{gap:4px}.row .ci .cg4 b{font-size:12.5px}}
+@media (max-width:374px){#cinfo .ch>span:not(.clf){display:none}.ci .cg b{font-size:15px}.ci .cg4{gap:4px}.ci .cg4 b{font-size:12.5px}#cinfo .ch{gap:6px}#ciw,#cit{padding:0 9px}}
+@media (max-width:359px){.row .ci .cg b{font-size:13px}.ci .cg4 .ab{display:none}}
+/* カードの中身は横に3ページ(指標・Wikipedia・旅行) */
+#cisw{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}#cisw::-webkit-scrollbar{display:none}
+#cisw>.cipg{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+#cidots{display:flex;justify-content:center;gap:6px;padding:6px 2px 0}#cidots i{width:6px;height:6px;border-radius:3px;background:var(--line)}#cidots i.on{width:18px;background:var(--pt)}
+.cwp{padding:4px 0 0 0;font-size:14px;line-height:1.6;color:var(--ink);overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}.cwp p{margin:0}
+.cwp .rkt{margin:4px 0 3px;font-size:12px;font-weight:700;color:var(--pt)}.cwp .rkt small{margin-left:6px;font-weight:400;color:var(--sub)}
+.kn,.mm,.cwp .rk{margin:0 0 10px;padding:0 0 10px;border-bottom:1px solid var(--line)}
+.kn ul,.mm ul,.tn ul{list-style:none;margin:0 0 4px;padding:0}.kn li{display:flex;gap:8px;margin:6px 0;font-size:13px;line-height:1.45}.kn li small{flex:none;min-width:34px;color:var(--sub);font-size:11.5px;padding-top:1px}.kn li a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--sub);text-underline-offset:3px}
+.mm li{margin:6px 0;font-size:13.5px;line-height:1.45}.mm li b{display:block;color:var(--ink)}.mm li span,.tn li span{color:var(--sub);font-size:12.5px}
+.mkv{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:6px 0 10px}.mkv div{min-width:0}.mkv dt{font-size:11.5px;color:var(--sub)}.mkv dd{margin:1px 0 0;font-size:13px;line-height:1.4;color:var(--ink)}
+.tn{margin:0 0 6px}.tn li{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;margin:4px 0;font-size:13.5px;line-height:1.45}.tn li b{color:var(--ink)}.tnt{font-size:12.5px}.tns{font-size:11px;color:var(--sub);margin-top:4px!important}
+.cwp .rkn{font-size:12.5px;color:var(--sub)}.rkl{display:flex;gap:8px;align-items:flex-start;margin:4px 0!important;font-size:13.5px;line-height:1.45}.rkl small{display:block;font-size:11.5px;color:var(--sub)}
+.rkb{flex:none;padding:3px 9px;border-radius:7px;font-size:12px;font-weight:700;color:#1a1300;white-space:nowrap}.rkb.l0{background:var(--card2);color:var(--ink)}.rkb.l1{background:#ffe45c}.rkb.l2{background:#ffc04d}.rkb.l3{background:#ff8a3c}.rkb.l4{background:#d92f2f;color:#fff}
+.cwph{margin:0 0 8px}.cwpi{position:relative;aspect-ratio:16/9;max-height:clamp(84px,30vw,146px);width:100%;border-radius:12px;overflow:hidden;background:var(--card2)}.cwpp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cwpf{display:block;height:20px;width:auto;max-width:44px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.25);background:var(--card2)}.cwpi .cwpf{position:absolute;left:8px;top:8px}.cwph.fo{display:flex;align-items:center;gap:8px;margin:2px 0 6px}.cwph.fo .cwpf{flex:none}
+.cwph figcaption{display:flex;flex-wrap:wrap;gap:0 10px;min-width:0;margin-top:3px;font-size:10.5px;line-height:1.3;color:var(--sub);white-space:nowrap;overflow:hidden}.cwph.fo figcaption{margin:0}.cwph figcaption>span{display:flex;min-width:0;max-width:100%;overflow:hidden}.cwph figcaption>span>a:first-of-type{overflow:hidden;text-overflow:ellipsis;min-width:2em}.cwph figcaption a{color:var(--sub);text-decoration:none}.cwph figcaption i{font-style:normal;flex:none;margin:0 .3em}.cwph figcaption b{font-weight:400;flex:none;margin-right:.3em}.cwph figcaption a.l{flex:none}
+@media(min-width:701px){.cwph:not(.fo){float:left;width:min(42%,320px);margin:2px 16px 4px 0}.cwpi{max-height:none}.cwpf{height:22px;max-width:48px}}
+.cwp .cws{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;margin-top:6px;font-size:11px;color:var(--sub)}.cwp .cws a{color:var(--pt);font-size:13px;font-weight:700;padding:6px 0}
+
+img.clf{border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+/* 全画面の国一覧: 下から出るシート(国旗・国名・貿易額の多い順、検索) */
+#cl{box-sizing:border-box;border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;height:min(80vh,660px);height:min(80dvh,660px);max-height:none;border-radius:22px 22px 0 0;background:var(--card);color:var(--ink);overflow:hidden}#cl::backdrop{background:rgba(4,20,25,.6)}@media(min-width:700px){#cl{margin:auto;border-radius:22px}}
+#cl .clb{display:flex;flex-direction:column;height:100%}#cl .clh{display:flex;align-items:baseline;gap:10px;padding:18px var(--px) 10px}#cl h2{margin:0;font:400 21px/1.3 var(--title);outline:0}#cl .cly{font-size:12px;color:var(--sub)}
+#cl .clx{all:unset;position:relative;margin-left:auto;align-self:center;width:32px;height:32px;border-radius:50%;text-align:center;line-height:32px;font-size:18px;color:var(--ink);cursor:pointer;background:var(--card2)}#cl .clx::after{content:"";position:absolute;inset:-6px}
+#cl input{box-sizing:border-box;flex:none;margin:0 var(--px) 10px;width:calc(100% - var(--px)*2);height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--card2);border:2px solid transparent;border-radius:22px;padding:0 16px;outline:0;-webkit-appearance:none;appearance:none}#cl input:focus{border-color:var(--acc)}#cl input::placeholder{color:var(--sub);opacity:1}
+#cl ul{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;list-style:none;margin:0;padding:0 0 calc(8px + env(safe-area-inset-bottom))}#cl li[hidden]{display:none}
+#cl li button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px var(--px);cursor:pointer;-webkit-tap-highlight-color:transparent}#cl li+li button{box-shadow:inset 0 1px 0 var(--line)}#cl li button:active{background:var(--card2)}#cl li button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+#cl .clf{flex:none;display:block;width:33px;height:22px;object-fit:contain}#cl .clk{flex:1 1 auto;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cl .clv{flex:none;font:800 14px/1 var(--num);color:var(--sub)}#cl button[aria-current] .clk{color:var(--pt);font-weight:800}#cl .cl0{padding:18px var(--px);font-size:13px;color:var(--sub)}#cl .cl0[hidden]{display:none}
+
+/* 相場: 枠を付けず、2列×5段を細い線で分ける。1段目は国債2枚(低い段)、下の8枚は TradingView(高さは中のグラフが出る 100px×縮める割合 より上に) */
+main{max-width:1180px;margin:auto;padding:0 var(--px) 28px}
+#tv{position:relative}
+#tvw{display:grid;grid-template-columns:1fr 1fr}.tvq{position:relative;height:var(--tvh);overflow:hidden;border-top:1px solid var(--line)}.tvq:nth-child(odd){border-left:1px solid var(--line)}.tvq .tvs{position:absolute;left:0;top:0;transform-origin:0 0}
+.tvp{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0 12px;pointer-events:none}.tvp b{font-size:14px}.tvp span{font-size:11.5px;color:var(--sub)}
+.jrow{display:contents}.jq{height:58px;display:grid;grid-template-columns:auto 1fr;align-content:center;gap:1px 7px;padding:0 12px;border-top:0!important;color:var(--ink);text-decoration:none}.jrow .jq:nth-child(odd){border-left:0}.jrow .jq:nth-child(2){border-left:1px solid var(--line)}
+.jq small{font-size:12px;line-height:18px;font-weight:600;white-space:nowrap}.jq em{grid-row:1;grid-column:2;font-style:normal;font-size:10px;line-height:18px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jq .r{grid-column:1/-1;display:flex;align-items:baseline;gap:7px;white-space:nowrap}.jq b{font:800 19px/1.25 var(--num)}.jq span{font:800 12px/1 var(--num)}
+.jq small i{font-style:normal}@media(max-width:374px){.jq{padding:0 9px}.jq small i,.jrow .jq:nth-child(2) em{display:none}.jq b{font-size:17px}.jq span{font-size:11px}#tv #tvr{right:7px;top:4px}}
+/* 相場の手動更新(持ち主 2026-12-21)。国債10年のマスの右下に小さく */
+#tvr{all:unset;box-sizing:border-box;position:absolute;top:21px;right:6px;z-index:3;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--sub);cursor:pointer;-webkit-tap-highlight-color:transparent}#tvr::after{content:"";position:absolute;inset:-7px}
+#tvr:active{color:var(--acc)}#tvr:focus-visible{outline:2px solid var(--acc)}#tvr.on svg{animation:tvrs .7s linear infinite}#tvr:disabled{opacity:.6}
+@keyframes tvrs{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#tvr.on svg{animation:none}}
+
+/* 2ページ目: 年 → 大きい数字3つ → 一覧 → 出典 */
+#ysel{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:6px;margin:0 calc(var(--px)*-1);padding:4px var(--px);background:var(--bg)}
+#ysel button{all:unset;box-sizing:border-box;cursor:pointer;width:48px;height:42px;border-radius:21px;color:var(--ink);font-size:26px;line-height:38px;text-align:center}#ysel button:active{background:var(--card2)}#ysel button:disabled{opacity:.28;cursor:default}
+#ysel select{-webkit-appearance:none;appearance:none;font:800 22px/1 var(--num);color:var(--ink);background:none;border:0;padding:8px 6px;min-width:112px;text-align:center;text-align-last:center}#ysel select option{color:#111;background:#fff}
+.cards{display:grid;grid-template-columns:1.12fr 1.12fr .8fr;margin:4px 0 18px;border-block:1px solid var(--line)}
+.kc{padding:11px 4px 11px 11px}.kc:first-child{padding-left:0}.kc+.kc{border-left:1px solid var(--line)}
+.kc small{display:block;font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kc b{display:block;font:800 19px/1.35 var(--num);letter-spacing:-.02em;white-space:nowrap}
+.kc.o b{color:var(--out)}.kc.i b{color:var(--in)}@media(max-width:374px){.kc{padding-left:8px}.kc b{font-size:15px}.kc small{font-size:10.5px}}
+.list{margin-bottom:22px}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 0 4px;font-size:16px;font-weight:700;color:var(--ink)}.lhr{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:12px;font-weight:400;color:var(--sub)}
+@media(max-width:374px){.lh{font-size:14px;gap:5px}.lhr{gap:6px;font-size:11px}}
+.lh .lg{display:inline-flex;align-items:center}.lh .lg i{display:inline-block;width:12px;height:6px;border-radius:3px;margin:0 4px 0 7px}
+.lx{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 0 0 4px;color:var(--pt);font-size:13px;font-weight:600}.lx::after{content:"";position:absolute;inset:-6px -8px}
+.lx::before{content:"";order:2;width:6px;height:6px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:translateY(-2px) rotate(45deg)}.lx[aria-expanded="true"]::before{transform:translateY(2px) rotate(-135deg)}
+.row{display:block;width:100%;text-align:left;padding:11px 0;border-top:1px solid var(--line)}.row.on{background:linear-gradient(var(--card),var(--card)) 0 0/100% 100%;margin-inline:calc(var(--px)*-1);width:calc(100% + var(--px)*2);padding-inline:var(--px)}
+.rt{display:flex;align-items:baseline;gap:9px}.rt .n{font-size:15px;font-weight:600}.rt .rk{width:22px;font:800 15px/1 var(--num);color:var(--pt)}.rt .dot{width:10px;height:10px;border-radius:50%;flex:none;align-self:center}.rt .v{margin-left:auto;font:800 15px/1.4 var(--num);white-space:nowrap}
+.bars{margin:7px 0 0 31px;display:grid;gap:3px}.bar{height:6px;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
+.row .det:not(.ci){margin:6px 0 2px 50px;font-size:13px;line-height:1.7;color:var(--sub)}.det b{color:var(--ink);font-weight:700}
+.more{display:block;width:100%;margin:-10px 0 22px;min-height:46px;border-radius:23px;background:var(--card);color:var(--ink);font-size:14px;font-weight:700}.more:active{background:var(--card2)}
+.src{margin:10px 0 0;font-size:11.5px;color:var(--sub);line-height:1.65}
+
+/* 各ページの見出しの帯(ヘッダーから続く色。下のふちが波) */
+.pgh{margin:0;font:400 27px/1.3 var(--title);color:#fff}
+.vqh,#wxb>.pgh{position:relative;margin:0 calc(var(--px)*-1) 14px;padding:0 var(--px) 20px;background:var(--hd);color:#fff}
+.vqh{display:flex;align-items:center;gap:8px}.vqh .pgh{margin-right:auto}
+.vqh::after,#wxb>.pgh::after{position:absolute;left:0;right:0;bottom:-1px;height:10px}.vqh,#wxb>.pgh{box-shadow:0 -300px 0 0 var(--hd)}/* 引っ張ったときも帯の色が続くように */
+.pgn{margin:12px 0 0;font-size:12.5px;line-height:1.6;color:var(--sub)}
+.vmix,.vmixi{all:unset;position:relative;box-sizing:border-box;flex:none;display:grid;place-items:center;height:36px;border-radius:18px;background:rgba(255,255,255,.17);color:#fff;font-size:13px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}.vmix{padding:0 14px}.vmixi{width:36px}.vmix::after,.vmixi::after{content:"";position:absolute;inset:-4px -3px}.vmix:active,.vmixi:active{background:rgba(255,255,255,.32)}.vmix:focus-visible,.vmixi:focus-visible{outline:2px solid #fff}
+/* 天気のページ: 上に選んだ地域、下に全国 */
+#wxb{--wxc:#c3d3e2}#wxb[hidden],#vidb[hidden]{display:none}#wxb p{margin:0}#wxb button,#wxb select{font-family:inherit}
+.wxl,.wxa{margin:0 0 22px}.wxh{display:flex;align-items:center;gap:8px;margin:4px 0 8px}.wxh h3{margin:0;font-size:19px;line-height:1.3;min-width:0;overflow-wrap:anywhere}.wxh h3 small{margin-left:8px;font-size:12px;font-weight:400;color:var(--sub)}
+#wxbk,.wxr{all:unset;box-sizing:border-box;margin-left:auto;flex:none;cursor:pointer;color:var(--pt);font-size:13px;font-weight:700;padding:10px 0}.wxr{margin-left:6px}
+.wxb{display:flex;gap:8px;margin-top:14px}.wxl>.wxb:first-child{margin-top:4px}.wxs{flex:1 1 0;min-width:0;height:46px;border-radius:23px;background:var(--card2);color:var(--ink);font-size:14.5px;font-weight:700;display:grid;place-items:center;position:relative;cursor:pointer;white-space:nowrap;overflow:hidden}.wxl>.wxb:first-child .wxs{background:var(--pt);color:var(--opt)}
+.wxs select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px!important;cursor:pointer}.wxs:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+#wxb .wxn{margin-top:9px;font-size:11.5px;line-height:1.55;color:var(--sub)}
+.wxi{position:relative;display:inline-flex;align-items:center;justify-content:center;height:28px}.wxi svg{width:28px;height:28px;flex:none}.wxi.two svg{width:25px;height:25px}.wxi.two svg.b{width:18px;height:18px;margin-left:-4px;align-self:flex-end}.wxi i{width:0;height:0;border-left:4px solid currentColor;border-top:3px solid transparent;border-bottom:3px solid transparent;margin:0 2px 0 1px;opacity:.7}
+#wxb .hi{color:var(--hot)}#wxb .lo{color:var(--cool)}#wxb .no{color:var(--sub)}#wxb .pp{color:var(--sub);font-size:11px}
+.wxt{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:var(--hd);color:#fff}.wxt .wxi{height:72px;min-width:72px}.wxt .wxi svg{width:72px;height:72px}.wxt .wxi.two svg{width:60px;height:60px}.wxt .wxi.two svg.b{width:38px;height:38px;margin-left:-10px}
+#wxb .wxx{font-size:14.5px;line-height:1.45}#wxb .wxy{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin-top:2px;font:800 30px/1.15 var(--num);color:rgba(255,255,255,.55)}#wxb .wxt .hi{color:#ffd0a6}#wxb .wxt .lo{color:#bfe3ff}#wxb .wxy .pp{font-size:15px;color:#fff}
+.wxq{list-style:none;display:flex;gap:0;margin:12px calc(var(--px)*-1) 0;padding:0 var(--px) 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.wxq::-webkit-scrollbar{display:none}.wxq li{flex:0 0 52px;display:flex;flex-direction:column;align-items:center;gap:3px;font:800 14px/1.3 var(--num);border-left:1px solid transparent}.wxq li small{font:700 11px/14px -apple-system,"Hiragino Sans",sans-serif;height:14px;color:var(--pt)}.wxq li b{font-size:11.5px;color:var(--sub)}.wxq li.nd:not(:first-child){border-left-color:var(--line)}
+.wxw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:2px;padding-top:12px;border-top:1px solid var(--line)}.wd{display:flex;flex-direction:column;align-items:center;gap:2px;font:800 15px/1.3 var(--num);min-width:0}.wd b{font-size:11.5px;white-space:nowrap}.wd small{font:600 11px/1.3 -apple-system,"Hiragino Sans",sans-serif;color:var(--sub)}.wd .wxi{margin:3px 0}.wd .wxi.two svg{width:22px;height:22px}.wd .wxi.two svg.b{width:16px;height:16px;margin-left:-5px}.wd .wxi i{margin:0;border-left-width:3px}.wd.su small,.wxd .su small{color:var(--hot)}.wd.sa small,.wxd .sa small{color:var(--cool)}
+.wxd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.wxd button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-size:12px;font-weight:600;line-height:1.3;padding:6px 0;min-height:44px;border-radius:14px;color:var(--ink);white-space:nowrap;-webkit-tap-highlight-color:transparent}.wxd small{display:block;font-size:10.5px;font-weight:500;color:var(--sub)}.wxd button[aria-pressed="true"]{background:var(--pt);color:var(--opt)}.wxd button[aria-pressed="true"] small{color:inherit!important}
+.wxmap{position:relative;max-width:520px;margin:10px auto 0;border-radius:22px;background:var(--hd);color:#fff;--wxc:#eaf3fb;--wxr:#a9dcff}.wxmap>svg{display:block;width:100%;height:auto}.wxmap>svg path{fill:#3a74a5;stroke:none}.wxmap>svg path.fr{fill:none;stroke:rgba(255,255,255,.28);stroke-width:1.2}
+.wxp{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:800 12.5px/1.15 var(--num);white-space:nowrap;-webkit-tap-highlight-color:transparent}.wxmap .wxp{position:absolute;transform:translate(-50%,-50%);padding:3px 4px;border-radius:10px;text-shadow:0 0 3px var(--hd),0 0 3px var(--hd),0 0 5px var(--hd)}.wxp b{font:700 11.5px/1.3 -apple-system,"Hiragino Sans",sans-serif}.wxp em{font-style:normal;opacity:.6;margin:0 1px}#wxb .wxmap .hi{color:#ffd0a6}#wxb .wxmap .lo{color:#c9e8ff}
+.wxp .wxi{height:27px}.wxp .wxi svg{width:27px;height:27px}.wxp .wxi.two svg{width:24px;height:24px}.wxp .wxi.two svg.b{width:17px;height:17px;margin-left:-4px}
+.wxgr{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4px;margin-top:10px}
+#wxb>.wxl,#wxb>.wxa{max-width:600px;margin-inline:auto}@media(min-width:900px){#wxb:not([hidden]):has(.wxw)>*{max-width:none;margin-inline:0}#wxb:not([hidden]):has(.wxw)>.pgh{margin-inline:calc(var(--px)*-1)}#wxb:not([hidden]):has(.wxw){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px;align-content:start;align-items:start}#wxb>.pgh,#wxb>.wxn{grid-column:1/-1}}
+@media(max-width:359px){.wxp{font-size:11.5px}.wxd button{font-size:11px}}
+
+/* 映像・実況のタイル */
+#vq{width:100%;margin:0 0 8px;padding:8px 12px;border-radius:14px;border:0;background:var(--card);color:var(--ink);font-size:16px}
+#vidb .vsr{display:flex;gap:18px;margin:0 calc(var(--px)*-1) 10px;padding:0 var(--px);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.vsr::-webkit-scrollbar{display:none}
+.vsr button{all:unset;position:relative;box-sizing:border-box;flex:none;display:flex;flex-direction:column;justify-content:center;min-height:52px;padding:2px 0 8px;color:var(--sub);font-size:16px;font-weight:700;line-height:1.3;cursor:pointer;-webkit-tap-highlight-color:transparent}.vsr button span{display:block;white-space:nowrap}.vsr button span+span{font-size:11px;font-weight:500}
+.vsr button[aria-pressed="true"]{color:var(--ink)}.vsr button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:var(--acc);-webkit-mask:var(--wline) 0 0/21px 7px repeat-x;mask:var(--wline) 0 0/21px 7px repeat-x}.vsr button:focus-visible{outline:2px solid var(--acc)}
+.vsb{display:flex;gap:7px;margin:0 0 12px}.vsb button{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:5px 6px;border-radius:14px;background:var(--card);color:var(--sub);font-size:13px;font-weight:700;line-height:1.3;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}.vsb button small{display:block;font-size:10.5px;font-weight:500}.vsb button[aria-pressed="true"]{background:var(--pt);color:var(--opt)}
+.vw{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12px;color:var(--sub)}.vw a{flex:none;padding:8px 0;color:var(--pt);font-weight:700;text-decoration:none;font-size:12.5px}.vws{flex-wrap:wrap;margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--line)}.vws:first-of-type{border-top:0;padding-top:0;margin-top:0}.vws b{flex:1 0 100%;font-size:16px;color:var(--ink)}
+#vptr{position:absolute;left:50%;top:6px;transform:translate(-50%,-140%);z-index:3;padding:6px 15px;font-size:17px;line-height:1.2;border-radius:999px;background:var(--acc);color:var(--on-acc);font-weight:700;white-space:nowrap;pointer-events:none;opacity:0;transition:transform .15s ease,opacity .15s ease}#vptr.on{transform:translate(-50%,0);opacity:1}
+.vg{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px;list-style:none;margin:0;padding:0}
+.vg button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;touch-action:manipulation;color:var(--ink);-webkit-tap-highlight-color:transparent}.vg button:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:12px}
+.vth{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--hd)}
+.vg li:nth-child(4n+2) .vth,.vg li:nth-child(4n+3) .vth{background:color-mix(in srgb,var(--hd) 78%,#000)}
+.vth::before,.vpf::before{content:"";position:absolute;inset:-6px;background:#fff;opacity:.13;-webkit-mask:var(--wline) 0 0/42px 14px repeat;mask:var(--wline) 0 0/42px 14px repeat}/* 写真が無い間は波の模様 */
+.vth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s ease}.vth img.b{opacity:0}
+.vwb{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.35);z-index:2}.vwb i{display:block;height:100%;background:var(--acc)}
+.vth .vno{position:absolute;left:0;bottom:0;padding:4px 9px 3px 8px;border-radius:0 10px 0 0;background:rgba(0,0,0,.66);color:#fff;font:800 12px/1.3 var(--num)}.vnx{position:absolute;left:0;top:0;padding:4px 9px;border-radius:0 0 10px 0;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:11px;line-height:1.3}
+.vth:has(.vwb) .vno{bottom:4px}.vg .on .vno{visibility:hidden}
+.vth .vph0{position:absolute;inset:0;display:grid;place-items:center;padding:8px;color:#fff;font-weight:700;font-size:13px;line-height:1.35;text-align:center}
+.vg .on .vth{outline:3px solid var(--acc)}.vg .on .vth img{animation:vkb 7s ease-in-out infinite alternate}
+@keyframes vkb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.18) translate(-4%,-3%)}}
+.vth .vgo{position:absolute;right:6px;bottom:6px;padding:5px 10px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:11.5px;line-height:1.3;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none}.vg .on .vgo{opacity:1;transform:none}
+.vtt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:13px;font-weight:600;line-height:1.4}.vdt{display:block;color:var(--sub);font-size:11px;margin-top:2px}.vpy{font-size:inherit;margin-left:3px}
+@media(prefers-reduced-motion:reduce){.vg .on .vth img{animation:none}.vth img{transition:none}}
+/* 再生の画面 */
+#vp{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:0 8px;background:rgba(0,0,0,.72)}.vpb{width:100%;max-width:min(860px,calc((100vh - 130px)*16/9));background:var(--card);border-radius:20px;padding:12px}
+.vph{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--ink);font-size:15px;line-height:1.4}.vph b{flex:1;min-width:0}.vph button,.vph .mgsh{all:unset;position:relative;box-sizing:border-box;cursor:pointer;flex:none;width:38px;height:38px;border-radius:50%;background:var(--card2);color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center}.vph button::after{content:"";position:absolute;inset:-3px}.vph button:active{color:var(--acc)}
+.vpf{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--hd)}.vpf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}.vpf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .8s ease;animation:vkb 9s ease-in-out infinite alternate}.vpf img.b{opacity:0}
+.vpplay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-decoration:none;background:linear-gradient(transparent 30%,rgba(0,0,0,.55))}.vpplay i{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-style:normal;font-size:26px;padding-left:5px}.vpplay span{font-weight:700;font-size:13px;line-height:1.3;text-shadow:0 1px 3px #000}
+.vpm{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:12px;color:var(--sub)}.vpm span{flex:1;min-width:0}.vpm a{flex:none;padding:12px 16px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-weight:700;text-decoration:none;font-size:13.5px}@media(prefers-reduced-motion:reduce){.vpf img{animation:none}}
+#mgst,.rqt{position:fixed;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);padding:11px 18px;border-radius:999px;background:var(--ink);color:var(--card);font-size:14px;font-weight:700;line-height:1.4;pointer-events:none}#mgst{top:calc(12px + env(safe-area-inset-top,0px));z-index:2147483000}.rqt{white-space:nowrap;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:90}
+/* 実況のリクエスト */
+#rq{border:0;padding:0;margin:auto;width:calc(100% - 28px);max-width:420px;border-radius:22px;background:var(--card);color:var(--ink)}#rq::backdrop{background:rgba(0,0,0,.6)}
+#rq .rqb{display:flex;flex-direction:column;gap:12px;padding:20px;position:relative;margin:0}#rq h2{margin:0;font-size:1.15rem;font-weight:800;outline:0}#rq .rqn{margin:0;font-size:.8rem;line-height:1.55;color:var(--sub)}
+#rq input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card2);border:2px solid transparent;border-radius:14px;padding:11px 14px;outline:0}#rq input[type=text]:focus{border-color:var(--acc)}#rq .rqm{margin:0;min-height:1.2em;font-size:.8rem;color:var(--ng)}
+#rq .rqf{display:flex;gap:8px;justify-content:flex-end}#rq .rqf button{all:unset;box-sizing:border-box;cursor:pointer;font-weight:700;font-size:.92rem;padding:12px 20px;border-radius:999px;background:var(--card2);color:var(--ink)}#rq .rqf #rqS{background:var(--acc);color:var(--on-acc)}#rq .rqf button:disabled{opacity:.5}
+
+/* 下のバー: 5つの行き先。親指の届く所に(不透明: すりガラスは iPhone で文字がぼやけた) */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+#pgt{display:none;flex:4 1 0}
+#pgt button,#twl{all:unset;position:relative;box-sizing:border-box;flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--sub);font-size:11px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#dock svg{box-sizing:content-box;display:block;width:23px;height:23px;padding:2.5px 14px;border-radius:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#pgt button[aria-pressed="true"]{color:var(--ink);font-weight:700}#pgt button[aria-pressed="true"] svg{background:var(--pt);color:var(--opt)}
+#dock button:active svg{opacity:.7}#dock button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:12px}
+@media(max-width:359px){#dock svg{padding-inline:11px}#pgt button,#twl{font-size:10.5px}}
+
+/* スマホ(縦): 画面は縦に動かさない。上から 題名・地図(余った高さを全部)・相場。世界のページは縦にすべらせると一覧 */
+@media(max-width:700px) and (min-height:501px){body{position:fixed;top:0;left:0;right:0;height:100vh;height:var(--vhp,100dvh);padding-bottom:0;display:flex;flex-direction:column;overflow:hidden}#dock{position:static;flex:0 0 auto}#pgt{display:flex}
+header{position:static;flex:0 0 auto}body:not(.mfull) #gwrap{flex:1 1 120px;min-height:120px;width:100%;display:flex;flex-direction:column}body:not(.mfull) #cinfo{display:none}
+#globe{aspect-ratio:auto;height:auto;flex:1 1 auto;min-height:0}
+main{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:0;margin:0;max-width:none;width:100%}
+#pgs{flex:1 1 auto;min-height:0;display:flex;overflow:hidden}#pgs>*{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+/* #pg2 は #tv の下に重ねずに置く(top は JS の pwFit。#pgs の高さは #tv で決まる) */
+#pw{position:relative;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}#pw::-webkit-scrollbar{display:none}
+#tv{padding:2px 6px 0;scroll-snap-align:start}#tvr{right:10px;top:27px}
+#pg2{position:absolute;left:0;right:0;top:100%;height:100%;scroll-snap-align:start}#pg2i{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 var(--px) 14px}
+#vdots{position:absolute;right:2px;top:50%;z-index:2;display:flex;flex-direction:column;gap:4px;transform:translateY(-50%);pointer-events:none}#vdots i{width:4px;height:4px;border-radius:2px;background:var(--line)}#vdots i.on{height:12px;background:var(--pt)}
+/* 天気・映像・実況は、地図・相場の上にかぶせる */
+body.pgv #gwrap,body.pgv #pw{visibility:hidden;transition:visibility 0s linear .24s}#pvid{position:fixed;left:0;right:0;top:var(--pgt,0px);bottom:var(--pgb,0px);height:var(--pgh,auto);z-index:6;background:var(--bg);visibility:hidden;opacity:0;transition:opacity .18s ease,visibility 0s linear .18s}body.pgv:not(.mfull) #pvid{visibility:visible;opacity:1;transition:opacity .18s ease}
+#pvid>.pin{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:0 var(--px) 16px;}
+}
+/* パソコン・横向き(701px〜): 行き先は右上に横並び。地図は横いっぱい、相場は5列 */
+@media(min-width:701px){:root{--px:max(24px,calc((100vw - 1240px)/2),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--tvh:104px}main{max-width:none}body{padding-bottom:28px}
+header{padding-right:calc(var(--px) + 72px);min-height:60px}header h1{font-size:25px}#ybq,#thb{position:absolute;right:var(--px);bottom:15px}#thb{right:calc(var(--px) + 36px)}
+#dock{top:env(safe-area-inset-top,0px);bottom:auto;left:auto;right:calc(var(--px) + 76px);z-index:7;height:60px;padding:0;gap:4px;align-items:center;background:none;border:0;color:#fff}#pgt{display:flex;gap:4px;flex:none}
+#pgt button,#twl{flex:none;flex-direction:row;gap:7px;min-height:42px;padding:0 15px;border-radius:21px;font-size:14px;color:#fff}#dock svg,#pgt button[aria-pressed="true"] svg,#twl svg{width:19px;height:19px;padding:0;background:none;color:inherit}#pgt button[aria-pressed="true"]{background:#fff;color:#0b2a31}#pgt button:hover:not([aria-pressed="true"]){background:rgba(255,255,255,.14)}#twl{background:var(--acc);color:var(--on-acc);margin-left:6px}#dock button:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:21px}
+#globe{aspect-ratio:auto;height:clamp(300px,calc(100vh - 270px),680px)}#gbtn #play{min-width:44px;width:44px;height:44px;border-radius:22px}#yrv{font-size:44px;top:6px}
+#tvw{grid-template-columns:repeat(5,1fr)}.tvq,.jrow .jq:nth-child(odd),.jrow .jq:nth-child(2){height:var(--tvh);border-top:0!important;border-left:1px solid var(--line)}.jrow .jq:nth-child(1),.tvq:nth-child(5){border-left:0}.tvq:nth-child(n+5){border-top:1px solid var(--line)!important}
+#tvr{top:auto;right:auto;left:calc(40% - 40px);top:58px}
+.cards{margin-top:14px}.kc b{font-size:28px}.kc{padding:16px 20px}#ysel{position:static}#pg2{margin-top:18px}
+#pvid{position:fixed;left:0;right:0;top:var(--pgt,0px);bottom:0;z-index:4;background:var(--bg);visibility:hidden;opacity:0;transition:opacity .2s ease,visibility 0s linear .2s}
+body.pgv:not(.mfull) #pvid{visibility:visible;opacity:1;transition:opacity .2s ease}
+#pvid>.pin{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;padding:0 var(--px) 40px}
+#pvid .vg{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:24px 16px}html:has(body.pgv:not(.mfull)){overflow:hidden}
+body.mfull{--px:max(24px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}body.mfull #cinfo{position:absolute;left:var(--px);bottom:24px;width:440px;max-height:calc(100% - 150px);border-radius:22px;padding:12px 18px 14px;z-index:4}body.mfull .wv{display:none}body.mfull #mbar,body.mfull #gwrap:has(#cinfo:not([hidden])) #mbar{bottom:24px;max-width:none}body.mfull #gwrap:has(#cinfo:not([hidden])) #legend{margin-left:460px}}
+@media(min-width:701px) and (prefers-reduced-motion:reduce){#pvid{transition:none}}
+/* 横向き(高さが低い): 地図を画面の高さに合わせる */
+@media(max-height:500px) and (orientation:landscape){header{min-height:46px;padding-top:4px}#dock{height:46px}#pgt button,#twl{min-height:36px}#ybq,#thb{bottom:7px}#globe{height:calc(100svh - 46px)}body.mfull #cinfo{bottom:8px;max-height:calc(100% - 66px)}}
+@media(max-height:500px) and (max-width:700px){#pgt{display:flex}#pgt button,#twl{flex-direction:row;min-height:38px;gap:3px}#dock{height:auto}#dock svg{padding-inline:8px}#ybq,#thb{bottom:auto}#globe{aspect-ratio:auto;height:calc(100svh - 100px)}
+#pvid{position:fixed;left:0;right:0;top:var(--pgt,0px);bottom:var(--pgb,0px);z-index:6;background:var(--bg);visibility:hidden;opacity:0}body.pgv:not(.mfull) #pvid{visibility:visible;opacity:1}html:has(body.pgv:not(.mfull)){overflow:hidden}#pvid>.pin{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:0 var(--px) 16px}#dock #twl.new::before{left:calc(50% - 16px)}}
 
 /* ホーム画面アプリで高さが短いとき(vhp())。向きに関係なく効くよう @media の外に置く */
-html:has(body.vshort){background:#111925}body.vshort #dock{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))}@media(max-width:359px){#pgt button{padding:6px 3px!important;font-size:10.5px!important;letter-spacing:-.04em}#pgt{gap:1px!important;padding:1px!important}}body.vshort.mfull #gwrap{padding-bottom:max(6px,calc(env(safe-area-inset-bottom) + 6px - var(--vgap,0px)))}
-/* ライト表示(持ち主 2026-12-21): iPhone の設定が「ライト」のときだけ色を上書きする。切りかえのボタンは置かない。ダークの見た目はこの上のまま変えない */
-@media(prefers-color-scheme:light){
-:root{--bg:#f2f4f7;--card:#fff;--card2:#eef1f5;--line:#d8dee6;--ink:#141a22;--sub:#566273;--acc:#1764c8;--out:#a84b0c;--in:#087150;--ng:#c62f22}
-/* ホーム画面アプリは時計の文字が白いまま(black-translucent)なので、時計の所(上の安全領域)だけ濃い帯にして読めるようにする。ブラウザでは高さ0 */
-html::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#1b2533;z-index:2147482000;pointer-events:none}
-#yrv{color:#2f4a68;text-shadow:0 0 3px rgba(255,255,255,.9),0 0 8px rgba(255,255,255,.7)}
-.vth .vnx{background:#c8323a}
-#legend{color:#3d4756;text-shadow:0 0 3px #fff,0 0 6px #fff}
-#gbtn button{background:rgba(255,255,255,.92)}#gbtn #play{color:#fff}body.mfull #clo{background:rgba(255,255,255,.92)}
-body.mfull #globe{background:#cfe4f3}#globe .sea{fill:#cfe4f3}
-#globe .land,#globe .lo{stroke:#fff}#globe .land.on,#globe .lo.on{stroke:#0b1f3a}
-#globe .sdd{fill:#141a22;stroke:#fff}#globe .sd.on .sdd{fill:#0b5bd3}#globe .lb{fill:#141a22;stroke:rgba(255,255,255,.9)}
-#cip{box-shadow:0 6px 18px rgba(20,30,45,.18)}
-.vth{background:linear-gradient(135deg,#e2e7ef,#cbd3df)}.vth .vph0{color:#2e3846}
-#vptr{color:#fff}
-.jq span.up{color:var(--in)}.jq span.dn{color:var(--ng)}
-#dock,html:has(body.vshort){background:#fbfcfd}
-#dock .pri,#pgt button[aria-pressed="true"]{color:#fff}.wxl>.wxb:first-child .wxs,.wxd button[aria-pressed="true"]{color:#fff!important}#wxb{--wxc:#8b9ab0}#wxb .hi,.wd.su small,.wxd .su small{color:#c8402a}#wxb .lo,.wd.sa small,.wxd .sa small{color:#1f66c9}.wxmap>svg path{fill:#b9dccb;stroke:#6fa78f}
-#vp{background:rgba(10,18,28,.55)}
-}
+html:has(body.vshort){background:var(--card)}html:has(body.vshort.mfull #cinfo[hidden]){background:var(--sea)}html:has(body.vshort #hl:not([hidden])),html:has(body.vshort #nw:not([hidden])){background:var(--ncard)}body.vshort #dock{padding-bottom:max(5px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))}body.vshort{--sb:max(6px,calc(env(safe-area-inset-bottom) + 6px - var(--vgap,0px)))}
+
+/* ライト。build で <style class="ltc" media=…> に分け、mgT が media を入れかえる(自動=端末の設定・ライト=いつも・ダーク=使わない)。帯の色は時計の白い文字が読める濃さにしてある */
+</style>
+<style class="ltc" media="(prefers-color-scheme: light)">
+:root{--ncard:#eef3f3;--sea:#0e8090;--sea2:#2b98a6;--none:#58abb4;--bg:#f0f6f5;--card:#fff;--card2:#dfecea;--line:#cbdcda;--ink:#0b2a31;--sub:#48646b;--pt:#0b6a78;--opt:#fff;--acc:#cc3f22;--on-acc:#fff;--out:#ab4d08;--in:#08703f;--ol:#ffcf8f;--il:#c4f5b6;--ng:#c02f22;--fdi:#2f8fb0;--hot:#c23a22;--cool:#1c62ad}
+html[data-pg="3"]{--hd:#2673b8;--bg:#eef5fb;--card:#fff;--card2:#dce9f5;--line:#c8d9e8;--sub:#4a6178;--pt:#1c5f9e;--opt:#fff}
+html[data-pg="1"]{--hd:#8c2f4e;--bg:#faf3f5;--card:#fff;--card2:#f1dfe5;--line:#e3cdd5;--sub:#6f5561;--pt:#8c2f4e;--opt:#fff}
+html[data-pg="2"]{--hd:#6444b0;--bg:#f5f2fb;--card:#fff;--card2:#e5ddf5;--line:#d5cae9;--sub:#5f5678;--pt:#5a3aa6;--opt:#fff}
+#yrv{opacity:.5}#globe .lb{fill:#0b2a31;stroke:rgba(255,255,255,.88)}#globe .land.on,#globe .lo.on{stroke:#06222a}#globe .sdd{fill:#0b2a31;stroke:#fff}#globe .sd.on .sdd{fill:var(--acc)}
+#wxb{--wxc:#8fa5b8}.wxt{--wxc:#eaf3fb;--wxr:#a9dcff}.wxmap>svg path:not(.fr){fill:#174f88}
+</style>
+<script>/* 画面の色: 自動(端末の設定)・ライト・ダーク。描く前に決める。ライトの決まりは style.ltc に分けてあり、media を入れかえて効かせる */
+var mgT=(function(){var K="mg-theme",Q=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null,t="auto",M=document.querySelector('meta[name="theme-color"][media]');
+try{var v=localStorage.getItem(K);if(v==="light"||v==="dark")t=v}catch(e){}
+function media(){return t==="light"?"all":t==="dark"?"not all":"(prefers-color-scheme: light)"}
+function put(){var m=media();[].forEach.call(document.querySelectorAll("style.ltc"),function(x){x.media=m});if(M)M.media=m}
+put();return{q:Q,media:media,cur:function(){return t},light:function(){return t==="auto"?!!(Q&&Q.matches):t==="light"},
+set:function(v){t=v==="light"||v==="dark"?v:"auto";try{if(t==="auto")localStorage.removeItem(K);else localStorage.setItem(K,t)}catch(e){}put()}}})();</script>
+<style>
+@media(max-width:700px){html:is([data-pg="1"],[data-pg="2"],[data-pg="3"]) header h1{font-size:14px;opacity:.85}}
+/* 全画面の地図: 時計・電池の下に明るい国が来ても字が読めるように、上だけ濃い海の色にする */
+body.mfull #gwrap::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px)*1.5);background:linear-gradient(rgba(5,38,46,.68) 60%,rgba(5,38,46,0));z-index:1;pointer-events:none}
+.ci .cg:not(.cg4) b{font-size:clamp(14px,4.4vw,18px)}
+#cinfo .cwpi .cwpf{display:none}
+/* タブレットの縦・小さい窓(701〜1010px): 題名と右上のタブ、国債の数字が重ならないように詰める */
+@media(min-width:701px) and (max-width:1010px){header h1{font-size:21px}#dock{gap:2px;right:calc(var(--px) + 70px)}#pgt{gap:0}#pgt button,#twl{padding:0 10px;gap:5px;font-size:13px}
+.jq{padding:0 10px}.jq small i,.jq em{display:none}.jq .r{flex-wrap:wrap;gap:3px 7px}.jq .r b{flex:0 0 100%}#tvr{left:calc(40% - 34px);top:12px}}
+@media(min-width:701px) and (max-width:820px){body.mfull #gwrap:has(#cinfo:not([hidden])) #mbar{flex-direction:column;align-items:flex-end}body.mfull #gwrap:has(#cinfo:not([hidden])) #legend{margin-left:0;flex:none}}
+/* とても細い画面: 国名を切らないよう、国旗とボタンを少し小さく */
+@media(max-width:359px){#cinfo .ch{gap:5px}#cinfo .ch>.clf{width:27px;height:18px}#ciw,#cit{padding:0 7px;font-size:12px}}
+/* キーボードで選んだときの輪(all:unset のボタンでも必ず出す)。海・天気の地図の上は白 */
+.wxd button:focus-visible,#wxbk:focus-visible,.wxr:focus-visible,.wxp:focus-visible,.vsb button:focus-visible,.vph button:focus-visible,.vph .mgsh:focus-visible,#ysel button:focus-visible,#cl .clx:focus-visible,#rq .rqf button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}#gbtn button:focus-visible,#clo:focus-visible,#wxb .wxmap .wxp:focus-visible,header button:focus-visible{outline-color:#fff}
+@media(min-width:701px){#dock button:focus-visible{outline-color:#fff}}
+@media(max-width:480px){body.mfull #legend .hg i{width:30px}body.mfull #legend .hg{gap:5px}}
 </style>
 <style id="ds-yb-css">
 /* 開発者への要望(5つのアプリで同じ中身。ds-yb と組) */
@@ -339,11 +380,12 @@ body.mfull #globe{background:#cfe4f3}#globe .sea{fill:#cfe4f3}
 </head>
 <body>
 <header>
-<h1>〜ただの暇つぶし〜</h1><span id="pgt" role="group" aria-label="ページ"><button type="button" data-pg="0" aria-pressed="true">世界</button><button type="button" data-pg="3" aria-pressed="false">天気</button><button type="button" data-pg="1" aria-pressed="false">映像</button><button type="button" data-pg="2" aria-pressed="false">実況</button></span><button type="button" id="ybq" data-yb aria-label="要望・改善依頼" title="要望・改善依頼"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
+<h1>〜ただの暇つぶし〜</h1><button type="button" id="thb" aria-label="画面の色" title="画面の色" aria-expanded="false" aria-controls="thp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button><button type="button" id="ybq" data-yb aria-label="要望・改善依頼" title="要望・改善依頼"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
 </header>
-<div id="yrbar" hidden><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><b id="yrv" aria-live="off">2025</b><button type="button" id="clo" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>国一覧</button><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="play" aria-label="2000年から順に再生">▶</button><button type="button" id="mfo" aria-label="地図を全画面で見る">全画面</button><button type="button" id="home">全体</button><button type="button" id="mfx">閉じる</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
+<div id="thp" role="group" aria-label="画面の色" hidden><button type="button" data-th="auto" aria-pressed="false" title="端末の設定に合わせる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>自動</button><button type="button" data-th="light" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg>ライト</button><button type="button" data-th="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2z"/></svg>ダーク</button></div>
+<div id="yrbar" hidden><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><i class="wv" aria-hidden="true"></i><b id="yrv" aria-live="off">2025</b><button type="button" id="clo" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>国一覧</button><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="play" aria-label="2000年から順に再生">▶</button><button type="button" id="mfo" aria-label="地図を全画面で見る">全画面</button><button type="button" id="home">全体</button><button type="button" id="mfx">閉じる</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
 <main><div id="pgs"><div id="pw"><section id="tv" hidden aria-label="相場"><div id="tvw"></div><button type="button" id="tvr" aria-label="相場を更新" title="更新"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></section><div id="pg2"><div id="pg2i"><div id="ysel" role="group" aria-label="見る年"><button type="button" id="yprev" aria-label="前の年">‹</button><select id="ysl" aria-label="年"></select><button type="button" id="ynext" aria-label="次の年">›</button></div><div id="panel1"></div><div id="panel"></div></div></div><div id="vdots" aria-hidden="true"><i class="on"></i><i></i></div></div><section id="pvid" aria-label="映像"><div class="pin" id="vidb"></div><div class="pin" id="wxb" hidden></div></section></div></main>
-<nav id="dock" aria-label="よく使う操作"><button type="button" class="pri" id="twl">ニュース</button></nav>
+<nav id="dock" aria-label="画面の切り替え"><span id="pgt" role="group" aria-label="ページ"><button type="button" data-pg="0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.4 2.6 3.4 15.4 0 18M12 3c-3.4 2.6-3.4 15.4 0 18"/></svg>世界</button><button type="button" data-pg="3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 3.2v1.3M3.2 8.6h1.3M4.8 4.8l.9.9M12.4 4.8l-.9.9M5.4 11.2A4 4 0 1 1 12.3 7.2"/><path d="M10 20.5h7.6a3.6 3.6 0 0 0 .5-7.1 5 5 0 0 0-9.6 1A3.1 3.1 0 0 0 10 20.5z"/></svg>天気</button><button type="button" data-pg="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M10.2 9v6l5-3z" fill="currentColor"/></svg>映像</button><button type="button" data-pg="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 6.8h8.8a4.8 4.8 0 0 1 4.7 3.9l.9 4.7a2.5 2.5 0 0 1-4.4 2l-1.9-2.2H8.3l-1.9 2.2a2.5 2.5 0 0 1-4.4-2l.9-4.7a4.8 4.8 0 0 1 4.7-3.9z"/><path d="M8.3 9.6v3M6.8 11.1h3M15.2 10.1h.01M17.2 12.1h.01" stroke-width="2.2"/></svg>実況</button></span><button type="button" class="pri" id="twl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h12.5V18a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M16.5 9H20v9a1.8 1.8 0 0 1-3.5 0M7.4 8.5h5.7M7.4 12h5.7M7.4 15.5h3"/></svg>ニュース</button></nav>
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
 <script src="data.js"></script>
@@ -360,30 +402,34 @@ function oku(x){var a=Math.abs(x);return a>=10000?(x/10000).toFixed(2)+"兆ド�
 function usdM(m){return oku(m/100)}
 function P(name){return PLACES[name]}
 
-/* ---------- 国の色(貿易額が大きいほど 暗い青→黄→赤) ---------- */
+/* ---------- 国の色(貿易額が大きいほど 浅瀬→砂→さんご) ---------- */
 var EN={"中国":"China","台湾":"Taiwan","韓国":"South Korea","タイ":"Thailand","マレーシア":"Malaysia","インドネシア":"Indonesia","フィリピン":"Philippines","ベトナム":"Vietnam","インド":"India","オーストラリア":"Australia","ニュージーランド":"New Zealand","米国":"United States of America","カナダ":"Canada","ブラジル":"Brazil","メキシコ":"Mexico","チリ":"Chile","ドイツ":"Germany","英国":"United Kingdom","フランス":"France","オランダ":"Netherlands","イタリア":"Italy","ベルギー":"Belgium","スイス":"Switzerland","スウェーデン":"Sweden","アイルランド":"Ireland","スペイン":"Spain","ロシア":"Russia","アラブ首長国連邦":"United Arab Emirates","サウジアラビア":"Saudi Arabia","クウェート":"Kuwait","カタール":"Qatar","オマーン":"Oman","イラン":"Iran","南アフリカ":"South Africa","日本":"Japan"};
 var JA={};Object.keys(EN).forEach(function(k){JA[EN[k]]=k});
 /* 全世界の国: 地図の国名(英語) ⇔ 日本語名 */
 /* 国連の貿易統計に無いが地図にはある所(持ち主 2026-12-24「コソボとか小さい国が写っていないし、タップも出来ない」)。貿易額は「報告されていません」になる */
 [["コソボ","Kosovo"],["ソマリランド","Somaliland"],["北キプロス","N. Cyprus"]].forEach(function(a){if(!WORLD_TOT.c[a[0]])WORLD_TOT.c[a[0]]={n:a[1],x:[],m:[]}});
 Object.keys(WORLD_TOT.c).forEach(function(ja){var n=WORLD_TOT.c[ja].n;if(n){EN[ja]=n;JA[n]=ja}});
-var HSTOP=[[0,[38,70,110]],[.35,[64,150,220]],[.6,[240,190,70]],[.8,[255,140,60]],[1,[255,70,60]]];
+var HSTOP=[[0,[66,132,134]],[.35,[122,186,172]],[.6,[240,222,172]],[.8,[252,176,100]],[1,[255,104,76]]];
 /* ライト表示(2026-12-21): iPhone の設定がライトのときだけ、明るい海の上で見分けやすい色の段(HSTOPL)と、報告のない国の色を使う。ダークは上の HSTOP のまま */
-var LTQ=window.matchMedia&&matchMedia("(prefers-color-scheme: light)");function LT(){return !!(LTQ&&LTQ.matches)}
-var HSTOPD=HSTOP,HSTOPL=[[0,[118,158,206]],[.35,[52,128,214]],[.6,[236,176,40]],[.8,[244,122,40]],[1,[214,48,40]]];if(LT())HSTOP=HSTOPL;
-if(LTQ&&LTQ.addEventListener)LTQ.addEventListener("change",function(){HSTOP=LT()?HSTOPL:HSTOPD;try{mapFill();render()}catch(e){}});
+var LTQ=mgT.q;function LT(){return mgT.light()}
+var HSTOPD=HSTOP,HSTOPL=[[0,[128,200,200]],[.35,[186,228,216]],[.6,[253,236,188]],[.8,[255,184,108]],[1,[252,92,60]]];if(LT())HSTOP=HSTOPL;
+/* 明るい・暗いが変わったら、地図と線を塗り直し、相場の箱(作るときに色を決める)も作り直す。端末のほうが変わったときは、iPhone がアプリを裏に回すときに一瞬切り替えることがあるので、落ち着いてから見えているときだけ相場を作り直す */
+var LTL=LT();function ltGo(){if(LTL===LT())return;LTL=LT();HSTOP=LTL?HSTOPL:HSTOPD;try{mapFill();render()}catch(e){}}
+function tvLate(){setTimeout(function(){if(!document.hidden&&TVOK&&TVLT!==LT())tvRefresh()},600)}
+if(LTQ&&LTQ.addEventListener)LTQ.addEventListener("change",function(){ltGo();tvLate()});document.addEventListener("visibilitychange",function(){if(!document.hidden){ltGo();tvLate()}});
 function hcol(t,a){t=Math.max(0,Math.min(1,t));for(var i=1;i<HSTOP.length;i++)if(t<=HSTOP[i][0]){var A=HSTOP[i-1],B=HSTOP[i],u=(t-A[0])/(B[0]-A[0]);var c=A[1].map(function(x,j){return Math.round(x+(B[1][j]-x)*u)});return "rgba("+c[0]+","+c[1]+","+c[2]+","+(a==null?1:a)+")"}return "rgb(255,70,60)"}
 var HEAT={},HMAX=1;
 /* vals: {日本語の国名: 値}。金額は差が大きいので平方根でならす */
 function setHeat(vals){HEAT={};HMAX=0;Object.keys(vals).forEach(function(k){HMAX=Math.max(HMAX,Math.abs(vals[k]))});
 Object.keys(vals).forEach(function(k){var t=HMAX?Math.sqrt(Math.abs(vals[k])/HMAX):0;HEAT[EN[k]||k]={t:t,v:vals[k],k:k}});
 mapFill()}
-function capCol(f){var h=HEAT[f.properties.n];if(!h)return LT()?"#bcc5d1":"#3c5574";return hcol(.12+.88*h.t,.95)}
+function capCol(f){var h=HEAT[f.properties.n];if(!h)return LT()?"#58abb4":"#2b6b75";return hcol(.12+.88*h.t,.95)}
 function heatLegend(lo,hi){return '<span class="hg">'+lo+'<i style="background:linear-gradient(90deg,'+hcol(0)+','+hcol(.35)+','+hcol(.6)+','+hcol(.8)+','+hcol(1)+')"></i>'+hi+'</span>'}
 
 /* ---------- 平面の世界地図(d3、Natural Earth 図法、SVG) ---------- */
 var MAP=null,ZMAX=60;/* ズームの上限(持ち主 2026-12-24「ズームに制限がある」。前は14) */
 function mkGlobe(){var el=$("globe"),W=1000,H=510;
+var shs=d3.select(el).append("svg").attr("class","shs").attr("aria-hidden","true").attr("preserveAspectRatio","xMidYMid meet"),shp=shs.append("path").attr("class","shore");
 var svg=d3.select(el).append("svg").attr("viewBox","0 0 "+W+" "+H).attr("preserveAspectRatio","xMidYMid meet");
 var root=svg.append("g"),proj=d3.geoNaturalEarth1(),path=d3.geoPath(proj);
 var gS=root.append("path").attr("class","sea"),gL=root.append("g"),gA=root.append("g"),gM=root.append("g").attr("class","mk").attr("aria-hidden","true"),gP=root.append("g"),gT=root.append("g");
@@ -395,7 +441,7 @@ var gLo=root.insert("g","g").attr("class","glo");gL.attr("class","ghi");
    指を離したとき・2.5倍をこえたときにだけ、本当の位置で描き直す(gzCommit)。絵の外(空き)が 40px より見えそうなとき(横に動かす・縮める)は、今までの「軽い形で毎コマ描く」に切りかえる(GZ.live)。
    d3 は指の位置を svg の座標で読むので、引きのばしている間は getScreenCTM を始めの値で固定する */
 var ZT=null,ZR=0,ZK=1,ZC=d3.zoomIdentity,SN=svg.node();
-function gzCommit(T){root.attr("transform",T);ZC=T;SN.style.transform=""}
+function gzCommit(T){root.attr("transform",T);shp.attr("transform",T);ZC=T;SN.style.transform=shs.node().style.transform=""}
 function gzStart(){if(GZ.on)return;GZ.on=true;GZ.live=true;GZ.mk=MAP?MAP.k:0;var M=null,r=null,c=null;try{M=SN.getScreenCTM();r=SN.getBoundingClientRect();c=el.getBoundingClientRect()}catch(x){}
  if(M&&r&&c&&r.width>0&&M.a>0&&!M.b&&!M.c){GZ.live=false;GZ.s=M.a;GZ.ox=M.e-r.left;GZ.oy=M.f-r.top;GZ.w=r.width;GZ.h=r.height;GZ.x0=c.left-r.left;GZ.y0=c.top-r.top;GZ.x1=GZ.x0+c.width;GZ.y1=GZ.y0+c.height;GZ.T0=ZC;try{SN.getScreenCTM=function(){return M}}catch(x){GZ.live=true}}
  root.classed("gz",true);if(GZ.live)lod("z",true)}
@@ -406,8 +452,8 @@ function zApply(){ZR=0;if(!ZT)return;MAP.k=ZT.k;if(GZ.on&&FULL){var mr=ZT.k/(GZ.
  if(GZ.on&&!GZ.live){var K=ZT.k/GZ.T0.k,X=GZ.ox*(1-K)+GZ.s*(ZT.x-K*GZ.T0.x),Y=GZ.oy*(1-K)+GZ.s*(ZT.y-K*GZ.T0.y),gap=Math.max(X-GZ.x0,Y-GZ.y0,GZ.x1-(X+K*GZ.w),GZ.y1-(Y+K*GZ.h));
   /* 描いてある絵の外が見えそう・ぼけすぎ(2.5倍)・縮めすぎのときだけ、軽い形で1回描き直して、そこからまた絵をずらす */
   if(gap>-2||K>2.5||K<.45){if(!LOD.on)lod("z",true);gzCommit(ZT);GZ.T0=ZT;if(LOD.on)lodFit();ZK=ZT.k;labUpd();return}
-  SN.style.transform="translate("+X.toFixed(2)+"px,"+Y.toFixed(2)+"px) scale("+K.toFixed(5)+")";return}
- root.attr("transform",ZT);ZC=ZT;if(LOD.on)lodFit()}
+  SN.style.transform=shs.node().style.transform="translate("+X.toFixed(2)+"px,"+Y.toFixed(2)+"px) scale("+K.toFixed(5)+")";return}
+ root.attr("transform",ZT);shp.attr("transform",ZT);ZC=ZT;if(LOD.on)lodFit()}
 var zoom=d3.zoom().scaleExtent([1,ZMAX]).translateExtent([[0,0],[W,H]]).filter(function(e){return FULL&&(!e.ctrlKey||e.type==="wheel")&&!e.button})
  .on("start",function(){gzStart()})
  .on("zoom",function(e){var o=ZT||d3.zoomIdentity,n=e.transform;if(n.k===o.k&&n.x===o.x&&n.y===o.y&&ZT)return;if(!GZ.on)gzStart();ZT=n;if(!ZR)ZR=requestAnimationFrame(zApply)})
@@ -415,7 +461,7 @@ var zoom=d3.zoom().scaleExtent([1,ZMAX]).translateExtent([[0,0],[W,H]]).filter(f
 svg.call(zoom).on("dblclick.zoom",null);
 /* 海(と地図の外)をタップすると、選んだ国を外す */
 svg.on("click",function(e){if((e.target===svg.node()||e.target===gS.node())&&SEL){SEL=null;render()}});
-MAP={svg:svg,root:root,proj:proj,path:path,gL:gL,gLo:gLo,gA:gA,gM:gM,gP:gP,gT:gT,gS:gS,zoom:zoom,W:W,H:H,k:1,land:null,lo:null};mapVB();
+MAP={svg:svg,shs:shs,shp:shp,root:root,proj:proj,path:path,gL:gL,gLo:gLo,gA:gA,gM:gM,gP:gP,gT:gT,gS:gS,zoom:zoom,W:W,H:H,k:1,land:null,lo:null};mapVB();
 /* 国境は TopoJSON(countries.topo.json。元の countries.json と同じ形のまま、となりの国と共有する線を1本にして約4割の大きさ。持ち主「地図の読み込みに時間がかかる」2026-12-21) */
 function mapGet(){fetch("countries.topo.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(t){COUNTRIES=topojson.feature(t,t.objects.c).features;
  proj.fitExtent([[6,6],[W-6,H-6]],{type:"FeatureCollection",features:COUNTRIES.filter(function(f){return f.properties.n!=="Fr. S. Antarctic Lands"})});
@@ -425,6 +471,7 @@ function mapGet(){fetch("countries.topo.json").then(function(r){if(!r.ok)throw 0
  MAP.land.append("title").text(function(f){return JA[f.properties.n]||f.properties.n});
  /* 軽い形もタップを受ける(年の再生中などは軽い形が出ているため) */
  MAP.lo=gLo.selectAll("path").data(COUNTRIES).join("path").attr("class","lo").on("click",function(e,f){var ja=JA[f.properties.n];if(ja)pick(ja,true)});
+ SHK="";lodD(1);shoreFit();
  COUNTRIES.forEach(function(f){f.__a=path.area(f)||0;var c=path.centroid(f);if(!isFinite(c[0])){var g=f.geometry&&f.geometry.coordinates;while(g&&Array.isArray(g[0]))g=g[0];c=g&&proj(g)||[NaN,NaN]}f.__c=c});
  /* __n: いちばん近い、名前のある国までの距離(地図の単位)。小さい国の点と名前を、となりと重ならない所まで近づいたら出すため */
  var LB=COUNTRIES.filter(function(f){return JA[f.properties.n]&&isFinite(f.__c[0])});LB.forEach(function(f){var m=1e9;LB.forEach(function(g){if(g!==f){var d=Math.hypot(f.__c[0]-g.__c[0],f.__c[1]-g.__c[1]);if(d<m)m=d}});f.__n=m});
@@ -463,7 +510,16 @@ function lodFit(){var b=lodBand(MAP.k);if(b!==LOD.band){var D=lodD(b);MAP.lo.att
 function lodShow(){lodFit();
 MAP.lo.attr("fill",capCol).classed("on",function(f){return SEL&&JA[f.properties.n]===SEL});MAP.root.classed("mv",true);LOD.on=true;mkKick()}
 function lod(why,on){if(!MAP||!MAP.lo)return;clearTimeout(LOD.t);if(on){LOD.why[why]=1;if(!LOD.on)lodShow();return}
-delete LOD.why[why];if(Object.keys(LOD.why).length)return;LOD.t=setTimeout(function(){if(Object.keys(LOD.why).length)return;LOD.on=false;MAP.root.classed("mv",false);mkKick()},160)}
+delete LOD.why[why];if(Object.keys(LOD.why).length)return;LOD.t=setTimeout(function(){if(Object.keys(LOD.why).length)return;LOD.on=false;MAP.root.classed("mv",false);mkKick();shoreFit()},160)}
+/* 浅瀬(海岸の明るい帯)は、地図とは別の絵(.shs)に描き、同じだけ動かす。線の光や箱が動いても描き直さないので軽く、指で動かしている間も消えない。
+   全画面で大きくしたときは、動きが止まるたびに、見えている所(まわりに1画面ぶん)だけ、その拡大率に合う細かさで作り直す。最初の画面では、小さい島は丸い染みに見えるので入れない */
+var SHK="",SHF=false;function shoreFit(){if(!MAP||!MAP.shp||!LOD.pts)return;var k=MAP.k,K=FULL?"1":"0",x0,x1,y0,y1;
+if(FULL&&k>=2){var m=null;try{m=MAP.root.node().getScreenCTM().inverse()}catch(e){}if(!m)return;var r=$("globe").getBoundingClientRect(),q=function(x,y){return[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f]},a=q(r.left-r.width,r.top-r.height),b=q(r.right+r.width,r.bottom+r.height);x0=a[0];y0=a[1];x1=b[0];y1=b[1];K=[k.toFixed(2),x0.toFixed(1),y0.toFixed(1)].join()}
+if(K===SHK)return;SHK=K;if(K==="1"){MAP.shp.attr("d",lodD(1).join(""));return}
+if(K==="0"){MAP.shp.attr("d",(lodD(1).join("").match(/M[^M]+/g)||[]).filter(function(r){var p=r.match(/-?[\d.]+/g),a=1e9,b=-1e9,c=1e9,d=-1e9;for(var q=0;q+1<p.length;q+=2){var x=+p[q],y=+p[q+1];if(x<a)a=x;if(x>b)b=x;if(y<c)c=y;if(y>d)d=y}return b-a>14||d-c>14}).join(""));return}
+var t=1.5/k,t2=t*t,nd=k>8?3:2,o="";if(!LOD.bb)LOD.bb=LOD.pts.map(function(rs){return rs.map(function(a){var u=1e9,v=-1e9,w=1e9,z=-1e9;a.forEach(function(p){if(p[0]<u)u=p[0];if(p[0]>v)v=p[0];if(p[1]<w)w=p[1];if(p[1]>z)z=p[1]});return[u,v,w,z]})});
+LOD.pts.forEach(function(rs,c){rs.forEach(function(a,i){var n=a.length,B=LOD.bb[c][i];if(n<3||B[1]<x0||B[0]>x1||B[3]<y0||B[2]>y1||(B[1]-B[0]<t&&B[3]-B[2]<t))return;var l=a[0],d="M"+l[0].toFixed(nd)+","+l[1].toFixed(nd),c0=1;
+for(var j=1;j<n-1;j++){var p=a[j],e=p[0]-l[0],f=p[1]-l[1],g=p[0]>x0&&p[0]<x1&&p[1]>y0&&p[1]<y1?t2:2.25;if(e*e+f*f>=g){d+="L"+p[0].toFixed(nd)+","+p[1].toFixed(nd);l=p;c0++}}if(c0>2)o+=d+"Z"})});MAP.shp.attr("d",o)}
 /* 線: 2つの点を上にふくらんだ曲線で結ぶ。にじみ+芯+走る光の3本 */
 function curveP(a,b){var p=MAP.proj([a[1],a[0]]),q=MAP.proj([b[1],b[0]]);if(!p||!q)return null;var dx=q[0]-p[0],dy=q[1]-p[1],d=Math.sqrt(dx*dx+dy*dy)||1,mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,h=Math.min(160,d*.28);
 var nx=-dy/d,ny=dx/d;if(ny>0){nx=-nx;ny=-ny}return [p,[mx+nx*h,my+ny*h],q]}
@@ -495,13 +551,15 @@ document.addEventListener("visibilitychange",mkKick);
 function zoom(k){if(MAP)MAP.svg.transition().duration(350).call(MAP.zoom.scaleBy,1/k)}
 /* alt: 小さいほど近づく(2以上で全体) */
 function view(lat,lng,alt,ms){if(!MAP)return;var k=alt>=2?1:Math.max(1.5,Math.min(8,2.4/alt)),p=MAP.proj([lng,lat]);if(!p)return;
-var t=k===1?d3.zoomIdentity:d3.zoomIdentity.translate(MAP.W/2,MAP.H/2).scale(k).translate(-p[0],-p[1]);MAP.svg.transition().duration(ms==null?700:ms).call(MAP.zoom.transform,t)}
+var t=k===1?d3.zoomIdentity:d3.zoomIdentity.translate(MAP.W/2+mfDx(),MAP.H/2).scale(k).translate(-p[0],-p[1]);MAP.svg.transition().duration(ms==null?700:ms).call(MAP.zoom.transform,t)}
 function home(){view(20,10,3)}
+/* 全画面で国のカードが左に出ているとき(701px〜)、右の空きのまん中までの横のずれ(地図の座標) */
+function mfDx(){var g=$('globe'),c=$('cinfo');if(!MAP||!FULL||!g||!c||c.hidden||innerWidth<=700)return 0;var w=g.clientWidth,h=g.clientHeight,r=c.getBoundingClientRect();return r.width&&w-r.right>280&&r.top<h/2?r.right/2/Math.max(w/MAP.W,h/MAP.H):0}
 /* 地図の全画面: ふつうの画面で地図をタップ(ドラッグ・ピンチ・下のボタンは除く)すると全画面に。
    全画面は地図を画面いっぱいに(slice)して、見えている範囲を d3.zoom の extent にする(左右に動かせるように)。タップした所をまん中に。
    全画面では国のタップで国を選ぶ(情報は下に重ねて出る)。「閉じる」・iPhone の戻る操作で戻る */
 var FULL=false;
-/* スマホの2ページ(#pgs): 今のページをヘッダーのボタンに出す。ボタンで切り替え */
+/* ページ(#pgs): 今のページを #pgt のボタンに出す(スマホは下のバー、701px からは右上)。ボタンで切り替え */
 var PG=0;function pgNow(){return PG}
 function pgEdge(){var B=document.body,hd=document.querySelector("header"),dk=$("dock");B.style.setProperty("--pgt",(hd?hd.getBoundingClientRect().bottom:0)+"px");B.style.setProperty("--pgb",(dk?Math.max(0,innerHeight-dk.getBoundingClientRect().top):0)+"px");
  /* 下端は「高さ」でも決める: iPhone のホーム画面のアプリは起動直後、画面の下からの位置(bottom)がずれて、映像の下に相場がのぞいていた(持ち主の画面 2026-12-20) */
@@ -509,13 +567,13 @@ function pgEdge(){var B=document.body,hd=document.querySelector("header"),dk=$("
 function pgInert(){var on=PG>=1&&getComputedStyle($("pgt")).display!=="none"&&!document.body.classList.contains("mfull");[$("gwrap"),$("pw")].forEach(function(x){if(x)x.inert=on})}
 if(window.MutationObserver)new MutationObserver(pgInert).observe(document.body,{attributes:true,attributeFilter:["class"]});
 /* PG: 3=天気(持ち主 2026-12-24「世界と映像の間に天気」。並びは 世界・天気・映像・実況。入れ物は #wxb)、0=世界の今、1=映像(NHK)、2=実況(YouTube。持ち主「映像の隣に実況のタブ」2026-12-20)。1 と 2 は同じ入れ物(#pvid・#vidb)に、データ(VDS)を入れかえて出す */
-function pgSet(){var n=PG;$("wxb").hidden=n!==3;$("vidb").hidden=n===3;if(n===3){if(PLAYT)stopPlay();pgEdge();$("pvid").setAttribute("aria-label","天気");wxOpen()}else if(n>=1){if(PLAYT)stopPlay();pgEdge();$("pvid").setAttribute("aria-label",VDS[n-1].ti);if(VD!==VDS[n-1]){VD=VDS[n-1];$("pvid").setAttribute("aria-label",VD.ti);$("vidb").scrollTop=0}vidInit()}document.body.classList.toggle("pgv",n>=1);pgInert();[].forEach.call($("pgt").children,function(b,i){b.setAttribute("aria-pressed",String(+b.getAttribute("data-pg")===n))})}
+function pgSet(){var n=PG;$("wxb").hidden=n!==3;$("vidb").hidden=n===3;if(n===3){if(PLAYT)stopPlay();pgEdge();$("pvid").setAttribute("aria-label","天気");wxOpen()}else if(n>=1){if(PLAYT)stopPlay();pgEdge();$("pvid").setAttribute("aria-label",VDS[n-1].ti);if(VD!==VDS[n-1]){VD=VDS[n-1];$("pvid").setAttribute("aria-label",VD.ti);$("vidb").scrollTop=0}vidInit()}document.body.classList.toggle("pgv",n>=1);document.documentElement.setAttribute("data-pg",n);pgInert();[].forEach.call($("pgt").children,function(b,i){b.setAttribute("aria-pressed",String(+b.getAttribute("data-pg")===n))})}
 function pwFit(){var w=$("pw"),t=$("tv"),g=$("pg2");if(!w||!g)return;if(getComputedStyle(g).position!=="absolute"){g.style.top="";return}g.style.top=Math.max(w.clientHeight,t.offsetHeight)+"px";g.style.height=w.clientHeight+"px"}
 /* 起動のときは必ず相場のページ(上)から(持ち主「開くと2ページ目から始まる」2026-12-20)。高さが落ち着くまで何回か上に戻す。指でさわったら・戻す印(MG_RET)があればやめる */
 var PWH=true;function pwHome(){[0,120,400,900,1600,2600].forEach(function(t){setTimeout(function(){if(!PWH)return;var w=$("pw");if(w&&w.scrollTop){w.scrollTop=0;pwDots()}},t)});setTimeout(function(){PWH=false},2700)}
 function pwDots(){var w=$("pw"),d=$("vdots");if(!w||!d)return;var on=w.scrollTop>w.clientHeight/2?1:0;d.children[0].className=on?"":"on";d.children[1].className=on?"on":""}
 function pgGo(n){PG=n===1||n===2||n===3?n:0;pgSet()}
-function mapVB(){if(!MAP)return;var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H,vw=FULL?W:Math.max(W/1.12,Math.min(W,H*cw/ch));if(FULL){var s=Math.max(cw/W,ch/H),bw=(cw+2*OVS)/s,bh=(ch+2*OVS)/s;MAP.svg.attr("viewBox",(W/2-bw/2)+" "+(H/2-bh/2)+" "+bw+" "+bh);return}MAP.svg.attr("viewBox",((W-vw)/2)+" 0 "+vw+" "+H)}
+function mapVB(){if(!MAP)return;var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H,vw=FULL?W:Math.max(W/1.12,Math.min(W,H*cw/ch));if(FULL){var s=Math.max(cw/W,ch/H),bw=(cw+2*OVS)/s,bh=(ch+2*OVS)/s;var vb=(W/2-bw/2)+" "+(H/2-bh/2)+" "+bw+" "+bh;MAP.svg.attr("viewBox",vb);MAP.shs.attr("viewBox",vb);if(!SHF){SHF=true;shoreFit()}return}MAP.svg.attr("viewBox",((W-vw)/2)+" 0 "+vw+" "+H);MAP.shs.attr("viewBox",((W-vw)/2)+" 0 "+vw+" "+H);if(SHF){SHF=false;shoreFit()}}
 function mfExt(){if(!MAP)return;mapVB();var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H;
 if(!FULL){MAP.zoom.extent([[0,0],[W,H]]);return}
 var s=Math.max(cw/W,ch/H),vw=Math.min(W,cw/s),vh=Math.min(H,ch/s),x0=(W-vw)/2,y0=(H-vh)/2;MAP.zoom.extent([[x0,y0],[x0+vw,y0+vh]])}
@@ -583,7 +641,7 @@ else keys(A.pr,B.pr).forEach(function(k){var ab=k.split("|");it.push({k:"p:"+k,a
 it.sort(function(x,y){return y.v-x.v});if(!selF)it=it.slice(0,45);
 var mx=it.length?it[0].v:1,list=[];
 it.forEach(function(q){if(!(q.v>0))return;var a=PC(q.a),b=PC(q.b);if(!a||!b)return;var o=AOBJ[q.k]||(AOBJ[q.k]={key:q.k,a:a,b:b,t:2200+Math.random()*1600});
- var t=Math.sqrt(q.v/mx),c1;if(selF)c1=LT()?(q.out?"rgba(200,95,20,.95)":"rgba(8,140,98,.95)"):(q.out?"rgba(255,159,90,.95)":"rgba(79,209,165,.95)");else c1=hcol(.25+.75*t,.95);
+ var t=Math.sqrt(q.v/mx),c1;if(selF)c1=LT()?(q.out?"rgba(255,207,143,.95)":"rgba(196,245,182,.95)"):(q.out?"rgba(255,180,106,.95)":"rgba(143,227,165,.95)");else c1=hcol(.6+.4*t*t,.95);
  o.w=.5+3.2*t;o.c1=c1;o.tip=q.tip;o.rev=!selF&&mix(A.fl,B.fl,q.b+">"+q.a)>mix(A.fl,B.fl,q.a+">"+q.b);list.push(o)});
 mapArcs(list)}
 function srcHTML(d,extra){return '<p class="src">出典: '+esc(d.src)+'(<a href="'+d.url+'" target="_blank" rel="noopener">元の資料</a>)'+(extra?'<br>'+extra:'')+'</p>'}
@@ -593,29 +651,29 @@ function legend(items,extra){$("legend").innerHTML=items.map(function(x){return 
 var TVOK=false,MAPOK=false,MAPCB=[];
 function mapReady(f){if(MAPOK)f();else{MAPCB.push(f);setTimeout(mapDone,4000)}}
 function mapDone(){if(MAPOK)return;MAPOK=true;MAPCB.splice(0).forEach(function(f){setTimeout(f,0)})}
-function tvRefresh(){var b=$("tvr"),box=$("tvw");if(!TVOK||!b||b.disabled)return;b.disabled=true;b.classList.add("on");box.style.minHeight=box.offsetHeight+"px";box.innerHTML="";TVOK=false;tvLoad();setTimeout(function(){box.style.minHeight="";b.disabled=false;b.classList.remove("on")},2500)}
-function tvLoad(){if(TVOK)return;TVOK=true;var box=$("tvw"),jrow=document.createElement("div");jrow.className="jrow";box.appendChild(jrow);
+function tvRefresh(){var b=$("tvr"),box=$("tvw");if(!TVOK||!b||b.disabled)return;b.disabled=true;b.classList.add("on");box.style.minHeight=box.offsetHeight+"px";box.innerHTML="";TVOK=false;tvLoad();setTimeout(function(){box.style.minHeight="";b.disabled=false;b.classList.remove("on");if(TVLT!==LT())tvRefresh()},2500)}
+var TVLT=null;function tvLoad(){if(TVOK)return;TVOK=true;TVLT=LT();var box=$("tvw"),jrow=document.createElement("div");jrow.className="jrow";box.appendChild(jrow);
 /* 国債2年・10年(自前のカード)を先頭に、その下に TradingView のミニ概要(1銘柄=1つの箱)。2列×5段。
    #tv を表示してから作る(隠したまま作ると幅0で黒い箱になる)(TradingView のマークは利用条件のため隠さない) */
 LIVE.tv[0].symbols.forEach(function(x){
  if(/^JGB:/.test(x[0])){var n=x[0].slice(4),a=document.createElement("a");a.className="tvq jq";a.href="https://jp.tradingview.com/symbols/"+x[2]+"/";a.target="_blank";a.rel="noopener";
-  a.innerHTML='<small>'+esc(x[1].replace("日本国債","国債"))+'</small><div class="r"><b id="jgb'+n+'">—</b><span id="jgb'+n+'c"></span></div><em id="jgb'+n+'d"></em>';jrow.appendChild(a);return}
+  a.innerHTML='<small>'+esc(x[1].replace("日本国債","国債")).replace(" 利回り","<i> 利回り</i>")+'</small><div class="r"><b id="jgb'+n+'">—</b><span id="jgb'+n+'c"></span></div><em id="jgb'+n+'d"></em>';jrow.appendChild(a);return}
  /* 読み込むまで・読み込めないときは、うしろの札(.tvp)に日本語の短い名前と状態を出す */
  var c=document.createElement("div");c.className="tvq";c.innerHTML='<div class="tvp"><b>'+esc(x[3]||x[1])+'</b><span>読み込み中…</span></div><div class="tvs tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';box.appendChild(c);
  var ph=c.firstChild,t=c.lastChild,ok=false;
  function bad(){if(!ok)ph.lastChild.textContent=navigator.onLine===false?"オフライン":"表示できません"}
- /* TradingView は作るときの箱の幅で中身を並べるので、幅255pxの決まった大きさで作ってから、箱の幅に合わせて縮める(%指定だと騰落率が切れた) */
- var k=Math.min(1,(c.clientWidth||176)/255),hh=Math.round(c.clientHeight/k);t.style.width="255px";t.style.height=hh+"px";t.style.transform="scale("+k+")";
+ /* TradingView は作るときの箱の大きさで中身を並べるので、せまい箱では幅255pxで作ってから箱の幅に合わせて縮める(%指定だと騰落率が切れた)。高さが100px(縮める前)より低いとグラフが出ない → --tvh */
+ var cw=c.clientWidth||176,k=Math.min(1,cw/255),w=Math.max(255,Math.min(400,Math.floor(cw))),hh=Math.round(c.clientHeight/k);t.style.width=w+"px";t.style.height=hh+"px";t.style.transform="scale("+k+")";
  if(window.MutationObserver)new MutationObserver(function(ms,o){var f=t.querySelector("iframe");if(f){o.disconnect();f.addEventListener("load",function(){ok=true;ph.hidden=true})}}).observe(t,{childList:true,subtree:true});
  setTimeout(bad,15000);
  var sc=document.createElement("script");sc.src="https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js";sc.async=true;sc.onerror=bad;
- sc.textContent=JSON.stringify({symbol:x[0],width:255,height:hh,locale:"ja",dateRange:"1D",colorTheme:LT()?"light":"dark",isTransparent:true,autosize:false,noTimeScale:true,chartOnly:false});t.appendChild(sc)});
+ sc.textContent=JSON.stringify({symbol:x[0],width:w,height:hh,locale:"ja",dateRange:"1D",colorTheme:LT()?"light":"dark",isTransparent:true,autosize:false,noTimeScale:true,chartOnly:false});t.appendChild(sc)});
 jgbLoad()}
 /* 日本国債の利回り(財務省の公表値。前営業日の値。jgb.json は GitHub Actions が平日に更新)。前日比の単位は pt(%ポイント) */
 function jgbLoad(){fetch("jgb.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
  [["2",j.y2,j.p2],["10",j.y10,j.p10]].forEach(function(v){var e=$("jgb"+v[0]);if(!e)return;e.textContent=v[1].toFixed(3)+"%";
   var ch=v[1]-v[2],c=$("jgb"+v[0]+"c");c.className=ch>=0?"up":"dn";c.textContent=(ch>=0?"+":"")+ch.toFixed(3)+"pt";
-  $("jgb"+v[0]+"d").textContent="財務省 "+j.date.slice(5).replace("/","月")+"日"})}).catch(function(){})}
+  $("jgb"+v[0]+"d").textContent="財務省 "+(+j.date.slice(5,7))+"/"+(+j.date.slice(8,10))})}).catch(function(){})}
 function rateTxt(r){var y=1/r;return (y>=100?n0(y):y>=10?y.toFixed(1):y.toFixed(2))+"円"}
 function getJSON(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
 /* 為替レート(国の情報カード用)。1日1回しか変わらないので、開いたときと、1時間以上たって画面に戻ったときだけ取る */
@@ -652,7 +710,7 @@ var D={tot:tot,xs:xs,ms:ms,F:F,FD:FD,ti:ti};
 cinfo(D);
 var pil=fdiOn?'<span><i class="pl"></i>対内直接投資</span>':'';
 /* 箱(モノ)・札束(代金)の説明は出さない(持ち主「直感でわかる」2026-12-21) */
-if(SEL)legend([["輸出","var(--out)"],["輸入","var(--in)"]],pil);else legend([],heatLegend("貿易額 小","大")+pil);
+if(SEL)legend([["輸出","var(--ol)"],["輸入","var(--il)"]],pil);else legend([],heatLegend("貿易額 小","大")+pil);
 /* ---- パネル ---- */
 var top=PL[0],allx=0;cs.forEach(function(k){allx+=xs[k]||0});
 h+=cards([[YR+"年 輸出総額",oku(allx),"o"],["最大の二国間",oku(top.v),"",esc(sn(top.a))+"⇄"+esc(sn(top.b))],["報告国数",cs.length+"か国",""]]);
@@ -681,7 +739,7 @@ h+='<p class="src">日本の預金金利・マネタリーベース: このサ�
 return h}
 /* 一覧の見出し(右に「閉じる/開く」と開閉マーク。閉じた状態は端末に覚える) */
 var COL={};try{COL=JSON.parse(localStorage.getItem("mg-col")||"{}")||{}}catch(e){}
-function lh(id,title,unit){var c=COL[id];return '<div class="lh"><span>'+title+'</span><span class="lhr">'+(c?'':unit)+'<button type="button" class="lx" data-col="'+id+'" aria-expanded="'+!c+'">'+(c?'開く':'閉じる')+'</button></span></div>'}
+function lh(id,title,unit){var c=COL[id];return '<div class="lh"><span>'+title.replace(/(\([^)]*\))$/,'<span style="display:inline-block">$1</span>')+'</span><span class="lhr">'+(c?'':unit)+'<button type="button" class="lx" data-col="'+id+'" aria-expanded="'+!c+'">'+(c?'開く':'閉じる')+'</button></span></div>'}
 function pct(a,b){return (a!=null&&b)?((a/b-1)*100):null}
 /* 国の情報(地図の下のカードと、一覧の行の中で同じもの) */
 function ciBody(k,D){var c=WORLD_TOT.c[k],ti=D.ti,x=D.xs[k],m=D.ms[k],px=c&&ti>0?c.x[ti-1]:null,pm=c&&ti>0?c.m[ti-1]:null,fx=fxOf(k),h="";
@@ -701,7 +759,7 @@ var cs=csrc(k);if(cs)ex.push(cs);
 if(fx)ex.push('為替レート(最新'+(/^\d{4}-\d\d-\d\d/.test(LIVEV.fx.date||"")?' '+(+LIVEV.fx.date.slice(5,7))+'/'+(+LIVEV.fx.date.slice(8,10)):'')+'): 1'+CURJ[fx.c]+' '+fx.y+(fx.ch==null?'':'(前日比 '+(fx.ch>=0?'+':'')+fx.ch.toFixed(2)+'%)'));
 if(ex.length)h+='<p><span>'+ex.join('</span><span>')+'</span></p>';
 return h}
-/* 国の指標(4列×2段)。上段: 政策金利・物価上昇率・失業率・経済成長率、下段: GDP・1人あたりGDP・人口・政府債務。
+/* 国の指標(4列×3段)。1段目: 政策金利・物価上昇率・失業率・経済成長率、2段目から: GDP・1人あたりGDP・人口・政府債務。
    その年の値が無いときは、それより前の最新の値と年を出す。政策金利は、最新の年を見ているときは BIS の最新日の値と日付 */
 var CHINT={x:"輸出: この国が1年間に外国へ売ったモノの金額(米ドル)。国連に各国が報告した値です。前年比はその前の年との比べ。",m:"輸入: この国が1年間に外国から買ったモノの金額(米ドル)。国連に各国が報告した値です。",b:"貿易収支: 輸出から輸入を引いた差。プラスは売った方が多い(黒字)、マイナスは買った方が多い(赤字)。",r:"政策金利: 中央銀行が決める金利で、預金・ローン金利の目安です。",
 cp:"物価上昇率: 消費者物価の前年比です。2%前後が目安で、高いほどお金の価値が早く下がります。",
@@ -780,20 +838,22 @@ function hashC(){var m=/^#c=([^&]*)/.exec(location.hash||"");if(!m)return;var k=
  mfCenter(k)})}
 /* 全画面の地図のまん中をその国に合わせる(拡大率はそのまま。PLACES の位置、なければ国の形の中心) */
 function mfCenter(k){if(!MAP)return;var p=P(k),f=COUNTRIES&&COUNTRIES.filter(function(x){return x.properties.n===EN[k]})[0],c=p?MAP.proj([p[1],p[0]]):f&&isFinite(f.__c[0])?f.__c:null;
- if(c)MAP.svg.call(MAP.zoom.transform,d3.zoomIdentity.translate(MAP.W/2,MAP.H/2).scale(mfK(f)).translate(-c[0],-c[1]));labUpd()}
+ if(c)MAP.svg.call(MAP.zoom.transform,d3.zoomIdentity.translate(MAP.W/2+mfDx(),MAP.H/2).scale(mfK(f)).translate(-c[0],-c[1]));labUpd()}
 /* 一覧から小さい国を選んだときは、その国が見える所(形が40px、または点と名前が出る所)まで近づく */
 function mfK(f){var k=d3.zoomTransform(MAP.svg.node()).k,g=$("globe"),r=Math.max((g.clientWidth||390)/MAP.W,(g.clientHeight||390)/MAP.H);if(!f||!isFinite(f.__n))return k;var S=Math.sqrt(f.__a)*r;if(S*k>=24)return k;return Math.max(k,Math.min(ZMAX,Math.min(40/(S||1e-9),90/(f.__n*r))))}
 /* 選んだ国の情報カード(地図のすぐ下) */
 function cinfo(D){CID=D;var e=$("cinfo"),k=SEL;mapFill();if(!k){e.hidden=true;CIMIN=0;return}
 var pg=cpg(k);if(pg===1&&WK[k]&&WK[k].st===3)wkLoad(k);if(pg===2&&GD[k]&&GD[k].st===3)gdLoad(k);
-e.innerHTML='<div class="ch"><b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="ciw" aria-expanded="'+(pg===1)+'" aria-controls="ciwb">Wikipedia</button><button type="button" id="cit" aria-expanded="'+(pg===2)+'" aria-controls="citb">旅行</button><button type="button" id="cix" aria-label="閉じる">×</button></div><div id="cisw"><div class="cipg">'+ciBody(k,D)+'</div><div class="cipg cwp" id="ciwb">'+wkHTML(k)+'</div><div class="cipg cwp" id="citb">'+gdHTML(k)+'</div></div><div id="cidots" aria-hidden="true">'+[0,1,2].map(function(i){return '<i'+(pg===i?' class="on"':'')+'></i>'}).join("")+'</div>';e.hidden=false;chName();
+phLoad();e.innerHTML='<div class="ch">'+clFlag(k)+'<b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="ciw" aria-expanded="'+(pg===1)+'" aria-controls="ciwb">Wikipedia</button><button type="button" id="cit" aria-expanded="'+(pg===2)+'" aria-controls="citb">旅行</button><button type="button" id="cix" aria-label="閉じる">×</button></div><div id="cisw"><div class="cipg">'+ciBody(k,D)+'</div><div class="cipg cwp" id="ciwb">'+wkHTML(k)+'</div><div class="cipg cwp" id="citb">'+gdHTML(k)+'</div></div><div id="cidots" aria-hidden="true">'+[0,1,2].map(function(i){return '<i'+(pg===i?' class="on"':'')+'></i>'}).join("")+'</div>';e.hidden=false;chName();
 var sw=$("cisw"),ph=sw.firstElementChild.offsetHeight;ciFit();if(window.ResizeObserver){if(!CIRO)CIRO=new ResizeObserver(function(){ciFit()});CIRO.disconnect();CIRO.observe(sw.firstElementChild)}if(pg)sw.scrollLeft=sw.clientWidth*pg;sw.addEventListener("scroll",ciScr,{passive:true})}
 /* 国名は1行に収める(持ち主 2026-12-21「二段になるのが気に食わない」): 入らなければ14pxまで小さくし、全画面なら年(地図の右上に大きく出ている)を隠し、さらに12pxまで。それでも長ければ … */
-function chName(){var b=document.querySelector('#cinfo .ch b'),y=b&&b.nextElementSibling;if(!b)return;b.style.fontSize='';if(y)y.style.display='';var o=function(){return b.scrollWidth>b.clientWidth+1};for(var f=16;f>14&&o();f--)b.style.fontSize=(f-1)+'px';if(o()&&y&&FULL)y.style.display='none';for(f=parseFloat(b.style.fontSize)||16;f>12&&o();f--)b.style.fontSize=(f-1)+'px'}addEventListener('resize',function(){chName()});
+function chName(){var b=document.querySelector('#cinfo .ch b'),y=b&&b.nextElementSibling,g=b&&b.previousElementSibling;if(!b)return;b.style.fontSize='';if(y)y.style.display='';if(g)g.style.display='';var o=function(){b.style.flexShrink=0;var n=b.getBoundingClientRect().width;b.style.flexShrink='';return n>b.getBoundingClientRect().width+.01},f=20,z=function(m){for(;f>m&&o();f--)b.style.fontSize=(f-1)+'px'};z(16);if(o()&&y&&FULL)y.style.display='none';z(12);/* 12px でも入らない国だけ、国旗をしまって14pxから測り直す。2行にはしない(持ち主 2026-12-21) */if(o()&&g){g.style.display='none';f=14;b.style.fontSize='14px';z(12)}}addEventListener('resize',function(){chName()});
 /* Wikipedia・旅行のページの高さは、指標のページの高さまで(指標が短い国でも 150px は取る)。高さを決めないと、長いページのぶんだけ指標のページが下にむだに動く(持ち主の画面 2026-12-21)。
    カードが見えていないとき(全画面でないとき)は高さが 0 で測れないので、指標のページの大きさが変わるたびに測り直す(CIRO) */
 /* 国を切り替えるたびにカードの高さが変わると、地図の箱が伸び縮みしてぐらつく(持ち主 2026-12-21)。カードを開いている間は、いちばん高かった高さ(CIMIN)を保ち、のびることはあっても縮めない。閉じたら 0 に戻す */
-var CIRO=null,CIMIN=0;function ciFit(){var sw=$("cisw"),a=$("ciwb"),b=$("citb");if(!sw||!a||!b)return;var ph=sw.firstElementChild.offsetHeight;if(ph>0){if(ph>CIMIN)CIMIN=ph;var h=Math.max(CIMIN,231),v=h+"px";/* 231 = いちばん多い国の高さ。これより低い国でも同じ高さにして、切り替えで動かないようにする */if(sw.style.minHeight!==v)sw.style.minHeight=v;if(a.style.maxHeight!==v)a.style.maxHeight=b.style.maxHeight=v}}
+/* 高さの下限(ciBase)は、指標が全部そろう日本のカードを見えない所に作って測る(幅ごとに1回)。ほとんどの国がこの高さに収まるので、切り替えても動かない */
+var CIBW=0,CIBH=0;function ciBase(sw){var w=sw.clientWidth;if(!w||!FULL||!CID)return 231;if(CIBW===w)return CIBH;var d=document.createElement("div");d.className="cipg";d.style.cssText="position:absolute;left:0;top:0;visibility:hidden;width:"+w+"px";try{d.innerHTML=ciBody("日本",CID);$("cinfo").appendChild(d);CIBH=Math.max(231,d.offsetHeight);CIBW=w}catch(e){CIBH=231}d.remove();return CIBH}
+var CIRO=null,CIMIN=0;function ciFit(){var sw=$("cisw"),a=$("ciwb"),b=$("citb");if(!sw||!a||!b)return;var ph=sw.firstElementChild.offsetHeight;if(ph>0){if(ph>CIMIN)CIMIN=ph;var h=Math.max(CIMIN,ciBase(sw)),v=h+"px";if(sw.style.minHeight!==v)sw.style.minHeight=v;if(a.style.maxHeight!==v)a.style.maxHeight=b.style.maxHeight=v}}
 /* 横にすべらせたとき: 2ページ目に入りかけたら Wikipedia を読み始め、止まったページを覚える(WKO) */
 var CIR=0;
 function ciScr(){if(CIR)return;CIR=requestAnimationFrame(function(){CIR=0;var sw=$("cisw"),k=SEL;if(!sw||!k)return;var w=sw.clientWidth||1,x=sw.scrollLeft;
@@ -810,7 +870,7 @@ function wkUrl(t){return "https://ja.wikipedia.org/wiki/"+encodeURIComponent(Str
    Wikipedia のページを開いたときだけ1回読む。画像はアプリに置かず、Commons の縮小画像をそのとき読む。写真と、作者の表示が要る国旗は、写真の下の1行に作者と決まり(リンク)を必ず出す。
    1回読み直しても読めなかった画像は PHBAD に覚えて、その画像と出典ごと出さない(写真が読めなければ国旗だけ、国旗も読めなければ文だけ) */
 var PH={st:-1,c:null},PHBAD={},PHRT={};
-function phLoad(){if(PH.st===0||PH.st===1)return;PH.st=0;fetch("wkphoto.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j||typeof j.c!=="object"||!j.c)throw 0;PH={st:1,c:j.c};if(SEL)wkShow(SEL);clFlags()}).catch(function(){PH.st=3})}
+function phLoad(){if(PH.st===0||PH.st===1)return;PH.st=0;fetch("wkphoto.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j||typeof j.c!=="object"||!j.c)throw 0;PH={st:1,c:j.c};if(SEL){wkShow(SEL);var s=document.querySelector("#cinfo .ch>span.clf");if(s){s.outerHTML=clFlag(SEL);chName()}}clFlags()}).catch(function(){PH.st=3})}
 function phOk(x){return x&&typeof x==="object"&&/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(x.u)&&/^https:\/\/commons\.wikimedia\.org\//.test(x.f||"")&&x.l&&!PHBAD[x.u]?x:null}
 function phCr(t,x){var lu=/^https?:\/\//.test(x.lu||"")?String(x.lu).replace(/^http:/,"https:"):x.f;
  return '<span><b>'+t+':</b><a href="'+esc(x.f)+'" target="_blank" rel="noopener">'+esc(x.a||"Wikimedia Commons")+'</a><i>/</i><a class="l" href="'+esc(lu)+'" target="_blank" rel="noopener">'+esc(x.l)+' ›</a></span>'}
@@ -881,7 +941,7 @@ if(off){var d=$("panel").getBoundingClientRect().top-a;if(d)window.scrollBy(0,d)
 /* 国を選ぶ(同じ国をもう一度で外す)。一覧から選んだときは地図をその国へ寄せる */
 /* 地図で国を選んだとき: カードの下端が下のバーに隠れる・画面の外になるときだけ、カード全体が見える所まで動かす
    (上端はヘッダーと年のゲージより下に。カードの方が高いときは上端を合わせる) */
-function fitCard(el){if(FULL)return;var e=el&&el.nodeType?el:$("cinfo");if(!e||e.hidden)return;var q=$("pg2i");if(q.contains(e)&&getComputedStyle(q).position==="absolute"){var a=e.getBoundingClientRect(),b=q.getBoundingClientRect(),dd=a.bottom+6-b.bottom;if(dd>0){dd=Math.min(dd,a.top-b.top-6);if(dd>0)q.scrollBy({top:dd,behavior:smooth()})}return}var r=e.getBoundingClientRect(),dk=$("dock"),bot=dk&&getComputedStyle(dk).position==="fixed"?dk.getBoundingClientRect().top:window.innerHeight,
+function fitCard(el){if(FULL)return;var e=el&&el.nodeType?el:$("cinfo");if(!e||e.hidden)return;var q=$("pg2i");if(q.contains(e)&&getComputedStyle(q).position==="absolute"){var a=e.getBoundingClientRect(),b=q.getBoundingClientRect(),dd=a.bottom+6-b.bottom;if(dd>0){dd=Math.min(dd,a.top-b.top-6);if(dd>0)q.scrollBy({top:dd,behavior:smooth()})}return}var r=e.getBoundingClientRect(),dk=$("dock"),bot=dk&&getComputedStyle(dk).position==="fixed"&&dk.getBoundingClientRect().top>window.innerHeight/2?dk.getBoundingClientRect().top:window.innerHeight,
 yb=$("yrbar"),top=Math.max(document.querySelector("header").getBoundingClientRect().bottom,yb&&!yb.hidden&&getComputedStyle(yb).position==="sticky"?yb.getBoundingClientRect().bottom:0),d=r.bottom+6-bot;
 if(d<=0)return;d=Math.min(d,r.top-top-6);if(d>0)window.scrollBy({top:d,behavior:smooth()})}
 /* 一覧の行から選んだときは、開いた行(中のカード)が下のバーに隠れるときだけ同じように動かす */
@@ -927,6 +987,13 @@ function clOpen(){if(!FULL||!MAP)return;if(PLAYT)stopPlay();var d=$("cl");if(!d)
 document.addEventListener("error",function(ev){var t=ev.target;if(!t||t.tagName!=="IMG"||!t.hasAttribute("data-clf"))return;if(!t.getAttribute("data-rt")){t.setAttribute("data-rt","1");var u=(t.getAttribute("src")||"").split("?")[0];setTimeout(function(){t.src=u+"?r=1"},1500);return}t.style.visibility="hidden"},true);
 $("clo").addEventListener("click",clOpen);
 $("mfx").addEventListener("click",function(){/* 国を選んでいるときは、まず全画面の地図に戻る(持ち主 2026-12-21) */if(SEL){SEL=null;WKO=null;render();return}mfClose()});$("tvr").addEventListener("click",tvRefresh);
+/* 画面の色(#thb → #thp) */
+(function(){var b=$("thb"),p=$("thp");function show(){[].forEach.call(p.children,function(x){x.setAttribute("aria-pressed",String(x.dataset.th===mgT.cur()))})}
+function off(f){if(p.hidden)return;p.hidden=true;b.setAttribute("aria-expanded","false");if(f)b.focus({preventScroll:true})}
+b.addEventListener("click",function(){if(!p.hidden){off();return}show();var r=b.getBoundingClientRect();p.style.top=Math.round(r.bottom+8)+"px";p.style.right=Math.max(8,Math.round(document.documentElement.clientWidth-r.right-34))+"px";p.hidden=false;b.setAttribute("aria-expanded","true")});
+p.addEventListener("click",function(e){var x=e.target.closest("button");if(!x)return;mgT.set(x.dataset.th);show();ltGo();if(TVOK&&TVLT!==LT())tvRefresh();setTimeout(function(){off(true)},220)});
+document.addEventListener("pointerdown",function(e){if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target))off()},true);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")off(true)});addEventListener("resize",function(){off()});document.addEventListener("scroll",function(){off()},{passive:true,capture:true})})();
 $("mfo").addEventListener("click",function(){mfOpen()});
 addEventListener("popstate",function(){if(FULL)mfClose(true)});
 addEventListener("keydown",function(e){if(e.key==="Escape"&&FULL&&!($("cl")&&$("cl").open))mfClose()});
@@ -959,7 +1026,7 @@ function wxDays(srf,week,c10,st){var D={},g=function(t){var d=t.slice(0,10);retu
 /* マーク: 晴・曇・雨・雪・雷。「晴時々曇」は大きい晴+小さい曇、「後」は間に ▸ */
 var WXI={s:'<circle cx="12" cy="12" r="5" fill="#ffb52e"/><g stroke="#ffb52e" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></g>',
 c:'<path d="M7 18.5a4.3 4.3 0 0 1-.3-8.6A5.6 5.6 0 0 1 17.4 11a3.8 3.8 0 0 1-.2 7.5z" fill="var(--wxc)"/>',
-r:'<path d="M7 14.5a3.9 3.9 0 0 1-.3-7.8A5.4 5.4 0 0 1 17 7.7a3.4 3.4 0 0 1-.1 6.8z" fill="var(--wxc)"/><path d="M8.4 17l-1.2 3.6M12.4 17l-1.2 3.6M16.4 17l-1.2 3.6" stroke="#3f9bff" stroke-width="2" stroke-linecap="round"/>',
+r:'<path d="M7 14.5a3.9 3.9 0 0 1-.3-7.8A5.4 5.4 0 0 1 17 7.7a3.4 3.4 0 0 1-.1 6.8z" fill="var(--wxc)"/><path d="M8.4 17l-1.2 3.6M12.4 17l-1.2 3.6M16.4 17l-1.2 3.6" stroke="var(--wxr,#3f9bff)" stroke-width="2" stroke-linecap="round"/>',
 y:'<path d="M7 13.5a3.9 3.9 0 0 1-.3-7.8A5.4 5.4 0 0 1 17 6.7a3.4 3.4 0 0 1-.1 6.8z" fill="var(--wxc)"/><g fill="#8fd3ff"><circle cx="8" cy="17" r="1.5"/><circle cx="12.3" cy="19.6" r="1.5"/><circle cx="16.4" cy="17" r="1.5"/></g>'};
 function wxK(s){var o=[],m,re=/晴|曇|くもり|霧|雨|雷|みぞれ|雪/g;while(m=re.exec(s)){var k=m[0]==="晴"?"s":m[0]==="雪"||m[0]==="みぞれ"?"y":m[0]==="雨"||m[0]==="雷"?"r":"c";if(o.indexOf(k)<0)o.push(k)}return o}
 function wxSvg(k,c){return '<svg viewBox="0 0 24 24" class="'+(c||"")+'" aria-hidden="true">'+(WXI[k]||WXI.c)+'</svg>'}
@@ -974,7 +1041,7 @@ function wxLocHTML(){var L=WX.see||WX.me,T=WX.t,sel='<label class="wxs"><span>�
  var c=T&&T.c[L.c],o=c&&WX.o[c[1]],h='<section class="wxl"><div class="wxh"><h3>'+esc(L.n||(c?c[0]:""))+(c&&String(L.n||c[0]).slice(-c[0].length)!==c[0]?'<small>'+esc(c[0])+'</small>':"")+'</h3>'+(WX.see&&WX.me?'<button type="button" id="wxbk">'+esc(WX.me.n)+'に戻る</button>':"")+'</div>';
  if(!o&&WX.te)h+='<p class="pgn">地域の表を読み込めませんでした。<button type="button" class="wxr" data-wxr>もう一度</button></p>';else if(!o||o.st===0)h+='<p class="pgn">読み込み中…</p>';else if(o.st!==1)h+='<p class="pgn">予報を読み込めませんでした。<button type="button" class="wxr" data-wxr>もう一度</button></p>';
  else{var d=wxDays(o.j[0],o.j[1],L.c,c[2]),t=d[0];if(!t)h+='<p class="pgn">予報がまだ出ていません。</p>';else{
- h+='<div class="wxt">'+wxIc(t.w)+'<div><p class="wxx"><b>'+wxDn(t.d).n+'</b> '+esc(t.x||wxTx(t.w))+'</p><p class="wxy">'+wxT(t.hi,"hi")+(t.lo==null?'':' / '+wxT(t.lo,"lo"))+'<span class="pp">降水 '+(t.p==null?"—":t.p+"%")+'</span></p></div></div>'+wxHours(L.c)+
+ h+='<div class="wxt">'+wxIc(t.w)+'<div><p class="wxx"><b>'+wxDn(t.d).n+'</b> '+esc(t.x||wxTx(t.w))+'</p><p class="wxy">'+(t.hi==null?'':wxT(t.hi,"hi")+(t.lo==null?'':' / '+wxT(t.lo,"lo")))+'<span class="pp">降水 '+(t.p==null?"—":t.p+"%")+'</span></p></div></div>'+wxHours(L.c)+
  '<div class="wxw">'+d.map(function(x){var n=wxDn(x.d);return '<div class="wd'+n.k+'"><b>'+n.n+'</b><small>'+n.w+'</small>'+wxIc(x.w)+wxT(x.hi,"hi")+wxT(x.lo,"lo")+'<span class="pp">'+(x.p==null?"—":x.p+"%")+'</span></div>'}).join("")+'</div>'}
  h+='<p class="wxn">'+esc(o.j[0].publishingOffice||"気象庁")+' '+wxHm(o.j[0].reportDatetime)+' 発表。上の段が最高、下の段が最低気温、いちばん下が降水確率です。</p>'}
  return h+'<div class="wxb">'+sel+'</div></section>'}
@@ -991,7 +1058,7 @@ var WXM=null;function wxMap(){if(WXM)return WXM;var f=COUNTRIES&&COUNTRIES.filte
 function wxNatHTML(){var N=WX.nat,h='<section class="wxa"><div class="wxh"><h3>全国の天気</h3>';if(!N)return h+'</div><p class="pgn">'+(WX.err?'予報を読み込めませんでした。<button type="button" class="wxr" data-wxr>もう一度</button>':"読み込み中…")+'</p></section>';
  var M=wxMap(),by={};N.forEach(function(x){by[x.officeCode]=x});var all=WXC.map(function(c){var x=by[c[2]];return x?wxDays(x.srf,x.week,c[1],""):[]}),ds=[];all.forEach(function(a){a.forEach(function(x){if(ds.indexOf(x.d)<0)ds.push(x.d)})});ds=ds.sort().slice(0,7);if(WX.day>=ds.length)WX.day=0;var D=ds[WX.day];
  h+='</div><div class="wxd" role="group" aria-label="日にち">'+ds.map(function(d,i){var n=wxDn(d);return '<button type="button" data-wd="'+i+'" aria-pressed="'+(i===WX.day)+'" class="'+n.k.trim()+'">'+n.n+'<small>'+n.w+'</small></button>'}).join("")+'</div>';
- var it=WXC.map(function(c,i){var x=all[i].filter(function(y){return y.d===D})[0],q=M&&M.p[i];return '<button type="button" class="wxp" data-wc="'+i+'"'+(q?' style="left:'+(q[2]/M.W*100).toFixed(2)+'%;top:'+(q[3]/M.H*100).toFixed(2)+'%"':'')+'><b>'+c[0]+'</b>'+(x?wxIc(x.w):"")+'<span>'+(x?wxT(x.hi,"hi")+(x.lo==null?'':'<em>/</em>'+wxT(x.lo,"lo")):"—")+'</span></button>'}).join("");
+ var it=WXC.map(function(c,i){var x=all[i].filter(function(y){return y.d===D})[0],q=M&&M.p[i];return '<button type="button" class="wxp" data-wc="'+i+'"'+(q?' style="left:'+(q[2]/M.W*100).toFixed(2)+'%;top:'+(q[3]/M.H*100).toFixed(2)+'%"':'')+'><b>'+c[0]+'</b>'+(x?wxIc(x.w):"")+'<span>'+(x?(x.hi==null?'':wxT(x.hi,"hi")+(x.lo==null?'':'<em>/</em>'+wxT(x.lo,"lo"))):"—")+'</span></button>'}).join("");
  h+=M?'<div class="wxmap"><svg viewBox="0 0 '+M.W+' '+M.H+'" aria-hidden="true"><path d="'+M.a+'"/><path d="'+M.b+'"/><path class="fr" d="M8 34H112V118H8z"/></svg>'+it+'</div>':'<div class="wxgr">'+it+'</div>';
  return h+'<p class="wxn">地点を押すと、その地域の予報が出ます。気象庁 '+wxHm(N[0]&&N[0].srf&&N[0].srf.reportDatetime)+' 発表</p></section>'}
 function wxShow(){if(PG!==3)return;var b=$("wxb"),y=b.scrollTop,q=b.querySelector(".wxq"),x=q?q.scrollLeft:0,a=document.activeElement,id=a&&b.contains(a)?a.id||"":"";if(id==="wxsel"&&WX.sf)return;
@@ -1024,7 +1091,7 @@ function vidRender(){var j=VD.j,q=VD.q.trim(),ss=Array.isArray(j.s)?j.s:[],G=Arr
  function up(e){return !!e.nx&&String(e.d||"")>now}
  function cnt(se,E){var a=E.filter(function(e){return !up(e)});return se.g==="asa"?a.filter(function(e){return e.no}).length:a.length}
  function tile(o,n){var e=o.e,d=/^(\d{4})-(\d\d)-(\d\d)$/.exec(e.d||""),YT=/^[\w-]{11}$/.test(e.yt||""),im=e.i?j.img+vidId(e)+'/'+e.i:YT?'https://i.ytimg.com/vi/'+e.yt+'/mqdefault.jpg':'';
-  return '<li><button type="button" data-n="'+n+'"'+(e.u||e.yt||o.se.w&&o.se.w[0]?'':' disabled')+'><span class="vth">'+(im?'<img class="a" src="'+esc(im)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'"><img class="b" alt="" decoding="async" referrerpolicy="no-referrer">':'<span class="vph0">'+esc(o.se.n)+'</span>')+(up(e)?'<span class="vnx">'+(d?(+d[2])+'/'+(+d[3])+' ':'')+'放送予定</span>':e.nx&&e.d===now?'<span class="vnx">きょう放送</span>':'')+(e.no?'<span class="vno">第'+esc(e.no)+'回</span>':'')+vwBar(e)+'<span class="vgo">'+(e.yt?'▶ もう1回で再生':e.u?'▶ もう1回で NHK':'もう1回で 有料の配信へ')+'</span></span><span class="vtt">'+esc(e.t)+'</span>'+(d||e.c?'<span class="vdt">'+(e.c?esc(e.c)+(d?' ・ ':''):'')+(d?(+d[1])+'/'+(+d[2])+'/'+(+d[3]):'')+pay(e)+'</span>':'')+'</button></li>'}
+  return '<li><button type="button" data-n="'+n+'"'+(e.u||e.yt||o.se.w&&o.se.w[0]?'':' disabled')+'><span class="vth">'+(im?'<img class="a" src="'+esc(im)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'"><img class="b" alt="" decoding="async" referrerpolicy="no-referrer">':'<span class="vph0">'+esc(o.se.n)+'</span>')+(up(e)?'<span class="vnx">'+(d?(+d[2])+'/'+(+d[3])+' ':'')+'放送予定</span>':e.nx&&e.d===now?'<span class="vnx">きょう放送</span>':'')+(e.no?'<span class="vno">'+(/^\d+$/.test(e.no)?'第'+esc(e.no)+'回':esc(e.no))+'</span>':'')+vwBar(e)+'<span class="vgo">'+(e.yt?'▶ もう1回で再生':e.u?'▶ もう1回で NHK':'もう1回で 有料の配信へ')+'</span></span><span class="vtt">'+esc(e.t)+'</span>'+(d||e.c?'<span class="vdt">'+(e.c?esc(e.c)+(d?' ・ ':''):'')+(d?(+d[1])+'/'+(+d[2])+'/'+(+d[3]):'')+pay(e)+'</span>':'')+'</button></li>'}
  /* 日付のあとに、見るのに何がいるか(持ち主の希望 2026-12-20): NHK の回は、放送から7日までは NHK ONE の見逃し配信(ログインがいる・受信契約があれば無料)、それより前は有料の配信。YouTube・放送前の回には付けない */
  function pay(e){if(e.yt||JK||!e.d||up(e)||e.nx)return "";var t=Date.parse(e.d+"T00:00:00+09:00");if(!isFinite(t))return "";return (Date.now()-t)<8*864e5&&e.u?'<small class="vpy">(見逃し配信中)</small>':""}
  function links(se){var wl=[],seen={};(Array.isArray(se.w)?se.w:[]).forEach(function(x){var u=String(x.u||"");if(/^https:\/\/www\.youtube\.com\//.test(u)){if(!seen.yt){seen.yt=1;wl.push('<a href="'+esc(u)+'" target="_blank" rel="noopener">YouTube で見る ›</a>')}return}var n=/nhk-ondemand\.jp/.test(u)?"昔の回(有料)":/web\.nhk\//.test(u)&&!/\/ep\//.test(u)&&(se.ep||[]).some(function(e){return e.u})?"最近の回":"";/* だれでも分かる言葉に(持ち主「オンデマンドって? 万人でも分かる言葉に」2026-12-20)。サービスの名前は読み上げ・長押しの説明に残す */if(n&&!seen[n]&&/^https:\/\//.test(u)){seen[n]=1;var ti=n==="最近の回"?"最近の回を NHK ONE(見逃し配信)で見る":"昔の回を NHKオンデマンド(有料の配信)で見る";wl.push('<a href="'+esc(u)+'" target="_blank" rel="noopener" title="'+ti+'" aria-label="'+ti+'">'+n+' ›</a>')}});return wl.join("")}
@@ -1108,7 +1175,7 @@ window.addEventListener("message",function(ev){if(!/^https:\/\/www\.youtube(-noc
 function vidOpen(o){var e=o.e;if(e.yt&&/^[\w-]{11}$/.test(e.yt)){vidBig(o);return}var u=vidUrl(o);if(!u){vidBig(o);return}vwSet(vwKey(e),1);VWC=vwAll();if(VDSH===VD)vidRender();var a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
 /* 2回目のタップ: アプリの中の大きい画面。NHK 公式の YouTube 動画があれば再生、なければ その回の写真を大きく動かして「NHK公式で見る」 */
 var VPB=0;function vidBig(o){var e=o.e;if(e.yt&&/^[\w-]{11}$/.test(e.yt)){vpOpen(e.yt,e.t);return}vpClose();var u=vidUrl(o),id=vidId(e),L=e.i?[e.i].concat((Array.isArray(e.p)?e.p:[]).filter(function(x){return x&&x!==e.i})).map(function(x){return VD.j.img+id+'/'+x}):[],d=/^(\d{4})-(\d\d)-(\d\d)$/.exec(e.d||"");
- var w=document.createElement("div");w.id="vp";w.innerHTML='<div class="vpb" role="dialog" aria-label="'+esc(e.t)+'"><div class="vph"><b>'+(e.no?'第'+esc(e.no)+'回 ':'')+esc(e.t)+'</b>'+(u?'<button type="button" class="mgsh" id="vpsh" aria-label="共有">'+SHV+'</button>':'')+'<button type="button" id="vpx" aria-label="閉じる">×</button></div><div class="vpf">'+(L.length?'<img class="a" src="'+esc(L[0])+'" alt="" referrerpolicy="no-referrer"><img class="b" alt="" referrerpolicy="no-referrer">':'<span class="vph0" style="position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:700">'+esc(o.se.n)+'</span>')+(u?'<a class="vpplay" href="'+esc(u)+'" target="_blank" rel="noopener" aria-label="NHK の公式ページで再生"><i>▶</i><span>NHK の公式ページで再生</span></a>':'')+'</div><div class="vpm"><span>'+esc(o.se.n)+(d?' ・ '+(+d[1])+'/'+(+d[2])+'/'+(+d[3])+' 放送':'')+'<br>'+(/nhk-ondemand/.test(u)?'昔の回は、NHK の有料の配信(NHKオンデマンド)で見られます。':'NHK ONE で再生し、プレーヤーの全画面ボタンで大きく見られます(ログインが必要。新しい回は放送後しばらく無料、前の回は NHK オンデマンド)。')+'</span>'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">NHK公式で見る ›</a>':'')+'</div></div>';
+ var w=document.createElement("div");w.id="vp";w.innerHTML='<div class="vpb" role="dialog" aria-label="'+esc(e.t)+'"><div class="vph"><b>'+(e.no?(/^\d+$/.test(e.no)?'第'+esc(e.no)+'回 ':esc(e.no)+' '):'')+esc(e.t)+'</b>'+(u?'<button type="button" class="mgsh" id="vpsh" aria-label="共有">'+SHV+'</button>':'')+'<button type="button" id="vpx" aria-label="閉じる">×</button></div><div class="vpf">'+(L.length?'<img class="a" src="'+esc(L[0])+'" alt="" referrerpolicy="no-referrer"><img class="b" alt="" referrerpolicy="no-referrer">':'<span class="vph0" style="position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:700">'+esc(o.se.n)+'</span>')+(u?'<a class="vpplay" href="'+esc(u)+'" target="_blank" rel="noopener" aria-label="NHK の公式ページで再生"><i>▶</i><span>NHK の公式ページで再生</span></a>':'')+'</div><div class="vpm"><span>'+esc(o.se.n)+(d?' ・ '+(+d[1])+'/'+(+d[2])+'/'+(+d[3])+' 放送':'')+'<br>'+(/nhk-ondemand/.test(u)?'昔の回は、NHK の有料の配信(NHKオンデマンド)で見られます。':'NHK ONE で再生し、プレーヤーの全画面ボタンで大きく見られます(ログインが必要。新しい回は放送後しばらく無料、前の回は NHK オンデマンド)。')+'</span>'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">NHK公式で見る ›</a>':'')+'</div></div>';
  document.body.appendChild(w);w.addEventListener("click",function(ev){if(ev.target.closest("#vpsh")){mgShare({title:e.t,text:(e.no?'第'+e.no+'回 ':'')+e.t,url:u});return}if(ev.target===w||ev.target.closest("#vpx"))vpClose()});
  if(L.length>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var k=0,A=w.querySelector("img.a"),B=w.querySelector("img.b");VPB=setInterval(function(){if(!w.isConnected){clearInterval(VPB);return}k=(k+1)%L.length;var nx=new Image();nx.referrerPolicy="no-referrer";nx.onload=function(){var sh=A.classList.contains("b")?A:B,hi=sh===A?B:A;sh.src=L[k];sh.classList.remove("b");hi.classList.add("b")};nx.src=L[k]},3000)}}
 $("vidb").addEventListener("input",function(e){if(e.target.id!=="vq")return;VD.q=e.target.value;var p=e.target.selectionStart;vidRender();var n=$("vq");n.focus();try{n.setSelectionRange(p,p)}catch(x){}});
@@ -1118,7 +1185,7 @@ function vpOpen(id,t){vpClose();var d=document.createElement("div");d.id="vp";d.
  VWY={id:id,f:0,du:0,sv:0,ct:0,ps:vpPos(id)};vwSet(id,.03);var fr=$("vpi"),n=0,say=function(){try{fr.contentWindow.postMessage(JSON.stringify({event:"listening",id:"vpi",channel:"widget"}),"https://www.youtube-nocookie.com")}catch(x){}};fr.addEventListener("load",say);VWY.iv=setInterval(function(){if(!fr.isConnected||++n>8){clearInterval(VWY.iv);return}say()},1500)}
 function vpClose(){clearInterval(VPB);var d=$("vp");if(d)d.remove();if(VWY.id){clearInterval(VWY.iv);if(VWY.ct>0)vpPosSet(VWY.id,VWY.ct,VWY.du);if(VWY.f>0)vwSet(VWY.id,VWY.f>.93?1:VWY.f);VWY={id:"",f:0};VWC=vwAll();if(VDSH===VD&&VD.st===1){var y=$("vidb").scrollTop;vidRender();$("vidb").scrollTop=y}}}
 $("zin").addEventListener("click",function(){zoom(.6)});$("zout").addEventListener("click",function(){zoom(1.6)});
-/* 下のバー(親指の届くところ): 地図(いちばん上へ。上にいるときは地図を全体に戻す)・国一覧・先端技術ウォッチ */
+/* 下のバー(親指の届くところ): 世界・天気・映像・実況・ニュース */
 function smooth(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}
 /* iPhone のホーム画面アプリは、ページが縦に動かないと画面の高さを時計の所の分だけ短く数える(下に空きができて中身がはみ出す)。
    そのときだけ本当の画面の高さ(screen.height)を --vhp に入れ、body・全画面の重ね画面の高さに使う */
@@ -1356,8 +1423,8 @@ try{ret=sessionStorage.getItem("mg-ret")}catch(e){}
 if(ret)return; // 記事から戻って読み直したとき
 var STEPS=[
  {s:"#globe",t:"地図をタップすると全画面で動かせます。"},
- {s:"#pgt",t:"上のタブで 世界・天気・映像・実況 を切り替えます。"},
- {s:"#twl",t:"下のボタンでニュースを開きます。"}];
+ {s:"#pgt",t:"ここで 世界・天気・映像・実況 を切り替えます。"},
+ {s:"#twl",t:"ここからニュースを開きます。"}];
 var $=function(s){return document.querySelector(s)};
 var vis=function(el){if(!el)return false;var r=el.getBoundingClientRect();return r.width>0&&r.height>0};
 function busy(){var b=document.body.classList;
@@ -1371,12 +1438,12 @@ function show(){
  document.head.insertAdjacentHTML("beforeend",'<style id="mgi-css">'+
  '#mgi{position:fixed;inset:0;z-index:80;touch-action:none}#mgi.nt{background:rgba(0,0,0,.6)}'+
  '#mgi .mgs{position:fixed;box-sizing:border-box;border:2px solid var(--acc);border-radius:14px;box-shadow:0 0 0 200vmax rgba(0,0,0,.6);pointer-events:none;transition:top .25s,left .25s,width .25s,height .25s}'+
- '#mgi .mgc{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:calc(100% - 40px);max-width:340px;padding:16px 16px 12px;border-radius:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.45)}'+
+ '#mgi .mgc{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:calc(100% - 40px);max-width:340px;padding:16px 16px 12px;border-radius:22px;background:var(--card);color:var(--ink)}'+
  '#mgi .mgn{margin:0 0 4px;font-size:12px;font-weight:700;color:var(--sub)}'+
  '#mgi h2{margin:0;font-size:15px;line-height:1.55;font-weight:700;outline:0}'+
  '#mgi .mgf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}'+
  '#mgi .mgk{font-size:13px;color:var(--sub);padding:8px 6px;margin-left:-6px}'+
- '#mgi .mgx{font-size:14px;font-weight:700;padding:9px 20px;border-radius:10px;background:var(--acc);color:#fff}'+
+ '#mgi .mgx{font-size:14px;font-weight:700;padding:9px 20px;border-radius:999px;background:var(--acc);color:var(--on-acc)}'+
  '@media(prefers-reduced-motion:reduce){#mgi .mgs{transition:none}}</style>');
  W=document.createElement("div");W.id="mgi";
  W.innerHTML='<div class="mgs" aria-hidden="true"></div><div class="mgc" role="dialog" aria-modal="true" aria-labelledby="mgiH">'+
