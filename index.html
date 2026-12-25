@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>〜ただの暇つぶし〜</title>
-<script>window.MG_V=187;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */</script>
+<script>window.MG_V=188;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */</script>
 <style>
 /* 見た目の作り直し(2026-12-24)。考え方は1つ: 題名「〜ただの暇つぶし〜」の「〜」を波にして、全部の画面の印にする。
    - ページごとに帯の色(--hd)があり、ヘッダーから見出しまでその1色。帯の下のふちは波(--wave)。世界=海、天気=空、映像=劇場の幕、実況=夜のゲーム、ニュース=墨。
@@ -278,7 +278,7 @@ main{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:0;mar
 .tvq .tvs{pointer-events:none}.tvq .tvl{display:block;position:absolute;inset:0;z-index:1;-webkit-tap-highlight-color:transparent}.tvq .tvl:active{background:rgba(127,160,165,.16)}
 #tv{padding:2px 6px 0}#tvr{right:10px;top:27px}
 #pg2{position:absolute;left:0;right:0;top:100%;height:100%}#pg2i{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch;padding:0 var(--px) 14px}
-#vdots{position:absolute;right:2px;top:50%;z-index:2;display:flex;flex-direction:column;gap:4px;transform:translateY(-50%);pointer-events:none}#vdots i{width:4px;height:4px;border-radius:2px;background:var(--line)}#vdots i.on{height:12px;background:var(--pt)}
+#vdots{position:absolute;right:2px;top:50%;z-index:2;display:flex;flex-direction:column;gap:4px;transform:translateY(-50%);pointer-events:none}#vdots i{width:4px;height:4px;border-radius:2px;background:var(--line);transition:height .2s,background-color .2s}#vdots i.on{height:12px;background:var(--pt)}
 /* 天気・映像・実況は、地図・相場の上にかぶせる */
 body.pgv #gwrap,body.pgv #pw{visibility:hidden;transition:visibility 0s linear .24s}#pvid{position:fixed;left:0;right:0;top:var(--pgt,0px);bottom:var(--pgb,0px);height:var(--pgh,auto);z-index:6;background:var(--bg);visibility:hidden;opacity:0;transition:opacity .18s ease,visibility 0s linear .18s}body.pgv:not(.mfull) #pvid{visibility:visible;opacity:1;transition:opacity .18s ease}
 #pvid>.pin{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:0 var(--px) 16px;}
@@ -687,15 +687,30 @@ if(window.MutationObserver)new MutationObserver(pgInert).observe(document.body,{
 function pgSet(){var n=PG;$("wxb").hidden=n!==3;$("vidb").hidden=n===3;if(n===3){if(PLAYT)stopPlay();pgEdge();$("pvid").setAttribute("aria-label","天気");wxOpen()}else if(n>=1){if(PLAYT)stopPlay();pgEdge();$("pvid").setAttribute("aria-label",VDS[n-1].ti);if(VD!==VDS[n-1]){VD=VDS[n-1];$("pvid").setAttribute("aria-label",VD.ti);$("vidb").scrollTop=0}vidInit()}document.body.classList.toggle("pgv",n>=1);document.documentElement.setAttribute("data-pg",n);pgInert();pgBtn()}
 function pwFit(){var w=$("pw"),t=$("tv"),g=$("pg2");if(!w||!g)return;if(getComputedStyle(g).position!=="absolute"){g.style.top=g.style.height="";return}var y=Math.max(w.clientHeight,t.offsetHeight)+"px";g.style.top=y;w.style.setProperty("--pwh",y);g.style.height=w.clientHeight+"px"}
 /* 相場(上)⇄ 一覧(下)。開いたときはいつも相場から(持ち主「開くと2ページ目から始まる」2026-12-20)。
-   前はふつうのスクロール+吸い付きだったので、少しだけ動いて戻る・箱の上では動かない、が起きた(持ち主 2026-12-24)。今は指が 14px 動いたらめくる。横の動き・一覧の途中では何もしない */
+   前はふつうのスクロール+吸い付きだったので、少しだけ動いて戻る・箱の上では動かない、が起きた(持ち主 2026-12-24)。そのあと、14px 動いたらパッとめくる形にしたら「もう少しスクロール感がほしい」(2026-12-26)。
+   今は指に付いて動き、離すと勢いのまま、どちらかのページにぴったり止まる(途中では止まらない)。相場を上へ引いて一覧の頭まで来たら、そのまま一覧の続きが動く。横の動き・一覧の途中・相場を下へ引いたときは何もしない */
 var PW2=false;
-function pwGo(n,q){var w=$("pw"),i=$("pg2i");n=!!n;if(n===PW2)return;PW2=n;if(q){w.classList.add("q");setTimeout(function(){w.classList.remove("q")},60)}if(n&&!q)i.scrollTop=0;w.classList.toggle("p2",n);var d=$("vdots").children;d[0].className=n?"":"on";d[1].className=n?"on":""}
+function pwDot(n){var d=$("vdots").children;d[0].className=n?"":"on";d[1].className=n?"on":""}
+function pwY(y,ms){[$("tv"),$("pg2")].forEach(function(e){e.style.transition=ms==null?"":ms?"transform "+ms+"ms cubic-bezier(.22,.7,.3,1)":"none";e.style.transform=y==null?"":"translate3d(0,"+y+"px,0)"})}
+function pwGo(n,q){var w=$("pw"),i=$("pg2i");n=!!n;if(n===PW2)return;PW2=n;pwY();if(q){w.classList.add("q");setTimeout(function(){w.classList.remove("q")},60)}if(n&&!q)i.scrollTop=0;w.classList.toggle("p2",n);pwDot(n)}
 (function(){var w=$("pw"),i=$("pg2i"),s=null,wt=0;function on(){return getComputedStyle($("pg2")).position==="absolute"}
 function eat(e){e.stopPropagation();e.preventDefault();removeEventListener("click",eat,true)}
-w.addEventListener("touchstart",function(e){var t=e.touches[0];s=e.touches.length===1&&on()?{x:t.clientX,y:t.clientY,top:i.scrollTop<=0}:null},{passive:true});
-w.addEventListener("touchmove",function(e){if(!s)return;if(e.touches.length!==1){s=null;return}var t=e.touches[0],x=Math.abs(t.clientX-s.x),y=t.clientY-s.y;if(Math.max(x,Math.abs(y))<14)return;
-if(x<=Math.abs(y)&&(PW2?s.top&&y>0:y<0)){pwGo(!PW2);/* めくった指を離したときに、下のリンクが押されないように */addEventListener("click",eat,true);setTimeout(function(){removeEventListener("click",eat,true)},600)}s=null},{passive:true});
-w.addEventListener("touchend",function(){s=null},{passive:true});w.addEventListener("touchcancel",function(){s=null},{passive:true});
+/* 動かした指を離したときに、下のリンクが押されないように */
+function hold(){removeEventListener("click",eat,true);addEventListener("click",eat,true);setTimeout(function(){removeEventListener("click",eat,true)},400)}
+function H(){return parseFloat(w.style.getPropertyValue("--pwh"))||w.clientHeight}
+function now(){var m=getComputedStyle($("tv")).transform;return m&&m!=="none"?new DOMMatrixReadOnly(m).m42:0}
+/* 離したあと: n=一覧へ。残りの長さと指の速さから、止まるまでの時間を決める */
+function end(n){var h=H(),y=s.now,d=Math.abs((n?-h:0)-y),v=performance.now()-s.t<100?Math.abs(s.v):0;s=null;PW2=n;w.classList.toggle("p2",n);pwDot(n);if(d<1){pwY();return}pwY(y,0);void w.offsetHeight;pwY(null,Math.round(Math.max(220,Math.min(400,3.2*d/Math.max(v,.01)))))}
+w.addEventListener("touchstart",function(e){if(e.touches.length!==1||!on()){if(s&&s.l)end(PW2);s=null;return}var t=e.touches[0],h=H(),c=now(),r=PW2?-h:0;
+s={x:t.clientX,y:t.clientY,c:c,now:c,top:i.scrollTop<=0,l:0,ly:t.clientY,t:performance.now(),v:0};
+/* 動いている途中でさわったら、その場で止めて指に付ける */
+if(Math.abs(c-r)>1){s.l=1;pwY(c,0)}},{passive:true});
+w.addEventListener("touchmove",function(e){if(!s)return;if(e.touches.length!==1){if(s.l)end(PW2);s=null;return}var t=e.touches[0],dy=t.clientY-s.y,dx=Math.abs(t.clientX-s.x),n=performance.now();
+if(!s.l){if(Math.max(dx,Math.abs(dy))<=6)return;if(dx>Math.abs(dy)||!(PW2?s.top&&dy>0:dy<0)){s=null;return}s.l=1;s.y+=dy<0?-6:6;dy=t.clientY-s.y;if(!PW2)i.scrollTop=0}
+if(e.cancelable)e.preventDefault();if(n>s.t){s.v=s.v*.3+(t.clientY-s.ly)/(n-s.t)*.7;s.ly=t.clientY;s.t=n}
+var h=H(),y=Math.min(0,s.c+dy),o=Math.max(0,-h-y);if(o||i.scrollTop)i.scrollTop=o;s.now=Math.max(-h,y);pwY(s.now,0);pwDot(s.now<-h/2)},{passive:false});
+w.addEventListener("touchend",function(){if(!s)return;if(!s.l){s=null;return}var h=H(),v=performance.now()-s.t<100?s.v:0,m=PW2?s.now+h:-s.now;hold();end(v<-.3?true:v>.3?false:m>h*.2?!PW2:PW2)},{passive:true});
+w.addEventListener("touchcancel",function(){if(s&&s.l)end(PW2);s=null},{passive:true});
 w.addEventListener("wheel",function(e){var n=Date.now();if(n-wt<500||!on()||Math.abs(e.deltaY)<8||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;if(PW2?e.deltaY<0&&i.scrollTop<=0:e.deltaY>0){wt=n;pwGo(!PW2)}},{passive:true});
 /* キーボードで進んだとき: その部品のあるページを出す */
 w.addEventListener("focusin",function(e){if(on())pwGo(!!e.target.closest("#pg2"))});w.addEventListener("scroll",function(){if(w.scrollTop&&on())w.scrollTop=0})})();
