@@ -174,8 +174,8 @@ def check():
         datetime.date.fromisoformat(max(w["date"] for w in d["weeks"])), datetime.time(5, 45), JST),
         datetime.timedelta(days=8), "いちばん新しい週", P)
     # 実況・映像: ファイルの中に更新の印が無いので、GitHub の記録(コミット・更新の実行)で見る
-    judge("jikkyo.json", "実況", lambda d: gh_fresh("jikkyo.json", "jikkyo.yml"), lim, "最後の更新", P)
-    judge("videos.json", "映像", lambda d: gh_fresh("videos.json", "videos.yml"), lim, "最後の更新", P)
+    judge("jikkyo.json", "映像(YouTube)", lambda d: gh_fresh("jikkyo.json", "jikkyo.yml"), lim, "最後の更新", P)
+    judge("videos.json", "プレミア(NHK)", lambda d: gh_fresh("videos.json", "videos.yml"), lim, "最後の更新", P)
     # 渡航の危険レベル: got(日付)は中身が変わったときだけ書かれるので、古ければ更新の実行の記録で確かめ直す
     judge("risk.json", "渡航の危険レベル", lambda d: datetime.datetime.combine(
         datetime.date.fromisoformat(d["got"]), datetime.time(23, 59), JST), lim, "確認日",

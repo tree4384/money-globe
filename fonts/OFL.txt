@@ -1,4 +1,4 @@
-title.woff2 = Mochiy Pop One / num.woff2 = M PLUS Rounded 1c (ExtraBold)。どちらも使う字だけに絞ったもの。
+title2.woff2 = Mochiy Pop One / num.woff2 = M PLUS Rounded 1c (ExtraBold)。どちらも使う字だけに絞ったもの。
 
 Copyright 2020 The MochiyPop Project Authors (https://github.com/fontdasu/Mochiypop)
 

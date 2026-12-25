@@ -6,10 +6,10 @@
      (古い index.html と新しい news.js などが混ざらないように)。ネットの分はあとで届けば端末にしまい、次に開いたときに出る。
    - データ(*.json): ネット優先、WAIT ミリ秒たっても届かず端末に前の分があればそれを先に出す。
    - つながらないときは、どれも端末の分を出す。 */
-const CACHE = "money-globe-183";
+const CACHE = "money-globe-184";
 const KEEP_V = "k1";
 const KEEPC = "money-globe-keep-" + KEEP_V;
-const KEEP = ["countries.topo.json","vendor/d3.min.js","vendor/topojson-client.min.js","icon-192.png","icon-512.png","icon-180.png","fonts/title.woff2","fonts/num.woff2"];
+const KEEP = ["countries.topo.json","vendor/d3.min.js","vendor/topojson-client.min.js","icon-192.png","icon-512.png","icon-180.png","fonts/title2.woff2","fonts/num.woff2"];
 // はじめて使うときに入れて、そのあとは端末の分を使う(最初には入れない)。中身を変えたら KEEP_V を上げる
 const LAZY = ["partners.json"];
 const FILES = ["./","index.html","data.js","stats.js","news.js","jgb.json","news.json","weekly.json","policy.json","macro.json","notice.json","risk.json","videos.json","jikkyo.json","travel.json","wx.json","wkphoto.json","manifest.json"];
@@ -24,7 +24,8 @@ self.addEventListener("install", e => {
     caches.open(KEEPC).then(c => Promise.all(KEEP.map(f => { const u = new URL(f, SCOPE).href; return c.match(u).then(r => r || c.add(new Request(u, { cache: "reload" }))); })))
   ]));
 });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== KEEPC).map(k => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== KEEPC).map(k => caches.delete(k))))
+  .then(() => caches.open(KEEPC)).then(c => c.keys().then(q => Promise.all(q.filter(r => !keepSet.has(new URL(r.url).pathname)).map(r => c.delete(r)))))); self.clients.claim(); }); // KEEP から外したファイルも消す
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || e.request.method !== "GET") return;
