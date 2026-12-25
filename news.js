@@ -268,7 +268,7 @@ const HNX={hl:"tw",tw:"wk",wk:"vi",vi:"hl"};let HCUR="hl";
 function hubSet(v){HCUR=v}
 function hubGo(v){
  if(v==="hl"){if(H.open)return;if(N.open){N.open=false;$("nw").hidden=true;hlOpen({y:lastY})}return}
- if(H.open){H.open=false;$("hl").hidden=true;$("hl").style.display="none";open(v==="wk",{y:hlY},v==="vi");return}
+ if(H.open){hlKeep();H.open=false;$("hl").hidden=true;$("hl").style.display="none";open(v==="wk",{y:hlY},v==="vi");return}
  if(N.open&&v!==HCUR){hubSet(v);VIM=v==="vi";wkMode(v==="wk");if(VIM&&Date.now()-VI.at>60000)viLoad()}
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".hubn");if(b)hubGo(HNX[HCUR])});
@@ -472,15 +472,17 @@ function hlLoad(force){ntLoad(force);
  return hlLoading;
 }
 let hlY=0;
+/* 見出しの一覧で見ていた位置。下のバーでほかの画面へ行って戻ったら、同じ分類なら同じ位置から(持ち主の希望 2026-12-25)。もう一度「ニュース」を押すと一番上へ */
+let hlAt={c:"",y:0};const hlKeep=()=>{hlAt={c:H.cat,y:hb.scrollTop}};
 // sw: 先端技術ウォッチの画面から切り替えたとき {y}(履歴は増やさない)
 function hlOpen(sw){
  sw=sw&&typeof sw.y==="number"?sw:null;
- H.open=true;hubSet("hl");hlY=sw?sw.y:scrollY;$("hl").hidden=false;$("hl").style.display="flex";nwMode(true);hlRender();hb.scrollTop=0;
+ H.open=true;hubSet("hl");hlY=sw?sw.y:scrollY;$("hl").hidden=false;$("hl").style.display="flex";nwMode(true);hlRender();hb.scrollTop=hlAt.c===H.cat?hlAt.y:0;
  if(Date.now()-H.at>300000)hlLoad();
  try{sw?history.replaceState({hl:1},""):history.pushState({hl:1},"")}catch(e){}
  $("hlt")?.focus?.({preventScroll:true});
 }
-function hlClose(fromPop,tab){if(!H.open)return;H.open=false;$("hl").hidden=true;$("hl").style.display="none";nwMode(false);scrollTo(0,hlY);if(!tab)hbtn.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.hl)goBack()}
+function hlClose(fromPop,tab){if(!H.open)return;hlKeep();H.open=false;$("hl").hidden=true;$("hl").style.display="none";nwMode(false);scrollTo(0,hlY);if(!tab)hbtn.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.hl)goBack()}
 
 /* 下の切り替えバーのほかの行き先を押したら、ニュースを閉じてからそのページへ(ページの切り替えは index.html の #pgt の処理) */
 $("pgt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!H.open&&!N.open)return;
