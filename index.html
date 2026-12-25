@@ -221,7 +221,7 @@ main{max-width:1180px;margin:auto;padding:0 var(--px) 28px}
 
 /* 映像・実況のタイル */
 #vq{width:100%;margin:0 0 8px;padding:8px 12px;border-radius:14px;border:0;background:var(--card);color:var(--ink);font-size:16px}
-#vidb .vsr{display:flex;gap:18px;margin:0 calc(var(--px)*-1) 10px;padding:0 var(--px);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.vsr::-webkit-scrollbar{display:none}
+#vidb{overflow-x:hidden}#vidb .vsr{display:flex;gap:18px;margin:0 calc(var(--px)*-1) 10px;padding:0 var(--px);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.vsr::-webkit-scrollbar{display:none}
 .vsr button{all:unset;position:relative;box-sizing:border-box;flex:none;display:flex;flex-direction:column;justify-content:center;min-height:52px;padding:2px 0 8px;color:var(--sub);font-size:16px;font-weight:700;line-height:1.3;cursor:pointer;-webkit-tap-highlight-color:transparent}.vsr button span{display:block;white-space:nowrap}.vsr button span+span{font-size:11px;font-weight:500}
 .vsr button[aria-pressed="true"]{color:var(--ink)}.vsr button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:var(--acc);-webkit-mask:var(--wline) 0 0/21px 7px repeat-x;mask:var(--wline) 0 0/21px 7px repeat-x}.vsr button:focus-visible{outline:2px solid var(--acc)}
 .vsb{display:flex;gap:7px;margin:0 0 12px}.vsb button{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:5px 6px;border-radius:14px;background:var(--card);color:var(--sub);font-size:13px;font-weight:700;line-height:1.3;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}.vsb button small{display:block;font-size:10.5px;font-weight:500}.vsb button[aria-pressed="true"]{background:var(--pt);color:var(--opt)}
@@ -1210,8 +1210,11 @@ function vidRender(){var j=VD.j,q=VD.q.trim(),ss=Array.isArray(j.s)?j.s:[],G=Arr
   if(!JK&&VD.asc)ep=ep.slice().reverse();
   ep.forEach(function(e){list.push({e:e,se:se})});
   if(JK&&se.g!=="all")body+='<p class="vw'+(many?' vws':'')+'">'+(many?'<b>'+esc(se.sn&&se.sn.indexOf("\n")<0?se.sn:se.n)+'</b>':'')+'<span>'+(se.per?esc(se.per)+' ・ ':'')+(JK?cnt(se,E)+'本(新しい順)':'全'+cnt(se,E)+'回'+(se.g==="asa"?'+ダイジェスト':'')+'(新しい順)')+'</span>'+links(se)+'</p>';body+=(ep.length?'<ul class="vg">'+list.slice(a).map(function(o,k){return tile(o,a+k)}).join("")+'</ul>':'')})}
- VD.L=list;VDSH=VD;h+=body;
- h+='<p class="pgn">'+esc(j.note||"")+'</p>';vidStop();$("vidb").innerHTML=h;vthSee()}
+ VD.L=list;VDSH=VD;body+='<p class="pgn">'+esc(j.note||"")+'</p>';
+ /* #vpg: 左右のスワイプで動かす所(タブの下の全部)。実況は1つの一覧だけなので付けない */
+ h+=JK?body:'<div id="vpg">'+body+'</div>';vidStop();$("vidb").innerHTML=h;vthSee();
+ /* 選んでいるタブが横にはみ出していたら、見える所へ */
+ var tr=$("vidb").querySelector(".vsr"),ta=tr&&tr.querySelector('[aria-pressed="true"]');if(ta&&tr.scrollWidth>tr.clientWidth+1){var ra=tr.getBoundingClientRect(),rb=ta.getBoundingClientRect();tr.scrollLeft+=rb.left-ra.left-(ra.width-rb.width)/2}}
 /* 実況の「ミックス」(持ち主「X みたいに引っぱって更新すると、いろんなのが見られる」2026-12-20): 全部のチャンネルの動画をまぜて30本。
    引っぱる(または「入れかえ」)たびに並びを変える。半分は新しいものから、半分は前のものからも拾う。同じチャンネルが続きすぎないように順に取る */
 /* ミックス(持ち主「更新しても同じものが出やすい。もっと軽く、いろいろ出るように」2026-12-20): 出した動画を端末に覚え(localStorage mg-jkseen、300本まで)、まだ出していない動画から先に出す。
@@ -1258,6 +1261,36 @@ function jkRefresh(){var D=VD;if(!D.jk||D.busy)return;D.mix=null;var tip=$("vptr
  b.addEventListener("touchmove",function(e){if(y0==null)return;dy=e.touches[0].clientY-y0;if(b.scrollTop>0||dy<=0){tip.classList.remove("on");if(b.scrollTop>0)y0=null;return}tip.textContent=dy>70?"↻":"↓";tip.classList.add("on")},{passive:true});
  function end(){if(y0==null)return;var go=dy>70&&b.scrollTop<=0;y0=null;if(go)jkRefresh();else tip.classList.remove("on")}
  b.addEventListener("touchend",end);b.addEventListener("touchcancel",function(){y0=null;tip.classList.remove("on")})})();
+/* 映像の一覧を左右にスワイプして、となりの番組・作品へ(持ち主「映像の世紀からプロジェクトXの切り替えなどを左右スクロールでできるように」2026-12-25)。
+   並びはタブの順で、1つのタブに作品が2つ以上あれば作品も1つずつ(映像の世紀 → 新プロジェクトX → プロジェクトX → 朝ドラの作品…)。端はつながっている。
+   動きはニュースの分類のスワイプ(news.js の #hlpg)と同じ: 一覧(#vpg)だけが指に付いて動き、離したら送り出して次を反対側から入れる。横に動かし始めたら縦には動かさない。タブの列(.vsr)の上では動かさない */
+function vidSeq(){var j=VD.j,q=[];if(!j||VD.jk||!Array.isArray(j.g))return q;j.g.forEach(function(g,i){var n=(j.s||[]).filter(function(x){return x.g===g.k}).length;for(var k=0;k<Math.max(1,n);k++)q.push({i:i,g:g.k,s:k,n:n})});return q}
+function vidAt(q){for(var i=0;i<q.length;i++){var a=q[i];if(a.i===(VD.si||0)&&a.s===Math.max(0,Math.min((VD.sub||{})[a.g]||0,a.n-1)))return i}return 0}
+(function(){var b=$("vidb"),RM=matchMedia("(prefers-reduced-motion: reduce)"),sx=null,sy=0,lock=0,dx=0,vx=0,lx=0,lt=0,busy=false,tm=[],fin=null;
+ function set(x,ms){var el=$("vpg");if(!el)return;el.style.transition=ms?"transform "+ms+"ms cubic-bezier(.25,.8,.3,1)":"none";el.style.transform=x?"translate3d("+x+"px,0,0)":"";el.style.willChange=x||ms?"transform":""}
+ function later(f,ms){tm.push(setTimeout(f,ms))}
+ function clr(){tm.forEach(clearTimeout);tm=[]}
+ function done(){clr();fin=null;busy=false;set(0)}
+ function back(){set(0,200);later(done,210)}
+ b.addEventListener("touchstart",function(e){
+  if(e.touches.length!==1){if(sx!=null&&lock===1)back();sx=null;return}
+  if(busy&&fin)fin();
+  if(VD.jk||VDSH!==VD||!$("vpg")||e.target.closest(".vsr")){sx=null;return}
+  sx=lx=e.touches[0].clientX;sy=e.touches[0].clientY;lock=0;dx=0;vx=0;lt=performance.now()},{passive:true});
+ b.addEventListener("touchmove",function(e){if(sx==null)return;var x=e.touches[0].clientX,dy=e.touches[0].clientY-sy,now=performance.now();dx=x-sx;if(now-lt>0){vx=vx*.4+(x-lx)/(now-lt)*.6;lx=x;lt=now}
+  if(!lock&&(Math.abs(dx)>6||Math.abs(dy)>6)){lock=Math.abs(dx)>Math.abs(dy)*.8?1:2;if(lock===1){clr();vidStop()}}
+  if(lock!==1)return;if(e.cancelable)e.preventDefault();if(!RM.matches)set(dx)},{passive:false});
+ b.addEventListener("touchend",function(){if(sx==null)return;sx=null;if(lock!==1)return;
+  var W=b.clientWidth||360,ad=Math.abs(dx),fl=performance.now()-lt<120&&Math.abs(vx)>.4&&(vx<0)===(dx<0),q=vidSeq(),D=VD;
+  if(q.length<2||ad<W*.22&&!(ad>30&&fl)){back();return}
+  var t=q[(vidAt(q)+(dx<0?1:-1)+q.length)%q.length],dir=dx<0?-1:1,shown=false;
+  function show(){if(shown)return;shown=true;if(VD!==D||VDSH!==D)return;var y=b.scrollTop;VD.si=t.i;VD.sub=VD.sub||{};VD.sub[t.g]=t.s;vidRender();
+   /* 下まで見ていたら、タブの列が上に来る位置へ(いちばん上までは飛ばない) */
+   var r=b.querySelector(".vsr");b.scrollTop=Math.min(y,r?r.offsetTop:0)}
+  if(RM.matches){show();done();return}
+  busy=true;fin=function(){show();done()};set(dir*W,170);
+  later(function(){show();set(-dir*W*.5);requestAnimationFrame(function(){requestAnimationFrame(function(){if(!busy)return;set(0,230);later(done,240)})})},170)});
+ b.addEventListener("touchcancel",function(){if(sx==null)return;sx=null;if(lock===1)back()})})();
 function vidId(e){var m=/\/ep\/([A-Za-z0-9]+)$/.exec(e.u||"");return m?m[1]:""}
 /* 写真が読めないとき(持ち主 2026-12-24「右上画像がない」): NHK が写真を差しかえると、前の名前の写真は返事が来ないまま止まる。
    エラーのときと、見えてから8秒たっても出ないときは、同じ回の別の写真に替える。1枚も読めないときは番組名の札を出す。毎日の更新(tools/videos.py)でも今の名前に合わせる */
