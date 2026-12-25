@@ -1,5 +1,5 @@
 /* 先端技術ウォッチ(アプリの中のニュース画面)。
-   news.json(毎朝の定期チェックが更新)を読み、新聞の一面のように出す。下の切り替えバーの「ニュース」(#twl)で開き、右上の小さな点(.hubn)を押すたびに ニュース → 先端技術 → 週のまとめ → 日経平均VI → ニュース と進む。下の切り替えバーは出したままで、ほかの行き先を押すと閉じる。 */
+   news.json(毎朝の定期チェックが更新)を読み、新聞の一面のように出す。下の切り替えバーの「ニュース」(#twl)で開き、右上の小さな点(.hubn)を押すたびに ニュース → 先端技術 → 週のまとめ → 日経平均VI → ニュース と進む。点で開いた3つの画面は、帯の下のタブ(NTABS)と左右のスワイプでも切り替えられる。下の切り替えバーは出したままで、ほかの行き先を押すと閉じる。 */
 (() => {
 const FIELDS=[["space","宇宙"],["defense","防衛"],["energy","エネルギー・電力網"],["ai","AI・エージェント"],["robotics","フィジカルAI・ロボット"],["datacenter","データセンター"],["semi","半導体・光電融合"],["quantum","量子"],["network","通信・IOWN・6G"],["xr","AR/AIグラス"],["security","サイバーセキュリティ"],["fintech","金融IT・決済・ID・暗号"],["digital","デジタル基盤・分散処理"],["emerging","新興技術"]];
 const FL=Object.fromEntries(FIELDS), STAGES=["研究","試作・実証","商用化準備","商用化"], WD="日月火水木金土";
@@ -40,7 +40,7 @@ html[data-nw]{--hpx:var(--px)}
 @media(min-width:701px){#nw,#hl{--px:max(24px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));bottom:0;height:auto}}
 #nw[hidden],#hl[hidden]{display:none}
 #nwb,#hlbd{position:relative;flex:1;margin-top:-1px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 var(--px) 22px}
-#nwb>*{max-width:1040px;margin-left:auto;margin-right:auto}
+#nwb>*{max-width:1040px;margin-left:auto;margin-right:auto}#nwb>.hlt{max-width:none;margin-inline:calc(var(--px)*-1)}@media(min-width:760px){#nwb>.hlt{max-width:1040px;padding-inline:0;margin-inline:auto}}
 /* 見出しの帯(下のふちが波) */
 .nwhd{position:relative;margin:0 calc(var(--px)*-1)!important;max-width:none!important;padding:0 var(--hpx,var(--px)) 20px;background:var(--hd);color:#fff;box-shadow:0 -300px 0 0 var(--hd)}
 .nwhd::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:10px;background:var(--bg);-webkit-mask:var(--wave) 0 0/48px 10px repeat-x;mask:var(--wave) 0 0/48px 10px repeat-x}
@@ -68,7 +68,7 @@ html[data-nw]{--hpx:var(--px)}
 .vin b{color:var(--ink);font-weight:700}
 .vil{display:flex;gap:12px;font-size:11.5px;color:var(--sub);margin-top:6px}.vil i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:2px}
 .vic details{margin-top:4px}.vic dl{grid-template-columns:9em minmax(0,1fr);font-size:13px}
-#nw .sec{display:flex;justify-content:space-between;align-items:baseline;margin:26px auto 0;padding-bottom:7px;border-bottom:1px solid var(--line);font-size:17px;font-weight:700}.nwhd+.sec{margin-top:12px!important}
+#nw .sec{display:flex;justify-content:space-between;align-items:baseline;margin:26px auto 0;padding-bottom:7px;border-bottom:1px solid var(--line);font-size:17px;font-weight:700}#nwpg>.sec:first-child{margin-top:12px!important}
 #nw .sec small{font-size:12px;font-weight:400;color:var(--sub)}
 .nwl{display:grid;gap:0;padding:14px 0 16px;border-bottom:1px solid var(--line)}
 .nwa{position:relative;background:var(--hd);display:grid;place-items:center;aspect-ratio:16/9;max-height:34vh;width:100%;overflow:hidden;border-radius:14px}
@@ -125,7 +125,7 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 @media(min-width:760px){#nw,#hl{--px:max(24px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}#hlbd>*:not(.nwhd):not(.hlq){max-width:1040px;margin-left:auto;margin-right:auto}#hlbd>.hlt{padding-inline:0}#nwb,#hlbd{background:var(--bg)}}
 @keyframes ptrs{to{transform:rotate(360deg)}}
 /* 今週のAI・ガジェット・展示会 */
-#nwb>.wkw{margin:8px calc(var(--px)*-1) 0;max-width:none;padding-inline:max(var(--px),calc(var(--px) + (100% - 1040px)/2))}.wki{margin:12px 0 0;font-size:15px;line-height:1.75}.wkn{margin:9px 0 0;font-size:13px;color:var(--sub)}
+#nwpg>.wkw{margin-top:8px}.wki{margin:12px 0 0;font-size:15px;line-height:1.75}.wkn{margin:9px 0 0;font-size:13px;color:var(--sub)}
 .wkb{margin-top:16px}.wkb h4{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:0;font-size:14px}.wkb h4 small{font-weight:400;color:var(--sub);font-size:11px;white-space:nowrap}
 .wkb ol{list-style:none;margin:4px 0 0;padding:0}.wkb li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}.wkb .rk{flex:none;width:20px;white-space:nowrap;text-align:center;font:800 17px/1 var(--num);color:var(--sub)}.wkb li:first-child .rk{color:var(--acc);font-size:22px}.wkb .md{flex:1;min-width:0;display:flex;flex-direction:column}.wkb .md b{font-weight:600;overflow-wrap:anywhere}.wkb .md small,.wkg small,.wke small{color:var(--sub);font-size:12px}.wkb .sc{flex:none;font:800 14px/1 var(--num);color:var(--ink)}
 .wkg,.wke{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}.wkg p{margin:4px 0 0;font-size:13.5px;line-height:1.6}.wkg b,.wke b{overflow-wrap:anywhere;font-weight:600}
@@ -221,7 +221,18 @@ body.addEventListener("submit",e=>{if(e.target.id!=="lkf")return;e.preventDefaul
  if(!(window.crypto&&crypto.subtle)){er("このブラウザでは解除できません");return}
  crypto.subtle.digest("SHA-256",new TextEncoder().encode("mg-lock:"+v.trim())).then(b=>{const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
   if(h!==LK_H){er("パスワードが違います");const i=$("lkp");if(i){i.value="";i.focus()}return}LS.set("mg-lk",LK_H);render();body.scrollTop=0}).catch(()=>er("解除できませんでした"))});
-function render(){
+/* 先端技術・今週のAI・日経平均VI の切り替え(持ち主「この秘密のアレで開くやつ、タブで変えれるようにしたい」2026-12-25)。ニュースの分類と同じ形(.hlt)で、帯のすぐ下に置く。
+   押すか、下(#nwpg)を左右に払うと、となりの画面へ。鍵の画面には出さない。右上の点(.hubn)は今までどおり順に進む */
+const NTABS=[["tw","先端技術"],["wk","今週のAI"],["vi","日経平均VI"]],NSW={on:false,pend:false};
+const nwStkY=()=>hlStkY(body),nwStk=()=>hlStk(body);
+function nwTabs(){const hd=body.querySelector(".nwhd");if(!hd)return;const t=document.createElement("div"),pg=document.createElement("div");t.className="hlt";t.setAttribute("role","group");t.setAttribute("aria-label","画面の切り替え");
+ t.innerHTML=NTABS.map(([k,l])=>`<button type="button" data-h="${k}" aria-pressed="${HCUR===k}">${l}</button>`).join("");pg.id="nwpg";while(hd.nextSibling)pg.appendChild(hd.nextSibling);body.append(t,pg);nwStk()}
+const nwSet=k=>{hubSet(k);VIM=k==="vi";W.on=k==="wk";if(VIM&&Date.now()-VI.at>60000)viLoad()};
+body.addEventListener("click",e=>{const b=e.target.closest(".hlt button");if(!b||NSW.on)return;const k=b.dataset.h;if(k===HCUR){body.scrollTop=0;return}
+ const y=body.scrollTop;nwSet(k);render();body.scrollTop=Math.min(y,nwStkY());if(!e.detail)body.querySelector(`.hlt [data-h="${k}"]`)?.focus({preventScroll:true})});
+body.addEventListener("scroll",()=>nwStk(),{passive:true});
+function render(force){if(NSW.on&&!force){NSW.pend=true;return}render0();if(lkOK())nwTabs()}
+function render0(){
  if(!lkOK()){body.innerHTML=lkH();return}
  if(VIM){body.innerHTML=`<div class="nwhd"><div class="nwhr"><h2 class="t" id="nwt" tabindex="-1">日経平均VI</h2>${HUB}</div><p class="up">日経平均の予想変動率(平日に1日数回、自動で更新)</p></div>`+viH();return}
  if(W.on){body.innerHTML=wkH();return}
@@ -442,8 +453,8 @@ function hlRender(force){
 }
 // 選んでいる分類のボタンが見えるように、分類の列を横に動かす(描き直すと列が左に戻るため)
 // 分類の列が上に止まり始めるスクロール位置(列の本来の位置。止まっているときの offsetTop は使えないので、すぐ上の行から求める)
-function hlStkY(){const t=hb.querySelector(".hlt"),u=t&&t.previousElementSibling;if(!u)return 0;return Math.max(0,u.offsetTop+u.offsetHeight+12-(parseFloat(getComputedStyle(hb).paddingTop)||0))}
-function hlStk(){const t=hb.querySelector(".hlt");if(t)t.classList.toggle("stk",hb.scrollTop>0&&hb.scrollTop>=hlStkY()-.5)}
+function hlStkY(b=hb){const t=b.querySelector(".hlt"),u=t&&t.previousElementSibling;if(!u)return 0;return Math.max(0,u.offsetTop+u.offsetHeight+12-(parseFloat(getComputedStyle(b).paddingTop)||0))}
+function hlStk(b=hb){const t=b.querySelector(".hlt");if(t)t.classList.toggle("stk",b.scrollTop>0&&b.scrollTop>=hlStkY(b)-.5)}
 function hlTab(){hlStk();const p=hb.querySelector(".hlt [aria-pressed=true]");if(!p)return;const t=p.parentNode;t.scrollLeft=Math.max(0,p.offsetLeft-(t.clientWidth-p.offsetWidth)/2)}
 // a に b を合わせる(記事ごとに、取った時刻 s が新しい方の中身。HL_H 時間より古いものは捨て、1分類 HL_N 件まで)
 const HL_H=72,HL_N=40; // 端末に残す時間と件数(画面に出すのは12時間以内 = HL_W。残りは、新しい見出しが少ない分類のため)
@@ -501,32 +512,35 @@ hb.addEventListener("click",e=>{if(e.target.closest("#hlrf")){if(!hlLoading)hlLo
 // 記事の一覧を左右にスワイプして、となりの分類へ(2026-12-20 持ち主の希望。ヤフーニュースのアプリと同じ。端はつながっている: 地域の次は主要)。
 // 一覧(#hlpg)だけを指にそのまま付いて動かし、離したら画面の外へ送り出して、次の分類を反対側から入れる(写真や見出しを1つずつ動かさない)。
 // 横に動かし始めたら縦のスクロールは止める。分類ボタンの列の上では動かさない(列を横に流すため)。
-{let sx=null,sy=0,lock=0,dx=0,busy=false,vx=0,lx=0,lt=0,tm=[],fin=null;const rm=matchMedia("(prefers-reduced-motion: reduce)");
- const set=(x,ms)=>{const el=$("hlpg");if(!el)return;el.style.transition=ms?`transform ${ms}ms cubic-bezier(.25,.8,.3,1)`:"none";el.style.transform=x?`translate3d(${x}px,0,0)`:"";el.style.willChange=x||ms?"transform":""};
+/* o: b=動く所の入れ物・pg=指に付いて動かす部品の id・S=スワイプ中の印・keys/cur/set=タブの並びと今のタブ・draw=描き直し・stk=タブが上に付く位置・skip=払っても動かさない所・off=使わないとき */
+function swBind(o){const hb=o.b;let sx=null,sy=0,lock=0,dx=0,busy=false,vx=0,lx=0,lt=0,tm=[],fin=null;const rm=matchMedia("(prefers-reduced-motion: reduce)");
+ const set=(x,ms)=>{const el=$(o.pg);if(!el)return;el.style.transition=ms?`transform ${ms}ms cubic-bezier(.25,.8,.3,1)`:"none";el.style.transform=x?`translate3d(${x}px,0,0)`:"";el.style.willChange=x||ms?"transform":""};
  const later=(f,ms)=>tm.push(setTimeout(f,ms));
  // 動きが終わったら: 後片付けをして、待たせていた描き直しを1回だけ(位置はそのまま)
- const done=()=>{tm.forEach(clearTimeout);tm=[];fin=null;busy=false;HSW.on=false;set(0);if(HSW.pend){HSW.pend=false;const y=hb.scrollTop;hlRender(true);hb.scrollTop=y}};
+ const done=()=>{tm.forEach(clearTimeout);tm=[];fin=null;busy=false;o.S.on=false;set(0);if(o.S.pend){o.S.pend=false;const y=hb.scrollTop;o.draw();hb.scrollTop=y}};
  const back=()=>{set(0,200);later(done,210)};
  hb.addEventListener("touchstart",e=>{
   if(e.touches.length!==1){if(sx!=null&&lock===1)back();sx=null;return} // 2本目の指が来たら元へ戻す
-  if(e.target.closest(".hlt")){sx=null;return}
+  if(e.target.closest(o.skip)||(o.off&&o.off())){sx=null;return}
   if(busy&&fin)fin(); // 切り替えの動きの途中で次を払ったら、今の動きをすぐ終わらせて受ける
   sx=e.touches[0].clientX;sy=e.touches[0].clientY;lock=0;dx=0;lt=performance.now();lx=sx;vx=0},{passive:true});
  hb.addEventListener("touchmove",e=>{if(sx==null)return;dx=e.touches[0].clientX-sx;const dy=e.touches[0].clientY-sy,now=performance.now(),x=e.touches[0].clientX;if(now-lt>0){vx=vx*.4+(x-lx)/(now-lt)*.6;lx=x;lt=now}
-  if(!lock&&(Math.abs(dx)>6||Math.abs(dy)>6)){lock=Math.abs(dx)>Math.abs(dy)*.8?1:2;if(lock===1){HSW.on=true;tm.forEach(clearTimeout);tm=[]}}
+  if(!lock&&(Math.abs(dx)>6||Math.abs(dy)>6)){lock=Math.abs(dx)>Math.abs(dy)*.8?1:2;if(lock===1){o.S.on=true;tm.forEach(clearTimeout);tm=[]}}
   if(lock!==1)return;if(e.cancelable)e.preventDefault();if(!rm.matches)set(dx)},{passive:false});
  const end=()=>{if(sx==null)return;sx=null;if(lock!==1)return;
   const W=hb.clientWidth||360,ad=Math.abs(dx),fl=performance.now()-lt<120&&Math.abs(vx)>.4&&Math.sign(vx)===Math.sign(dx);
   if(ad<W*.22&&!(ad>30&&fl)){back();return} // 少しだけ・ゆっくりなら元へ戻す(速く払えば短くても次へ)
-  const n=HKEYS.length,i=HKEYS.indexOf(H.cat),j=(i+(dx<0?1:-1)+n)%n,dir=dx<0?-1:1;
+  const n=o.keys.length,i=o.keys.indexOf(o.cur()),j=(i+(dx<0?1:-1)+n)%n,dir=dx<0?-1:1;
   let shown=false;
-  const show=()=>{if(shown)return;shown=true;const y=hb.scrollTop,ty=hlStkY();H.cat=HKEYS[j];LS.set("mg-hl-c",H.cat);HSW.pend=false;hlRender(true);
+  const show=()=>{if(shown)return;shown=true;const y=hb.scrollTop;o.set(o.keys[j]);o.S.pend=false;o.draw();
    // 下まで読んでいたら、分類ボタンの列が上に来る位置へ(いちばん上まで飛ばない)
-   hb.scrollTop=Math.min(y,ty)};
+   hb.scrollTop=Math.min(y,o.stk())};
   if(rm.matches){show();done();return}
   busy=true;fin=()=>{show();done()};set(dir*W,170);
   later(()=>{show();set(-dir*W*.5);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!busy)return;set(0,230);later(done,240)}))},170)};
  hb.addEventListener("touchend",end);hb.addEventListener("touchcancel",()=>{if(sx==null)return;sx=null;if(lock===1)back()});}
+swBind({b:hb,pg:"hlpg",S:HSW,keys:HKEYS,cur:()=>H.cat,set:k=>{H.cat=k;LS.set("mg-hl-c",k)},draw:()=>hlRender(true),stk:hlStkY,skip:".hlt"});
+swBind({b:body,pg:"nwpg",S:NSW,keys:NTABS.map(x=>x[0]),cur:()=>HCUR,set:nwSet,draw:()=>render(true),stk:nwStkY,skip:".hlt,.nwch,.wkw,.nwp,input",off:()=>!lkOK()});
 /* ホーム画面のアプリ(standalone)では、外のリンクを「新しい窓」でなく同じ窓で開く(持ち主の希望 2026-12-20)。
    iPhone はアプリの上に重なる画面(左上の「完了」で戻る)で開くので、Safari やヤフーのアプリへ移らない。
    戻ったときにアプリが最初から読み直されても、開いていた画面(ニュース・先端技術ウォッチ・週のまとめ)と位置に戻す(sessionStorage mg-ret、30分まで)。 */

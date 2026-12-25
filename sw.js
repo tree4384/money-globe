@@ -6,7 +6,7 @@
      (古い index.html と新しい news.js などが混ざらないように)。ネットの分はあとで届けば端末にしまい、次に開いたときに出る。
    - データ(*.json): ネット優先、WAIT ミリ秒たっても届かず端末に前の分があればそれを先に出す。
    - つながらないときは、どれも端末の分を出す。 */
-const CACHE = "money-globe-185";
+const CACHE = "money-globe-186";
 const KEEP_V = "k1";
 const KEEPC = "money-globe-keep-" + KEEP_V;
 const KEEP = ["countries.topo.json","vendor/d3.min.js","vendor/topojson-client.min.js","icon-192.png","icon-512.png","icon-180.png","fonts/title2.woff2","fonts/num.woff2"];
