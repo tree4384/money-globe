@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>〜ただの暇つぶし〜</title>
-<script>window.MG_V=178;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */</script>
+<script>window.MG_V=179;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */</script>
 <style>
 /* 見た目の作り直し(2026-12-24)。考え方は1つ: 題名「〜ただの暇つぶし〜」の「〜」を波にして、全部の画面の印にする。
    - ページごとに帯の色(--hd)があり、ヘッダーから見出しまでその1色。帯の下のふちは波(--wave)。世界=海、天気=空、映像=劇場の幕、実況=夜のゲーム、ニュース=墨。
@@ -301,7 +301,7 @@ body.mfull{--px:max(24px,env(safe-area-inset-left,0px),env(safe-area-inset-right
 /* 横向き(高さが低い): 地図を画面の高さに合わせる */
 @media(max-height:500px) and (orientation:landscape){header{min-height:46px;padding-top:4px}#dock{height:46px}#pgt button,#twl{min-height:36px}#ybq,#thb{bottom:7px}#globe{height:calc(100svh - 46px)}body.mfull #cinfo{bottom:8px;max-height:calc(100% - 66px)}}
 @media(max-height:500px) and (max-width:700px){#pgt{display:flex}#pgt button,#twl{flex-direction:row;min-height:38px;gap:3px}#dock{height:auto}#dock svg{padding-inline:8px}#ybq,#thb{bottom:auto}#globe{aspect-ratio:auto;height:calc(100svh - 100px)}
-#pvid{position:fixed;left:0;right:0;top:var(--pgt,0px);bottom:var(--pgb,0px);z-index:6;background:var(--bg);visibility:hidden;opacity:0}body.pgv:not(.mfull) #pvid{visibility:visible;opacity:1}html:has(body.pgv:not(.mfull)){overflow:hidden}#pvid>.pin{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:0 var(--px) 16px}#dock #twl.new::before{left:calc(50% - 16px)}}
+#pvid{position:fixed;left:0;right:0;top:var(--pgt,0px);bottom:var(--pgb,0px);z-index:6;background:var(--bg);visibility:hidden;opacity:0}body.pgv:not(.mfull) #pvid{visibility:visible;opacity:1}html:has(body.pgv:not(.mfull)){overflow:hidden}#pvid>.pin{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:0 var(--px) 16px}}
 
 /* ホーム画面アプリで高さが短いとき(vhp())。向きに関係なく効くよう @media の外に置く */
 /* 下の空きは body の背景で塗られる(実機の画面で確かめた 2026-12-24。html の背景だけでは、バーの下が地の色のままだった) */
