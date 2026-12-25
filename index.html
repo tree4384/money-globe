@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>〜ただの暇つぶし〜</title>
-<script>window.MG_V=180;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */</script>
+<script>window.MG_V=183;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */</script>
 <style>
 /* 見た目の作り直し(2026-12-24)。考え方は1つ: 題名「〜ただの暇つぶし〜」の「〜」を波にして、全部の画面の印にする。
    - ページごとに帯の色(--hd)があり、ヘッダーから見出しまでその1色。帯の下のふちは波(--wave)。世界=海、天気=空、映像=劇場の幕、実況=夜のゲーム、ニュース=墨。
@@ -90,7 +90,7 @@ body:not(.mfull) #gbtn .z{display:none}body:not(.mfull) #globe{touch-action:mani
 
 /* 地図の全画面 */
 body.mfull{overflow:hidden}
-body.mfull #gwrap{position:fixed;inset:0;height:var(--vhp,auto);z-index:20;max-width:none;margin:0;display:flex;flex-direction:column}
+body.mfull #gwrap{position:fixed;inset:0;height:var(--vhf,auto);z-index:20;max-width:none;margin:0;display:flex;flex-direction:column}
 body.mfull #globe{flex:1 1 auto;min-height:0;height:auto;aspect-ratio:auto;max-width:none}body.mfull #globe>svg{will-change:transform;position:absolute;left:-150px;top:-150px;width:calc(100% + 300px);height:calc(100% + 300px)}
 body.mfull #globe .ap{display:none}/* 線の上を走る白い光は出さない(持ち主 2026-12-20。箱と札束で向きは分かる) */
 body.mfull{--mft:max(calc(env(safe-area-inset-top) + 14px),calc(env(safe-area-inset-top)*1.8))}body.mfull #yrv{font-size:38px;top:calc(var(--mft) + 3px);right:var(--px)}
@@ -307,7 +307,7 @@ body.mfull{--px:max(24px,env(safe-area-inset-left,0px),env(safe-area-inset-right
 /* 下の空きは body の背景で塗られる(実機の画面で確かめた 2026-12-24。html の背景だけでは、バーの下が地の色のままだった) */
 html:has(body.vshort){background:var(--card)}html:has(body.vshort.mfull #cinfo[hidden]){background:var(--sea)}
 @media(max-width:700px){body.vshort{background:var(--card)}body.vshort.mfull:has(#cinfo[hidden]){background:var(--sea)}}
-body.vshort #dock{padding-bottom:max(5px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))}body.vshort{--sb:max(6px,calc(env(safe-area-inset-bottom) + 6px - var(--vgap,0px)))}
+body.vshort #dock{padding-bottom:max(5px,calc(env(safe-area-inset-bottom) - var(--vgap,0px)))}body.vshort{--sb:max(6px,calc(env(safe-area-inset-bottom) + 6px - var(--vgap,0px)))}body.vshort.mfull{--sb:max(6px,calc(env(safe-area-inset-bottom) + 6px - var(--vgr,0px)))}
 
 /* ライト。build で <style class="ltc" media=…> に分け、mgT が media を入れかえる(自動=端末の設定・ライト=いつも・ダーク=使わない)。帯の色は時計の白い文字が読める濃さにしてある */
 </style>
@@ -386,11 +386,28 @@ body.mfull #gwrap::before{content:"";position:absolute;left:0;right:0;top:0;heig
 </style>
 </head>
 <body>
+<script>
+/* 画面の高さは、最初の描画より前に決める。前はページの最後で測っていたので、起動のたびに下のバーが約30px動いた(持ち主「一回落として起動した時に、画面が二回揺れる」2026-12-25)。
+   もう1回の揺れは、相場の箱があとから割りこんで地図が縮んでいたため。#tvw に、はじめから同じ大きさの空の箱を置いてある */
+var VHP="",VSH=0;
+/* 2026-12-20 実機: 完全に終了して開き直すと、iPhone は時計の所の分(47px)短い高さで画面を作り、その下には中身を描かない(下のバーが切れた)。
+   screen.height に合わせるのはやめ、いつも見えている高さ(innerHeight)に合わせる。短いとき(body.vshort)は下に空きができるので、
+   下のバーの下の余白(env(safe-area-inset-bottom))を空いている分(--vgap)だけ減らし、空きはバーと同じ色に(html の背景)。iPhone が高さを直したら resize で元に戻る */
+function vhp(){var st=false;try{st=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches}catch(x){}
+var d=document.documentElement,ih=window.innerHeight,sh=screen.height,pt=st&&ih>window.innerWidth,gap=pt&&sh>ih&&sh-ih<=70?sh-ih:0,v;
+d.style.setProperty("--vhf",pt?ih+"px":"auto");d.style.setProperty("--vgr",gap+"px");
+/* 低い高さで一度並べたら、あとで高さが直っても並べ直さない(下のバーと地図が13px動いて揺れて見えるため)。空きはバーと同じ色 */
+if(gap)VSH=ih;else if(pt&&VSH&&ih===sh&&sh-VSH<=70){ih=VSH;gap=sh-ih}
+v=pt?ih+"px":"";
+if(document.body)document.body.classList.toggle("vshort",gap>0);d.style.setProperty("--vgap",gap+"px");
+if(v===VHP)return;VHP=v;if(v)d.style.setProperty("--vhp",v);else d.style.removeProperty("--vhp")}
+vhp();
+</script>
 <header>
 <h1>〜ただの暇つぶし〜</h1><button type="button" id="thb" aria-label="ライトとダークの切り替え" title="ライトとダークの切り替え"><svg class="ts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg><svg class="tm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2z"/></svg></button><button type="button" id="ybq" data-yb aria-label="要望・改善依頼" title="要望・改善依頼"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
 </header>
 <div id="yrbar" hidden><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><i class="wv" aria-hidden="true"></i><b id="yrv" aria-live="off">2025</b><button type="button" id="clo" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>国一覧</button><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="play" aria-label="2000年から順に再生">▶</button><button type="button" id="mfo" aria-label="地図を全画面で見る">全画面</button><button type="button" id="home">全体</button><button type="button" id="mfx">閉じる</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
-<main><div id="pgs"><div id="pw"><section id="tv" hidden aria-label="相場"><div id="tvw"></div><button type="button" id="tvr" aria-label="相場を更新" title="更新"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></section><div id="pg2"><div id="pg2i"><div id="ysel" role="group" aria-label="見る年"><button type="button" id="yprev" aria-label="前の年">‹</button><select id="ysl" aria-label="年"></select><button type="button" id="ynext" aria-label="次の年">›</button></div><div id="panel1"></div><div id="panel"></div></div></div><div id="vdots" aria-hidden="true"><i class="on"></i><i></i></div></div><section id="pvid" aria-label="映像"><div class="pin" id="vidb"></div><div class="pin" id="wxb" hidden></div></section></div></main>
+<main><div id="pgs"><div id="pw"><section id="tv" aria-label="相場"><div id="tvw"><div class="jrow"><i class="tvq jq"></i><i class="tvq jq"></i></div><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i></div><button type="button" id="tvr" aria-label="相場を更新" title="更新"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></section><div id="pg2"><div id="pg2i"><div id="ysel" role="group" aria-label="見る年"><button type="button" id="yprev" aria-label="前の年">‹</button><select id="ysl" aria-label="年"></select><button type="button" id="ynext" aria-label="次の年">›</button></div><div id="panel1"></div><div id="panel"></div></div></div><div id="vdots" aria-hidden="true"><i class="on"></i><i></i></div></div><section id="pvid" aria-label="映像"><div class="pin" id="vidb"></div><div class="pin" id="wxb" hidden></div></section></div></main>
 <nav id="dock" aria-label="画面の切り替え"><span id="pgt" role="group" aria-label="ページ"><button type="button" data-pg="0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.4 2.6 3.4 15.4 0 18M12 3c-3.4 2.6-3.4 15.4 0 18"/></svg>世界</button><button type="button" data-pg="3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 3.2v1.3M3.2 8.6h1.3M4.8 4.8l.9.9M12.4 4.8l-.9.9M5.4 11.2A4 4 0 1 1 12.3 7.2"/><path d="M10 20.5h7.6a3.6 3.6 0 0 0 .5-7.1 5 5 0 0 0-9.6 1A3.1 3.1 0 0 0 10 20.5z"/></svg>天気</button><button type="button" data-pg="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M10.2 9v6l5-3z" fill="currentColor"/></svg>映像</button><button type="button" data-pg="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 6.8h8.8a4.8 4.8 0 0 1 4.7 3.9l.9 4.7a2.5 2.5 0 0 1-4.4 2l-1.9-2.2H8.3l-1.9 2.2a2.5 2.5 0 0 1-4.4-2l.9-4.7a4.8 4.8 0 0 1 4.7-3.9z"/><path d="M8.3 9.6v3M6.8 11.1h3M15.2 10.1h.01M17.2 12.1h.01" stroke-width="2.2"/></svg>実況</button></span><button type="button" class="pri" id="twl" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h12.5V18a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M16.5 9H20v9a1.8 1.8 0 0 1-3.5 0M7.4 8.5h5.7M7.4 12h5.7M7.4 15.5h3"/></svg>ニュース</button></nav>
 <script id="ds-ph">
 /* 文は区切りのいい所(文節)だけで折り返す(持ち主の希望 2026-12-25「変なとこで改行はやめて」。6つのアプリで中身は同じ)。
@@ -759,7 +776,7 @@ var TVOK=false,MAPOK=false,MAPCB=[];
 function mapReady(f){if(MAPOK)f();else{MAPCB.push(f);setTimeout(mapDone,4000)}}
 function mapDone(){if(MAPOK)return;MAPOK=true;MAPCB.splice(0).forEach(function(f){setTimeout(f,0)})}
 function tvRefresh(){var b=$("tvr"),box=$("tvw");if(!TVOK||!b||b.disabled)return;b.disabled=true;b.classList.add("on");box.style.minHeight=box.offsetHeight+"px";box.innerHTML="";TVOK=false;tvLoad();setTimeout(function(){box.style.minHeight="";b.disabled=false;b.classList.remove("on");if(TVLT!==LT())tvRefresh()},2500)}
-var TVLT=null;function tvLoad(){if(TVOK)return;TVOK=true;TVLT=LT();var box=$("tvw"),jrow=document.createElement("div");jrow.className="jrow";box.appendChild(jrow);
+var TVLT=null;function tvLoad(){if(TVOK)return;TVOK=true;TVLT=LT();var box=$("tvw"),jrow=document.createElement("div");jrow.className="jrow";box.textContent="";/* 場所取りの空の箱(数は LIVE.tv と同じ。銘柄を増やしたら #tvw の空の箱も増やす)と入れかえる */box.appendChild(jrow);
 /* 国債2年・10年(自前のカード)を先頭に、その下に TradingView のミニ概要(1銘柄=1つの箱)。2列×5段。
    #tv を表示してから作る(隠したまま作ると幅0で黒い箱になる)(TradingView のマークは利用条件のため隠さない) */
 LIVE.tv[0].symbols.forEach(function(x){
@@ -1343,14 +1360,7 @@ function smooth(){return window.matchMedia&&matchMedia("(prefers-reduced-motion:
    そのときだけ本当の画面の高さ(screen.height)を --vhp に入れ、body・全画面の重ね画面の高さに使う */
 /* ホーム画面アプリ(縦)の高さ: iOS は innerHeight を少し短く言うことがあるので、差が70px以内なら画面の高さ、それ以外は innerHeight を px で使う(100dvh には頼らない)。
    記事から戻った直後は値が変わるので、落ち着くまで何回か測り直す(持ち主「記事を閉じて戻ると画面が揺れる・下が切れる」2026-12-20) */
-var VHP="";
-/* 2026-12-20 実機: 完全に終了して開き直すと、iPhone は時計の所の分(47px)短い高さで画面を作り、その下には中身を描かない(下のバーが切れた)。
-   screen.height に合わせるのはやめ、いつも見えている高さ(innerHeight)に合わせる。短いとき(body.vshort)は下に空きができるので、
-   下のバーの下の余白(env(safe-area-inset-bottom))を空いている分(--vgap)だけ減らし、空きはバーと同じ色に(html の背景)。iPhone が高さを直したら resize で元に戻る */
-function vhp(){var st=false;try{st=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches}catch(x){}
-var d=document.documentElement,ih=window.innerHeight,sh=screen.height,pt=st&&ih>window.innerWidth,gap=pt&&sh>ih&&sh-ih<=70?sh-ih:0,v=pt?ih+"px":"";
-if(document.body)document.body.classList.toggle("vshort",gap>0);d.style.setProperty("--vgap",gap+"px");
-if(v===VHP)return;VHP=v;if(v)d.style.setProperty("--vhp",v);else d.style.removeProperty("--vhp")}
+/* vhp() は body のすぐ後の script にある(最初の描画より前に測るため) */
 function vhpSettle(){vhp();[80,250,600,1200,2500].forEach(function(t){setTimeout(function(){vhp();try{pgFit()}catch(x){}},t)})}
 vhp();/* 高さが変わったら、下のバーが動いたあとの位置でもう一度合わせる(先に合わせると、バーとの間にすき間が残った 2026-12-25) */window.addEventListener("resize",function(){vhp();pgFit()});window.addEventListener("orientationchange",vhpSettle);window.addEventListener("pageshow",vhpSettle);document.addEventListener("visibilitychange",function(){if(!document.hidden)vhpSettle()});if(window.visualViewport)visualViewport.addEventListener("resize",vhp);
 function hh(){document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px")}hh();window.addEventListener("resize",hh);
