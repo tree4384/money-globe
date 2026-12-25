@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>〜ただの暇つぶし〜</title>
-<script>window.MG_V=186;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */</script>
+<script>window.MG_V=187;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */</script>
 <style>
 /* 見た目の作り直し(2026-12-24)。考え方は1つ: 題名「〜ただの暇つぶし〜」の「〜」を波にして、全部の画面の印にする。
    - ページごとに帯の色(--hd)があり、ヘッダーから見出しまでその1色。帯の下のふちは波(--wave)。世界=海、天気=空、映像=劇場の幕、実況=夜のゲーム、ニュース=墨。
@@ -300,6 +300,8 @@ body.mfull{--px:max(24px,env(safe-area-inset-left,0px),env(safe-area-inset-right
 @media(min-width:701px) and (prefers-reduced-motion:reduce){#pvid{transition:none}}
 /* 横向き(高さが低い): 地図を画面の高さに合わせる */
 @media(max-height:500px) and (orientation:landscape){header{min-height:46px;padding-top:4px}#dock{height:46px}#pgt button,#twl{min-height:36px}#ybq,#thb{bottom:7px}#globe{height:calc(100svh - 46px)}body.mfull #cinfo{bottom:8px;max-height:calc(100% - 66px)}}
+/* 全画面の地図(700px以下): 国のカードは地図の上に重ねる。地図の箱(#globe)は縮めない。縮めると、国をタップするたびに地図の倍率と位置が変わって揺れる */
+@media(max-width:700px){body.mfull #cinfo{position:absolute;left:0;right:0;bottom:0;z-index:2}body.mfull #gwrap:has(#cinfo:not([hidden])) #mbar{bottom:calc(var(--cih,0px) + 17px)}body.mfull .wv{bottom:calc(var(--cih,0px) - 1px)}}
 @media(max-height:500px) and (max-width:700px){#pgt{display:flex}#pgt button,#twl{flex-direction:row;min-height:38px;gap:3px}#dock{height:auto}#dock svg{padding-inline:8px}#ybq,#thb{bottom:auto}#globe{aspect-ratio:auto;height:calc(100svh - 100px)}
 #pvid{position:fixed;left:0;right:0;top:var(--pgt,0px);bottom:var(--pgb,0px);z-index:6;background:var(--bg);visibility:hidden;opacity:0}body.pgv:not(.mfull) #pvid{visibility:visible;opacity:1}html:has(body.pgv:not(.mfull)){overflow:hidden}#pvid>.pin{position:absolute;inset:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:0 var(--px) 16px}}
 
@@ -659,8 +661,8 @@ for(var i=0;i<MK.length;i++){var d=MK[i],o=d.o,c=o.cp;if(!c)continue;var T=o.mt|
 document.addEventListener("visibilitychange",mkKick);
 function zoom(k){if(MAP)MAP.svg.transition().duration(350).call(MAP.zoom.scaleBy,1/k)}
 /* alt: 小さいほど近づく(2以上で全体) */
-function view(lat,lng,alt,ms){if(!MAP)return;var k=alt>=2?1:Math.max(1.5,Math.min(8,2.4/alt)),p=MAP.proj([lng,lat]);if(!p)return;
-var t=k===1?d3.zoomIdentity:d3.zoomIdentity.translate(MAP.W/2+mfDx(),MAP.H/2).scale(k).translate(-p[0],-p[1]);MAP.svg.transition().duration(ms==null?700:ms).call(MAP.zoom.transform,t)}
+function view(lat,lng,alt,ms){if(!MAP)return;var k=alt>=2?1:Math.max(1.5,Math.min(8,2.4/alt)),p=MAP.proj([lng,lat]);if(!p)return;var c=mfC();if(k===1&&(k=mfK0())<1)p=[MAP.W/2,MAP.H/2];
+var t=k===1?d3.zoomIdentity:d3.zoomIdentity.translate(c[0]+mfDx(),c[1]).scale(k).translate(-p[0],-p[1]);MAP.svg.transition().duration(ms==null?700:ms).call(MAP.zoom.transform,t)}
 function home(){view(20,10,3)}
 /* 全画面で国のカードが左に出ているとき(701px〜)、右の空きのまん中までの横のずれ(地図の座標) */
 function mfDx(){var g=$('globe'),c=$('cinfo');if(!MAP||!FULL||!g||!c||c.hidden||innerWidth<=700)return 0;var w=g.clientWidth,h=g.clientHeight,r=c.getBoundingClientRect();return r.width&&w-r.right>280&&r.top<h/2?r.right/2/Math.max(w/MAP.W,h/MAP.H):0}
@@ -701,7 +703,23 @@ function pgGo(n){PG=n===1||n===2||n===3?n:0;pgSet()}
 function mapVB(){if(!MAP)return;var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H,vw=FULL?W:Math.max(W/1.12,Math.min(W,H*cw/ch));if(FULL){var s=Math.max(cw/W,ch/H),bw=(cw+2*OVS)/s,bh=(ch+2*OVS)/s;var vb=(W/2-bw/2)+" "+(H/2-bh/2)+" "+bw+" "+bh;MAP.svg.attr("viewBox",vb);MAP.shs.attr("viewBox",vb);if(!SHF){SHF=true;shoreFit()}return}MAP.svg.attr("viewBox",((W-vw)/2)+" 0 "+vw+" "+H);MAP.shs.attr("viewBox",((W-vw)/2)+" 0 "+vw+" "+H);if(SHF){SHF=false;shoreFit()}}
 function mfExt(){if(!MAP)return;mapVB();var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H;
 if(!FULL){MAP.zoom.extent([[0,0],[W,H]]);return}
-var s=Math.max(cw/W,ch/H),vw=Math.min(W,cw/s),vh=Math.min(H,ch/s),x0=(W-vw)/2,y0=(H-vh)/2;MAP.zoom.extent([[x0,y0],[x0+vw,y0+vh]])}
+var s=Math.max(cw/W,ch/H),vw=Math.min(W,cw/s),vh=Math.min(H,ch/s),x0=(W-vw)/2,y0=(H-vh)/2,y1=y0+Math.max(60,ch-MCH)/s;MAP.zoom.extent([[x0,y0],[x0+vw,Math.min(y0+vh,y1)]]).scaleExtent([mfK0(),ZMAX])}
+/* 国のカード(700px以下)が地図をふさいでいる高さ。地図の箱は縮めず、見えている範囲(extent)だけを変えるので、国をタップしても地図は動かない */
+var MCH=0;
+function mfCard(){var c=$("cinfo"),h=FULL&&MAP&&!c.hidden&&innerWidth<=700?c.offsetHeight:0,o=MCH;if(h===o)return;MCH=h;$("gwrap").style.setProperty("--cih",h+"px");if(!FULL||!MAP)return;mfExt();
+if(!o&&!matchMedia("(prefers-reduced-motion: reduce)").matches)[c,document.querySelector("#globe .wv"),$("mbar")].forEach(function(x){if(x&&x.animate)x.animate([{transform:"translateY("+h+"px)"},{transform:"none"}],{duration:240,easing:"cubic-bezier(.2,.8,.3,1)"})});
+if(!h)mfSettle()}
+/* いちばん縮めたときの倍率。カードが出ている間は、見えている所に世界の高さが収まるまで */
+function mfK0(){if(!MCH||!FULL)return 1;var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,s=Math.max(cw/MAP.W,ch/MAP.H);return Math.min(1,Math.max(cw/(MAP.W*s),Math.max(60,ch-MCH)/(MAP.H*s)))}
+function mfC(){if(!FULL)return [MAP.W/2,MAP.H/2];var e=MAP.zoom.extent()();return [(e[0][0]+e[1][0])/2,(e[0][1]+e[1][1])/2]}
+/* 大きさを変えずに(k が同じなら、途中でも縮めずに)動かす。d3 のふだんの動きは、遠くへ動くとき途中でいったん縮める */
+function mfGo(n,ms){var z=MAP.zoom,o=z.interpolate();if(matchMedia("(prefers-reduced-motion: reduce)").matches)ms=0;z.interpolate(d3.interpolate);MAP.svg.transition().duration(ms).on("end.mf interrupt.mf",function(){z.interpolate(o)}).call(z.transform,n)}
+/* カードを閉じて、地図の外(空き)が見えてしまうときだけ、すっと戻す */
+function mfSettle(){var t=d3.zoomTransform(MAP.svg.node()),z=MAP.zoom,e=z.extent()(),n=t;if(t.k<1){var c=mfC(),q=t.invert(c);n=d3.zoomIdentity.translate(c[0],c[1]).translate(-q[0],-q[1])}n=z.constrain()(n,e,z.translateExtent());
+if(Math.abs(n.k-t.k)>1e-6||Math.abs(n.x-t.x)>.5||Math.abs(n.y-t.y)>.5)mfGo(n,260)}
+/* タップした所がカードの下に隠れるときだけ、見えている所のまん中あたりまで、すっと上へずらす */
+function mfShow(ev){if(!FULL||!MCH||!SEL||!ev||ev.type!=="click"||!ev.isTrusted&&!ev.clientY)return;var g=$("globe"),r=g.getBoundingClientRect(),y=ev.clientY-r.top,v=r.height-MCH;if(y<=v-70)return;
+var t=d3.zoomTransform(MAP.svg.node()),z=MAP.zoom,s=Math.max(g.clientWidth/MAP.W,g.clientHeight/MAP.H);mfGo(z.constrain()(t.translate(0,-(y-v*.55)/(s*t.k)),z.extent()(),z.translateExtent()),320)}
 function mfOpen(e){if(FULL||!MAP||nwOn())return;var t=d3.zoomTransform(MAP.svg.node()),p=e?t.invert(d3.pointer(e,MAP.svg.node())):[MAP.W/2,MAP.H/2];
 if(PLAYT)stopPlay();var yl=YEARS.length-1;if(TF!==yl||YR!==YEARS[yl]){$("yr").value=yl;setTF(yl,true)}FULL=true;MF_Y=window.scrollY;document.body.classList.add("mfull");MAP.svg.attr("preserveAspectRatio","xMidYMid slice");mfExt();
 try{history.pushState({mf:1},"")}catch(x){}
@@ -963,14 +981,14 @@ function hashC(){var m=/^#c=([^&]*)/.exec(location.hash||"");if(!m)return;var k=
  mfCenter(k)})}
 /* 全画面の地図のまん中をその国に合わせる(拡大率はそのまま。PLACES の位置、なければ国の形の中心) */
 function mfCenter(k){if(!MAP)return;var p=P(k),f=COUNTRIES&&COUNTRIES.filter(function(x){return x.properties.n===EN[k]})[0],c=p?MAP.proj([p[1],p[0]]):f&&isFinite(f.__c[0])?f.__c:null;
- if(c)MAP.svg.call(MAP.zoom.transform,d3.zoomIdentity.translate(MAP.W/2+mfDx(),MAP.H/2).scale(mfK(f)).translate(-c[0],-c[1]));labUpd()}
+ if(c)MAP.svg.call(MAP.zoom.transform,d3.zoomIdentity.translate(mfC()[0]+mfDx(),mfC()[1]).scale(mfK(f)).translate(-c[0],-c[1]));labUpd()}
 /* 一覧から小さい国を選んだときは、その国が見える所(形が40px、または点と名前が出る所)まで近づく */
 function mfK(f){var k=d3.zoomTransform(MAP.svg.node()).k,g=$("globe"),r=Math.max((g.clientWidth||390)/MAP.W,(g.clientHeight||390)/MAP.H);if(!f||!isFinite(f.__n))return k;var S=Math.sqrt(f.__a)*r;if(S*k>=24)return k;return Math.max(k,Math.min(ZMAX,Math.min(40/(S||1e-9),90/(f.__n*r))))}
 /* 選んだ国の情報カード(地図のすぐ下) */
-function cinfo(D){CID=D;var e=$("cinfo"),k=SEL;mapFill();if(!k){e.hidden=true;CIMIN=0;return}
+function cinfo(D){CID=D;var e=$("cinfo"),k=SEL;mapFill();if(!k){e.hidden=true;CIMIN=0;mfCard();return}
 var pg=cpg(k);if(pg===1&&WK[k]&&WK[k].st===3)wkLoad(k);if(pg===2&&GD[k]&&GD[k].st===3)gdLoad(k);
 phLoad();e.innerHTML='<div class="ch">'+clFlag(k)+'<b>'+esc(k)+'</b><span>'+YR+'年</span><button type="button" id="ciw" aria-expanded="'+(pg===1)+'" aria-controls="ciwb">Wikipedia</button><button type="button" id="cit" aria-expanded="'+(pg===2)+'" aria-controls="citb">旅行</button><button type="button" id="cix" aria-label="閉じる">×</button></div><div id="cisw"><div class="cipg">'+ciBody(k,D)+'</div><div class="cipg cwp" id="ciwb">'+wkHTML(k)+'</div><div class="cipg cwp" id="citb">'+gdHTML(k)+'</div></div><div id="cidots" aria-hidden="true">'+[0,1,2].map(function(i){return '<i'+(pg===i?' class="on"':'')+'></i>'}).join("")+'</div>';e.hidden=false;chName();
-var sw=$("cisw"),ph=sw.firstElementChild.offsetHeight;ciFit();if(window.ResizeObserver){if(!CIRO)CIRO=new ResizeObserver(function(){ciFit()});CIRO.disconnect();CIRO.observe(sw.firstElementChild)}if(pg)sw.scrollLeft=sw.clientWidth*pg;sw.addEventListener("scroll",ciScr,{passive:true})}
+var sw=$("cisw"),ph=sw.firstElementChild.offsetHeight;ciFit();if(window.ResizeObserver){if(!CIRO)CIRO=new ResizeObserver(function(){ciFit()});CIRO.disconnect();CIRO.observe(sw.firstElementChild)}if(pg)sw.scrollLeft=sw.clientWidth*pg;sw.addEventListener("scroll",ciScr,{passive:true});mfCard()}
 /* 国名は1行に収める(持ち主 2026-12-21「二段になるのが気に食わない」): 入らなければ14pxまで小さくし、全画面なら年(地図の右上に大きく出ている)を隠し、さらに12pxまで。それでも長ければ … */
 function chName(){var b=document.querySelector('#cinfo .ch b'),y=b&&b.nextElementSibling,g=b&&b.previousElementSibling;if(!b)return;b.style.fontSize='';if(y)y.style.display='';if(g)g.style.display='';var o=function(){b.style.flexShrink=0;var n=b.getBoundingClientRect().width;b.style.flexShrink='';return n>b.getBoundingClientRect().width+.01},f=20,z=function(m){for(;f>m&&o();f--)b.style.fontSize=(f-1)+'px'};z(16);if(o()&&y&&FULL)y.style.display='none';z(12);/* 12px でも入らない国だけ、国旗をしまって14pxから測り直す。2行にはしない(持ち主 2026-12-21) */if(o()&&g){g.style.display='none';f=14;b.style.fontSize='14px';z(12)}}addEventListener('resize',function(){chName()});
 /* Wikipedia・旅行のページの高さは、指標のページの高さまで(指標が短い国でも 150px は取る)。高さを決めないと、長いページのぶんだけ指標のページが下にむだに動く(持ち主の画面 2026-12-21)。
@@ -1072,7 +1090,7 @@ if(d<=0)return;d=Math.min(d,r.top-top-6);if(d>0)window.scrollBy({top:d,behavior:
 /* 一覧の行から選んだときは、開いた行(中のカード)が下のバーに隠れるときだけ同じように動かす */
 function fitRow(k){var r=[].filter.call(document.querySelectorAll(".row[data-k]"),function(x){return x.getAttribute("data-k")===k&&x.querySelector(".ci.det")})[0];if(r)fitCard(r)}
 /* 別の国に切り替えたときは、見ていたページ(Wikipedia・旅行)のまま(持ち主の希望 2026-12-20) */
-function pick(k,fromMap){var keep=SEL&&SEL!==k&&WKO===SEL?WKP:0;SEL=SEL===k?null:k;if(SEL&&keep){WKO=SEL;WKP=keep;if(keep===2)gdLoad(SEL);else wkLoad(SEL)}render();if(SEL&&fromMap)requestAnimationFrame(fitCard);if(!SEL||fromMap)return;
+function pick(k,fromMap){var keep=SEL&&SEL!==k&&WKO===SEL?WKP:0;SEL=SEL===k?null:k;if(SEL&&keep){WKO=SEL;WKP=keep;if(keep===2)gdLoad(SEL);else wkLoad(SEL)}render();if(SEL&&fromMap)mfShow(window.event);if(SEL&&fromMap)requestAnimationFrame(fitCard);if(!SEL||fromMap)return;
 requestAnimationFrame(function(){fitRow(k)});
 var p=P(k);if(!p&&COUNTRIES&&MAP){var f=COUNTRIES.filter(function(x){return x.properties.n===EN[k]})[0];if(f&&isFinite(f.__c[0])){var ll=MAP.proj.invert(f.__c);if(ll)p=[ll[1],ll[0]]}}
 if(p)view(p[0],p[1],2.2)}
@@ -1120,9 +1138,9 @@ if(mgT.q&&mgT.q.addEventListener)mgT.q.addEventListener("change",show)})();
 $("mfo").addEventListener("click",function(){mfOpen()});
 addEventListener("popstate",function(){if(FULL)mfClose(true)});
 addEventListener("keydown",function(e){if(e.key==="Escape"&&FULL&&!($("cl")&&$("cl").open))mfClose()});
-/* 全画面でも、地図の箱の大きさが変わったら(国の情報が出て縮む・閉じて戻る・回転)地図を合わせ直す。前は全画面のときに合わせ直さず、国をタップすると地図の上下が切れていた */
+/* 全画面でも、地図の箱の大きさが変わったら(回転など)地図を合わせ直す。国の情報が出るときは、箱は変えずに上に重ねる(mfCard) */
 var MFW=0,MFH=0;function mapFit(){if(!MAP)return;var g=$("globe"),w=g.clientWidth,h=g.clientHeight;if(FULL){if(w===MFW&&h===MFH)return;MFW=w;MFH=h;var f=function(){mfExt();MAP.svg.call(MAP.zoom.translateBy,0,0);labUpd()};if(GZRE)GZRE(f);else f()}else{MFW=MFH=0;mapVB()}}
-window.addEventListener("resize",mapFit);try{var MFR=0;new ResizeObserver(function(){if(MFR)return;MFR=requestAnimationFrame(function(){MFR=0;mapFit()})}).observe($("globe"))}catch(x){}
+window.addEventListener("resize",mfCard);window.addEventListener("resize",mapFit);try{new ResizeObserver(mfCard).observe($("cinfo"));var MFR=0;new ResizeObserver(function(){if(MFR)return;MFR=requestAnimationFrame(function(){MFR=0;mapFit()})}).observe($("globe"))}catch(x){}
 $("pgt").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var n=+b.getAttribute("data-pg");if(n===0&&pgNow()===0){pwGo(0);return}pgGo(n)});
 if(window.ResizeObserver){var pwRO=new ResizeObserver(pwFit);pwRO.observe($("pw"));pwRO.observe($("tv"))}window.addEventListener("resize",pwFit);window.addEventListener("resize",function(){pgFit();pgInert();if(getComputedStyle($("pgt")).display==="none")vidInit()});
 $("ysl").addEventListener("change",function(){ysGo(+this.value)});$("yprev").addEventListener("click",function(){ysGo(Math.floor(TF+1e-6)-1)});$("ynext").addEventListener("click",function(){ysGo(Math.floor(TF+1e-6)+1)});
