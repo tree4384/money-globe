@@ -117,7 +117,7 @@ details.nwx .s{margin:6px 0 8px;font-size:14.5px}
 .nwch button span{font-weight:400;color:var(--sub);margin-left:5px;font-size:12px}
 .nwch button[aria-pressed=true],.wkw button[aria-pressed=true]{background:var(--pt);color:var(--opt)}.nwch button[aria-pressed=true] span{color:inherit}
 #nwq{width:100%;height:46px;font:inherit;font-size:16px;padding:0 17px;border-radius:23px;border:2px solid transparent;background:var(--card);color:var(--ink);outline:0;-webkit-appearance:none;appearance:none}#nwq:focus{border-color:var(--acc)}#nwq::placeholder{color:var(--sub);opacity:1}
-.hlfew{margin:12px 0 0;font-size:12.5px;line-height:1.6;color:var(--sub)}.nwmsg{padding:34px 0;color:var(--sub)}.nwmsg b{display:block;color:var(--ink)}
+.nwmsg{padding:34px 0;color:var(--sub)}.nwmsg b{display:block;color:var(--ink)}
 /* 鍵の画面 */
 .lk{padding:min(12vh,96px) 0 40px;text-align:center}
 .lk p{margin:0;font-size:16px;font-weight:600}.lk form{display:flex;gap:8px;max-width:360px;margin:18px auto 0}.lk input{flex:1;min-width:0;height:52px;padding:0 20px;border-radius:26px;border:2px solid transparent;background:var(--card);color:var(--ink);font-size:20px;letter-spacing:.2em;outline:0;-webkit-appearance:none;appearance:none}.lk input:focus{border-color:var(--acc)}.lk button{flex:none;height:52px;padding:0 24px;border-radius:26px;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:16px}.lk .lke{min-height:1.5em;margin-top:12px;color:var(--ng);font-size:14px}
@@ -376,8 +376,9 @@ const ago=d=>{const t=new Date(d);if(isNaN(t))return"";const m=Math.round((Date.
 const hm2=d=>{const t=new Date(d);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
 /* 出す見出し(持ち主 2026-12-24「各項目ごとに、コメントが多いニュース順にして、表示期間は12時間に」): どの分類も、出てから12時間以内のものをコメントの多い順に(同じ数なら新しい順)。
    主要は全部の分類から。分類名は主要以外で最初に出た分類。同じ記事が2つの分類にあるときは、多いほうのコメント数にそろえる(分類を切り替えても数が変わらないように)。
-   12時間以内のものが1件も無いときだけ、空にせず新しい順に3件(H.few。前に持ち主「科学がない?」) */
-const HL_W=12;
+   12時間以内が HL_MIN 件より少ない分類だけ、24時間以内に広げる(2026-12-25 持ち主「国際ニュースが少ない？」。ヤフーの国際・科学などは朝にまとまって出るので、夜は2件まで減っていた)。
+   それでも3件に足りないときだけ、もっと前のものも入れて新しい順に3件(前に持ち主「科学がない?」) */
+const HL_W=12,HL_MIN=6;
 function hlList(){
  const c=(H.data&&H.data.cats)||{},m=new Map(),now=Date.now(),cn=x=>Number.isInteger(x.n)?x.n:-1,nw=(p,q)=>+new Date(q.d)-+new Date(p.d);
  for(const k of HKEYS)for(const x of arr(c[k])){const t=+new Date(x&&x.d);if(!x||!x.u||!isFinite(t)||now-t>=HL_H*3600e3)continue;
@@ -385,8 +386,8 @@ function hlList(){
   if(!o)m.set(x.u,{...x,c:k==="top-picks"?"":k,ks:[k]});
   else{o.ks.push(k);if(cn(x)>cn(o))o.n=x.n;if(!o.c&&k!=="top-picks")o.c=k;if(!o.img&&x.img)o.img=x.img}}
  const top=H.cat==="top-picks",all=[...m.values()].filter(x=>top||x.ks.includes(H.cat)).map(x=>top?x:{...x,c:H.cat});
- const L=all.filter(x=>now-+new Date(x.d)<HL_W*3600e3).sort((p,q)=>cn(q)-cn(p)||nw(p,q));
- H.few=!L.length;return L.length?L:all.sort(nw).slice(0,3)}
+ const wi=h=>all.filter(x=>now-+new Date(x.d)<h*3600e3);let L=wi(HL_W);if(L.length<HL_MIN)L=wi(24);
+ return L.length<3?all.sort(nw).slice(0,3):L.sort((p,q)=>cn(q)-cn(p)||nw(p,q))}
 const hurl=u=>typeof u==="string"&&/^https:\/\/news\.yahoo\.co\.jp\//.test(u)?u:null;
 // HSW: スワイプ中(指で横に動かしている間と切り替えの動きの間)は描き直しを待たせ(pend)、終わったら1回だけ描く
 const HSW={on:false,pend:false};
@@ -430,14 +431,13 @@ function hlRender(force){
  h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div><div id="hlpg">`;
  if(!L.length){h+=hlLoading?'<div class="nwmsg">読み込み中…</div>':H.st==="err"?'<div class="nwmsg"><b>現在、ニュースを取得できません</b>接続が回復すると自動で読み込みます。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h+"</div>";hlTab();return}
  const top=L[0], rest=L.slice(1);
- if(H.few)h+=`<p class="hlfew">12時間以内の見出しはまだありません。それより前のものを、新しい順に${L.length}件出しています。</p>`;
  const meta=x=>`<span class="hlm">${x.c?`<b>${esc(HCL[x.c]||"")}</b>`:""}${esc(ago(x.d))}${Number.isInteger(x.n)&&x.n>=0?`<span class="hlc">コメント ${x.n.toLocaleString("ja-JP")}</span>`:""}</span>`;
  h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;
  /* 主要に X の話題への入口(持ち主「主要に X の話題も」2026-12-20)。X の話題そのものは、X の決まりで自動では取れない(無料の公式の取り方が無く、勝手に読み取るのは不可)ので、
     X の投稿のトレンドが見られる Yahoo!リアルタイム検索を開く行を、いちばん上の記事のすぐ下に置く */
  if(H.cat==="top-picks")h+=XROW;
  h+=`<div class="hlg">${rest.map(x=>`<a class="hlr" href="${esc(hurl(x.u))}" target="_blank" rel="noopener"><span><span class="h">${esc(x.t)}</span><br>${meta(x)}</span><span class="ph">${url(x.img)?`<img src="${esc(url(x.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span></a>`).join("")}</div>`;
- h+=`<p class="nwft">見出しと写真は Yahoo!ニュースのものです。${H.few?"":"12時間以内の見出しを、コメントの多い順に並べています。"}タップするとヤフーニュースの記事を開きます。開いたときと、開いている間は5分ごとに新しくなります。</p>`;
+ h+=`<p class="nwft">出典: Yahoo!ニュース</p>`;/* 説明は書かない(持ち主「下の説明書きはいらない」2026-12-25)。出どころだけ残す */
  hb.innerHTML=h+"</div>";imgKeep(hb);hlTab();
 }
 // 選んでいる分類のボタンが見えるように、分類の列を横に動かす(描き直すと列が左に戻るため)
@@ -446,7 +446,7 @@ function hlStkY(){const t=hb.querySelector(".hlt"),u=t&&t.previousElementSibling
 function hlStk(){const t=hb.querySelector(".hlt");if(t)t.classList.toggle("stk",hb.scrollTop>0&&hb.scrollTop>=hlStkY()-.5)}
 function hlTab(){hlStk();const p=hb.querySelector(".hlt [aria-pressed=true]");if(!p)return;const t=p.parentNode;t.scrollLeft=Math.max(0,p.offsetLeft-(t.clientWidth-p.offsetWidth)/2)}
 // a に b を合わせる(記事ごとに、取った時刻 s が新しい方の中身。HL_H 時間より古いものは捨て、1分類 HL_N 件まで)
-const HL_H=72,HL_N=40; // 端末に残す時間と件数(画面に出すのは12時間以内 = HL_W。残りは、12時間以内が1件も無い分類のため)
+const HL_H=72,HL_N=40; // 端末に残す時間と件数(画面に出すのは12時間以内 = HL_W。残りは、新しい見出しが少ない分類のため)
 function hlMerge(a,b){
  const bs=b.updated||"",now=Date.now(),cats={};
  for(const k of HKEYS){
