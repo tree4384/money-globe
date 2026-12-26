@@ -374,7 +374,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="hl-css">
 .hlt button::before{content:"";position:absolute;inset:0 -10px}/* 押せる所は見た目より横に広く */.hlt button{min-width:24px;text-align:center}.hlt button[aria-pressed=true]{color:var(--ink)}.hlt button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:7px;background:var(--acc);-webkit-mask:var(--wline) 0 0/21px 7px repeat-x;mask:var(--wline) 0 0/21px 7px repeat-x}
 a.hll{display:block;color:inherit;text-decoration:none;padding:12px 0 16px;border-bottom:1px solid var(--line)}
 a.hll h3{margin:11px 0 6px;font-size:23px;line-height:1.42;font-weight:700;text-wrap:balance}
-.hlm{font-size:12.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}.hlm b{color:var(--pt);font-weight:600}
+.hlm{font-size:12.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}.hlm b{color:var(--pt);font-weight:600}.hlm .sk{padding:1px 6px;border-radius:4px;background:#c8371f;color:#fff;font-weight:700}
 .hlc{white-space:nowrap}.hlc::before{content:"";display:inline-block;width:11px;height:9px;margin-right:4px;vertical-align:-1px;border:1.6px solid currentColor;border-radius:3px 3px 3px 0}
 .hlr{display:grid;grid-template-columns:minmax(0,1fr) clamp(80px,22vw,100px);gap:12px;align-items:center;color:inherit;text-decoration:none;padding:13px 0;border-bottom:1px solid var(--line);min-height:92px}
 a.hlr span.h{display:inline-block;margin-bottom:4px;font-size:16px;line-height:1.5;font-weight:600;text-wrap:balance}a.hlr br{display:none}
@@ -393,7 +393,7 @@ const hm2=d=>{const t=new Date(d);return isNaN(t)?"":`${t.getMonth()+1}/${t.getD
    HL_K 件に足りない分は、その下に、もっと前のものを新しい順に足す(持ち主 2026-12-26「最低20項目くらいは表示しておいて、古いものから消す」)。
    前のものをコメントの多い順にまぜると、何日も前の記事が上に居すわるので、下に分ける。
    主要は全部の分類から。分類名は主要以外で最初に出た分類。同じ記事が2つの分類にあるときは、多いほうのコメント数にそろえる(分類を切り替えても数が変わらないように) */
-const HL_W=12,HL_MIN=6,HL_K=20;
+const HL_W=12,HL_MIN=6,HL_K=20,HL_SK=3;
 function hlList(){
  const c=(H.data&&H.data.cats)||{},m=new Map(),now=Date.now(),cn=x=>Number.isInteger(x.n)?x.n:-1,nw=(p,q)=>+new Date(q.d)-+new Date(p.d);
  for(const k of HKEYS)for(const x of arr(c[k])){const t=+new Date(x&&x.d);if(!x||!x.u||!isFinite(t)||now-t>=HL_H*3600e3)continue;
@@ -403,7 +403,11 @@ function hlList(){
  const top=H.cat==="top-picks",all=[...m.values()].filter(x=>top||x.ks.includes(H.cat)).map(x=>top?x:{...x,c:H.cat});
  const wi=h=>all.filter(x=>now-+new Date(x.d)<h*3600e3);let L=wi(HL_W);if(L.length<HL_MIN)L=wi(24);
  const on=new Set(L.map(x=>x.u));L.sort((p,q)=>cn(q)-cn(p)||nw(p,q));
- return L.length<HL_K?L.concat(all.filter(x=>!on.has(x.u)).sort(nw).slice(0,HL_K-L.length)):L}
+ const R=L.length<HL_K?L.concat(all.filter(x=>!on.has(x.u)).sort(nw).slice(0,HL_K-L.length)):L;
+ /* 主要の一番上は速報(持ち主「主要の1番見出しは速報がいいね」2026-12-26): ヤフーが主要に選んだ中で、いちばん新しい記事。3時間以内のエンタメ・スポーツ以外があれば、そちらを先に。3時間以内なら「速報」の札を付ける。2番目からはコメントの多い順のまま */
+ if(!top)return R;
+ const P=all.filter(x=>x.ks.includes("top-picks")).sort(nw),fr=x=>now-+new Date(x.d)<HL_SK*3600e3,hd=P.find(x=>fr(x)&&x.c!=="entertainment"&&x.c!=="sports")||P[0];
+ return hd?[{...hd,sk:fr(hd)},...R.filter(x=>x.u!==hd.u)]:R}
 const hurl=u=>typeof u==="string"&&/^https:\/\/news\.yahoo\.co\.jp\//.test(u)?u:null;
 // HSW: スワイプ中(指で横に動かしている間と切り替えの動きの間)は描き直しを待たせ(pend)、終わったら1回だけ描く
 const HSW={on:false,pend:false};
@@ -447,7 +451,7 @@ function hlRender(force){
  h+=`<div class="hlt" role="group" aria-label="分類">${HCATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${H.cat===k}">${l}</button>`).join("")}</div><div id="hlpg">`;
  if(!L.length){h+=hlLoading?'<div class="nwmsg">読み込み中…</div>':H.st==="err"?'<div class="nwmsg"><b>現在、ニュースを取得できません</b>接続が回復すると自動で読み込みます。</div>':H.st==="load"||!H.data?'<div class="nwmsg">読み込み中…</div>':'<div class="nwmsg"><b>見出しはありません</b></div>';hb.innerHTML=h+"</div>";hlTab();return}
  const top=L[0], rest=L.slice(1);
- const meta=x=>`<span class="hlm">${x.c?`<b>${esc(HCL[x.c]||"")}</b>`:""}${esc(ago(x.d))}${Number.isInteger(x.n)&&x.n>=0?`<span class="hlc">コメント ${x.n.toLocaleString("ja-JP")}</span>`:""}</span>`;
+ const meta=x=>`<span class="hlm">${x.sk?'<b class="sk">速報</b>':""}${x.c?`<b>${esc(HCL[x.c]||"")}</b>`:""}${esc(ago(x.d))}${Number.isInteger(x.n)&&x.n>=0?`<span class="hlc">コメント ${x.n.toLocaleString("ja-JP")}</span>`:""}</span>`;
  h+=`<a class="hll" href="${esc(hurl(top.u))}" target="_blank" rel="noopener"><div class="nwa">${url(top.img)?`<img src="${esc(url(top.img))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:art("digital")}</div><h3>${esc(top.t)}</h3>${meta(top)}</a>`;
  /* 主要に X の話題への入口(持ち主「主要に X の話題も」2026-12-20)。X の話題そのものは、X の決まりで自動では取れない(無料の公式の取り方が無く、勝手に読み取るのは不可)ので、
     X の投稿のトレンドが見られる Yahoo!リアルタイム検索を開く行を、いちばん上の記事のすぐ下に置く */
