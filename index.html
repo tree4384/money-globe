@@ -15,11 +15,11 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>〜ただの暇つぶし〜</title>
-<script>window.MG_V=192;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */
+<script>window.MG_V=193;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */
 /* 開いたときの最初の画面はニュース(持ち主 2026-12-26)。描く前に html へ data-nw を付けて、うしろの「世界」が一瞬見えないようにする(開くのは news.js のいちばん最後)。
    ニュースから始めないのは、国の共有リンク(#c=)で開いたときと、ほかの画面を見ていて読み直されたとき(mg-ret の s が home)だけ */
 window.MG_NW0=(function(){var r=null;try{if(Date.now()-(+sessionStorage.getItem("mg-ret-t")||0)<18e5)r=JSON.parse(sessionStorage.getItem("mg-ret")||"null")}catch(e){}return r&&r.s?r.s!=="home":!/^#c=/.test(location.hash||"")})();
-if(MG_NW0)document.documentElement.setAttribute("data-nw","");</script>
+if(MG_NW0)document.documentElement.setAttribute("data-nw","");else{/* 世界から始まるとき(国の共有リンクなど)だけ、地図のデータを先に読む。弱い電波だと間に合わず、国が開かなかった */var l=document.createElement("link");l.rel="preload";l.href="countries.topo.json";l.as="fetch";l.crossOrigin="anonymous";document.head.appendChild(l)}</script>
 <style>
 /* 見た目の作り直し(2026-12-24)。考え方は1つ: 題名「〜ただの暇つぶし〜」の「〜」を波にして、全部の画面の印にする。
    - ページごとに帯の色(--hd)があり、ヘッダーから見出しまでその1色。帯の下のふちは波(--wave)。世界=海、天気=空、映像=劇場の幕、実況=夜のゲーム、ニュース=墨。
@@ -417,7 +417,7 @@ vhp();
 </header>
 <div id="yrbar" hidden><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><i class="wv" aria-hidden="true"></i><b id="yrv" aria-live="off">2025</b><button type="button" id="clo" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>国一覧</button><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="play" aria-label="2000年から順に再生">▶</button><button type="button" id="mfo" aria-label="地図を全画面で見る">全画面</button><button type="button" id="home">全体</button><button type="button" id="mfx">閉じる</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
 <main><div id="pgs"><div id="pw"><section id="tv" aria-label="相場"><div id="tvw"><div class="jrow"><i class="tvq jq"></i><i class="tvq jq"></i></div><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i></div><button type="button" id="tvr" aria-label="相場を更新" title="更新"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></section><div id="pg2"><div id="pg2i"><div id="ysel" role="group" aria-label="見る年"><button type="button" id="yprev" aria-label="前の年">‹</button><select id="ysl" aria-label="年"></select><button type="button" id="ynext" aria-label="次の年">›</button></div><div id="panel1"></div><div id="panel"></div></div></div><div id="vdots" aria-hidden="true"><i class="on"></i><i></i></div></div><section id="pvid" aria-label="プレミア"><div class="pin" id="vidb"></div><div class="pin" id="wxb" hidden></div></section></div></main>
-<nav id="dock" aria-label="画面の切り替え"><button type="button" class="pri" id="twl" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h12.5V18a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M16.5 9H20v9a1.8 1.8 0 0 1-3.5 0M7.4 8.5h5.7M7.4 12h5.7M7.4 15.5h3"/></svg>ニュース</button><span id="pgt" role="group" aria-label="ページ"><button type="button" data-pg="3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 3.2v1.3M3.2 8.6h1.3M4.8 4.8l.9.9M12.4 4.8l-.9.9M5.4 11.2A4 4 0 1 1 12.3 7.2"/><path d="M10 20.5h7.6a3.6 3.6 0 0 0 .5-7.1 5 5 0 0 0-9.6 1A3.1 3.1 0 0 0 10 20.5z"/></svg>天気</button><button type="button" data-pg="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.1l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 17.13l-5.5 2.89 1.05-6.12L3.1 9.57l6.15-.9z"/></svg>プレミア</button><button type="button" data-pg="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M10.2 9v6l5-3z" fill="currentColor"/></svg>映像</button><button type="button" data-pg="0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.4 2.6 3.4 15.4 0 18M12 3c-3.4 2.6-3.4 15.4 0 18"/></svg>世界</button></span></nav><script>/* 最初の描画から「ニュース」が選ばれた印にする(大きな script が終わるまで「世界」が光っていた) */if(window.MG_NW0){document.getElementById("twl").setAttribute("aria-pressed","true");document.querySelector('#dock [data-pg="0"]').setAttribute("aria-pressed","false")}</script>
+<nav id="dock" aria-label="画面の切り替え"><button type="button" class="pri" id="twl" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h12.5V18a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M16.5 9H20v9a1.8 1.8 0 0 1-3.5 0M7.4 8.5h5.7M7.4 12h5.7M7.4 15.5h3"/></svg>ニュース</button><span id="pgt" role="group" aria-label="ページ"><button type="button" data-pg="3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 3.2v1.3M3.2 8.6h1.3M4.8 4.8l.9.9M12.4 4.8l-.9.9M5.4 11.2A4 4 0 1 1 12.3 7.2"/><path d="M10 20.5h7.6a3.6 3.6 0 0 0 .5-7.1 5 5 0 0 0-9.6 1A3.1 3.1 0 0 0 10 20.5z"/></svg>天気</button><button type="button" data-pg="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.1l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 17.13l-5.5 2.89 1.05-6.12L3.1 9.57l6.15-.9z"/></svg>プレミア</button><button type="button" data-pg="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M10.2 9v6l5-3z" fill="currentColor"/></svg>映像</button><button type="button" data-pg="0" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.4 2.6 3.4 15.4 0 18M12 3c-3.4 2.6-3.4 15.4 0 18"/></svg>世界</button></span></nav><script>/* 選ばれた印は、はじめから「ニュース」。世界から始まるとき(国の共有リンクなど)だけ直す */if(!window.MG_NW0){document.getElementById("twl").setAttribute("aria-pressed","false");document.querySelector('#dock [data-pg="0"]').setAttribute("aria-pressed","true")}</script>
 <script id="ds-ph">
 /* 文は区切りのいい所(文節)だけで折り返す(持ち主の希望 2026-12-25「変なとこで改行はやめて」。6つのアプリで中身は同じ)。
    画面に出た文に、目に見えない区切り(折ってよい所=U+200B、折らない所=U+2060)を入れ、word-break:keep-all で区切りの所だけで折る。
@@ -587,16 +587,21 @@ svg.call(zoom).on("dblclick.zoom",null);
 svg.on("click",function(e){if((e.target===svg.node()||e.target===gS.node())&&SEL){SEL=null;render()}});
 MAP={svg:svg,shs:shs,shp:shp,root:root,proj:proj,path:path,gL:gL,gLo:gLo,gA:gA,gM:gM,gP:gP,gT:gT,gS:gS,zoom:zoom,W:W,H:H,k:1,land:null,lo:null};mapVB();
 /* 国境は TopoJSON(countries.topo.json。元の countries.json と同じ形のまま、となりの国と共有する線を1本にして約4割の大きさ。持ち主「地図の読み込みに時間がかかる」2026-12-21) */
-function mapGet(){var t0=performance.now();fetch("countries.topo.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(t){COUNTRIES=topojson.feature(t,t.objects.c).features;
- proj.fitExtent([[6,6],[W-6,H-6]],{type:"FeatureCollection",features:COUNTRIES.filter(function(f){return f.properties.n!=="Fr. S. Antarctic Lands"})});
+/* 国ごとの計算(大きさ合わせ・形・まん中)は、ニュースを開いている間は少しずつ(10ms ずつ)進める。まとめてやると、押しても動かない時間ができるため。「世界」を押したら残りを一気に済ませる */
+function mapCut(A){return new Promise(function(ok,ng){var n=A.length,i=0,B=[1e9,1e9,-1e9,-1e9],w=W-12,h=H-12;proj.scale(150).translate([0,0]);
+ (function go(){try{var e=performance.now()+(nwOn()?10:1e9);while(i<2*n&&performance.now()<e){var f=A[i%n],b,c,k;
+  if(i<n){if(f.properties.n!=="Fr. S. Antarctic Lands"){b=path.bounds(f);B=[Math.min(B[0],b[0][0]),Math.min(B[1],b[0][1]),Math.max(B[2],b[1][0]),Math.max(B[3],b[1][1])]}}
+  else{if(i===n){k=Math.min(w/(B[2]-B[0]),h/(B[3]-B[1]));proj.scale(150*k).translate([6+(w-k*(B[2]+B[0]))/2,6+(h-k*(B[3]+B[1]))/2])}
+   f.__d=path(f)||"";f.__a=path.area(f)||0;c=path.centroid(f);if(!isFinite(c[0])){var g=f.geometry&&f.geometry.coordinates;while(g&&Array.isArray(g[0]))g=g[0];c=g&&proj(g)||[NaN,NaN]}f.__c=c}
+  i++}if(i<2*n)setTimeout(go,0);else ok(A)}catch(x){ng(x)}})()})}
+function mapGet(){var t0=performance.now();fetch("countries.topo.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(t){return mapCut(topojson.feature(t,t.objects.c).features)}).then(function(A){COUNTRIES=A;
  gS.attr("d",path({type:"Sphere"}));
- MAP.land=gL.selectAll("path").data(COUNTRIES).join("path").attr("class","land").attr("d",path).attr("fill",capCol)
+ MAP.land=gL.selectAll("path").data(COUNTRIES).join("path").attr("class","land").attr("d",function(f){return f.__d||null}).attr("fill",capCol)
   .on("click",function(e,f){var ja=JA[f.properties.n];if(ja)pick(ja,true)});
  MAP.land.append("title").text(function(f){return JA[f.properties.n]||f.properties.n});
  /* 軽い形もタップを受ける(年の再生中などは軽い形が出ているため) */
  MAP.lo=gLo.selectAll("path").data(COUNTRIES).join("path").attr("class","lo").on("click",function(e,f){var ja=JA[f.properties.n];if(ja)pick(ja,true)});
  SHK="";lodD(1);shoreFit();
- COUNTRIES.forEach(function(f){f.__a=path.area(f)||0;var c=path.centroid(f);if(!isFinite(c[0])){var g=f.geometry&&f.geometry.coordinates;while(g&&Array.isArray(g[0]))g=g[0];c=g&&proj(g)||[NaN,NaN]}f.__c=c});
  /* __n: いちばん近い、名前のある国までの距離(地図の単位)。小さい国の点と名前を、となりと重ならない所まで近づいたら出すため */
  var LB=COUNTRIES.filter(function(f){return JA[f.properties.n]&&isFinite(f.__c[0])});LB.forEach(function(f){var m=1e9;LB.forEach(function(g){if(g!==f){var d=Math.hypot(f.__c[0]-g.__c[0],f.__c[1]-g.__c[1]);if(d<m)m=d}});f.__n=m});
  MAP.dot=gT.append("g").selectAll("g").data(LB.filter(function(f){return f.__a<30})).join("g").attr("class","sd").attr("display","none").on("click",function(e,f){pick(JA[f.properties.n],true)});
@@ -625,7 +630,7 @@ function mapFill(){if(!MAP||!MAP.land)return;function on(f){return SEL&&JA[f.pro
 var OVS=150,GZRE=null;var LOD={on:false,why:{},pts:null,d:{},band:0,t:0},GZ={on:false,live:false,T0:null,s:1,ox:0,oy:0,w:0,h:0,x0:0,y0:0,x1:0,y1:0};
 function lodBand(k){return k<2?1:k<4?2:k<8?4:k<16?8:k<32?16:32}
 function lodD(b){if(LOD.d[b])return LOD.d[b];
-if(!LOD.pts)LOD.pts=COUNTRIES.map(function(f){var d=MAP.path(f)||"";return d.split("M").slice(1).map(function(r){return r.replace(/Z/g,"").split("L").map(function(q){var c=q.split(",");return [+c[0],+c[1]]})})});
+if(!LOD.pts)LOD.pts=COUNTRIES.map(function(f){var d=f.__d||"";return d.split("M").slice(1).map(function(r){return r.replace(/Z/g,"").split("L").map(function(q){var c=q.split(",");return [+c[0],+c[1]]})})});
 var tol=1.5/b,t2=tol*tol,nd=b>8?3:b>2?2:1;
 return LOD.d[b]=LOD.pts.map(function(rs){var o="";rs.forEach(function(a){var n=a.length;if(n<3)return;var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,i,p;
  for(i=0;i<n;i++){p=a[i];if(!isFinite(p[0])||!isFinite(p[1]))return;if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}
