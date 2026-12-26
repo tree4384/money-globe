@@ -10,12 +10,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="暇つぶし">
 <link rel="preload" href="fonts/title2.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="countries.topo.json" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="news.js" as="script">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>〜ただの暇つぶし〜</title>
-<script>window.MG_V=191;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */</script>
+<script>window.MG_V=192;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */
+/* 開いたときの最初の画面はニュース(持ち主 2026-12-26)。描く前に html へ data-nw を付けて、うしろの「世界」が一瞬見えないようにする(開くのは news.js のいちばん最後)。
+   ニュースから始めないのは、国の共有リンク(#c=)で開いたときと、ほかの画面を見ていて読み直されたとき(mg-ret の s が home)だけ */
+window.MG_NW0=(function(){var r=null;try{if(Date.now()-(+sessionStorage.getItem("mg-ret-t")||0)<18e5)r=JSON.parse(sessionStorage.getItem("mg-ret")||"null")}catch(e){}return r&&r.s?r.s!=="home":!/^#c=/.test(location.hash||"")})();
+if(MG_NW0)document.documentElement.setAttribute("data-nw","");</script>
 <style>
 /* 見た目の作り直し(2026-12-24)。考え方は1つ: 題名「〜ただの暇つぶし〜」の「〜」を波にして、全部の画面の印にする。
    - ページごとに帯の色(--hd)があり、ヘッダーから見出しまでその1色。帯の下のふちは波(--wave)。世界=海、天気=空、映像=劇場の幕、実況=夜のゲーム、ニュース=墨。
@@ -32,6 +36,8 @@
 html[data-pg="3"]{--hd:#1d5384;--bg:#0a1d2f;--card:#122c45;--card2:#1c3f5e;--line:#204360;--sub:#a3bdd4;--pt:#8cc8ff;--opt:#0a1d2f}
 html[data-pg="1"]{--hd:#6d2942;--bg:#1c0f15;--card:#2e1a23;--card2:#432634;--line:#452a37;--sub:#c9acb7;--pt:#ff9fb6;--opt:#1c0f15}
 html[data-pg="2"]{--hd:#4b3489;--bg:#141020;--card:#221b36;--card2:#32284d;--line:#362c52;--sub:#b7add2;--pt:#c7b0ff;--opt:#141020}
+/* ニュースの色(news.js と同じ値。news.js を読む前の最初の描画から、この色にするため)。開いている間、うしろの地図と相場は描かない */
+html[data-nw]{--hd:#2b363a;--bg:#12181a;--card:#1f282b;--card2:#2e3a3e;--line:#2c373a;--ink:#eff3f3;--sub:#a5b2b5;--pt:#7ed8d2;--opt:#12181a}html[data-nw] :is(#gwrap,#pw){visibility:hidden}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;overflow-x:clip}
 body{padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom))}
@@ -287,7 +293,7 @@ body.pgv #gwrap,body.pgv #pw{visibility:hidden;transition:visibility 0s linear .
 @media(min-width:701px){:root{--px:max(24px,calc((100vw - 1240px)/2),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--tvh:104px}main{max-width:none}body{padding-bottom:28px}
 header{padding-right:calc(var(--px) + 72px);min-height:60px}header h1{font-size:25px}#ybq,#thb{position:absolute;right:var(--px);bottom:15px}#thb{right:calc(var(--px) + 36px)}
 #dock{top:env(safe-area-inset-top,0px);bottom:auto;left:auto;right:calc(var(--px) + 76px);z-index:7;height:60px;padding:0;gap:4px;align-items:center;background:none;border:0;color:#fff}#pgt{display:flex;gap:4px;flex:none}
-#pgt button,#twl{flex:none;flex-direction:row;gap:7px;min-height:42px;padding:0 15px;border-radius:21px;font-size:14px;color:#fff}#dock svg,#dock button[aria-pressed="true"] svg{width:19px;height:19px;padding:0;background:none;color:inherit}#dock button[aria-pressed="true"]{background:#fff;color:#0b2a31}#pgt button:hover:not([aria-pressed="true"]){background:rgba(255,255,255,.14)}#twl{background:var(--acc);color:var(--on-acc);margin-left:6px}#dock button:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:21px}
+#pgt button,#twl{flex:none;flex-direction:row;gap:7px;min-height:42px;padding:0 15px;border-radius:21px;font-size:14px;color:#fff}#dock svg,#dock button[aria-pressed="true"] svg{width:19px;height:19px;padding:0;background:none;color:inherit}#dock button[aria-pressed="true"]{background:#fff;color:#0b2a31}#pgt button:hover:not([aria-pressed="true"]){background:rgba(255,255,255,.14)}#twl{background:var(--acc);color:var(--on-acc);margin-right:6px}#dock button:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:21px}
 #globe{aspect-ratio:auto;height:clamp(300px,calc(100vh - 270px),680px)}#gbtn #play{min-width:44px;width:44px;height:44px;border-radius:22px}#yrv{font-size:44px;top:6px}
 #tvw{grid-template-columns:repeat(5,1fr)}.tvq,.jrow .jq:nth-child(odd),.jrow .jq:nth-child(2){height:var(--tvh);border-top:0!important;border-left:1px solid var(--line)}.jrow .jq:nth-child(1),.tvq:nth-child(5){border-left:0}.tvq:nth-child(n+5){border-top:1px solid var(--line)!important}
 #tvr{top:auto;right:auto;left:calc(40% - 40px);top:58px}
@@ -318,6 +324,7 @@ body.vshort #dock{padding-bottom:max(5px,calc(env(safe-area-inset-bottom) - var(
 html[data-pg="3"]{--hd:#2673b8;--bg:#eef5fb;--card:#fff;--card2:#dce9f5;--line:#c8d9e8;--sub:#4a6178;--pt:#1c5f9e;--opt:#fff}
 html[data-pg="1"]{--hd:#8c2f4e;--bg:#faf3f5;--card:#fff;--card2:#f1dfe5;--line:#e3cdd5;--sub:#6f5561;--pt:#8c2f4e;--opt:#fff}
 html[data-pg="2"]{--hd:#6444b0;--bg:#f5f2fb;--card:#fff;--card2:#e5ddf5;--line:#d5cae9;--sub:#5f5678;--pt:#5a3aa6;--opt:#fff}
+html[data-nw]{--hd:#17282d;--bg:#fff;--card:#eef3f3;--card2:#dde6e6;--line:#d5dfdf;--ink:#10232a;--sub:#526469;--pt:#0b6a78;--opt:#fff}
 #thb .ts{display:none}#thb .tm{display:block}#yrv{opacity:.5}#globe .lb{fill:#0b2a31;stroke:rgba(255,255,255,.88)}#globe .land.on,#globe .lo.on{stroke:#06222a}#globe .sdd{fill:#0b2a31;stroke:#fff}#globe .sd.on .sdd{fill:var(--acc)}
 #wxb{--wxc:#8fa5b8}.wxt{--wxc:#eaf3fb;--wxr:#a9dcff}.wxmap>svg path:not(.fr){fill:#174f88}
 </style>
@@ -410,7 +417,7 @@ vhp();
 </header>
 <div id="yrbar" hidden><input type="range" id="yr" min="0" max="10" step="0.01" value="10" aria-label="年"><div class="yrl" id="yrl"></div></div><div id="gwrap"><div id="globe"><i class="wv" aria-hidden="true"></i><b id="yrv" aria-live="off">2025</b><button type="button" id="clo" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>国一覧</button><div id="mbar"><div id="legend"></div><div id="gbtn"><button type="button" class="z" id="zin" aria-label="拡大">+</button><button type="button" class="z" id="zout" aria-label="縮小">−</button><button type="button" id="play" aria-label="2000年から順に再生">▶</button><button type="button" id="mfo" aria-label="地図を全画面で見る">全画面</button><button type="button" id="home">全体</button><button type="button" id="mfx">閉じる</button></div></div></div><div id="cinfo" class="ci" hidden></div></div>
 <main><div id="pgs"><div id="pw"><section id="tv" aria-label="相場"><div id="tvw"><div class="jrow"><i class="tvq jq"></i><i class="tvq jq"></i></div><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i><i class="tvq"></i></div><button type="button" id="tvr" aria-label="相場を更新" title="更新"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></section><div id="pg2"><div id="pg2i"><div id="ysel" role="group" aria-label="見る年"><button type="button" id="yprev" aria-label="前の年">‹</button><select id="ysl" aria-label="年"></select><button type="button" id="ynext" aria-label="次の年">›</button></div><div id="panel1"></div><div id="panel"></div></div></div><div id="vdots" aria-hidden="true"><i class="on"></i><i></i></div></div><section id="pvid" aria-label="プレミア"><div class="pin" id="vidb"></div><div class="pin" id="wxb" hidden></div></section></div></main>
-<nav id="dock" aria-label="画面の切り替え"><span id="pgt" role="group" aria-label="ページ"><button type="button" data-pg="0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.4 2.6 3.4 15.4 0 18M12 3c-3.4 2.6-3.4 15.4 0 18"/></svg>世界</button><button type="button" data-pg="3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 3.2v1.3M3.2 8.6h1.3M4.8 4.8l.9.9M12.4 4.8l-.9.9M5.4 11.2A4 4 0 1 1 12.3 7.2"/><path d="M10 20.5h7.6a3.6 3.6 0 0 0 .5-7.1 5 5 0 0 0-9.6 1A3.1 3.1 0 0 0 10 20.5z"/></svg>天気</button><button type="button" data-pg="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.1l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 17.13l-5.5 2.89 1.05-6.12L3.1 9.57l6.15-.9z"/></svg>プレミア</button><button type="button" data-pg="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M10.2 9v6l5-3z" fill="currentColor"/></svg>映像</button></span><button type="button" class="pri" id="twl" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h12.5V18a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M16.5 9H20v9a1.8 1.8 0 0 1-3.5 0M7.4 8.5h5.7M7.4 12h5.7M7.4 15.5h3"/></svg>ニュース</button></nav>
+<nav id="dock" aria-label="画面の切り替え"><button type="button" class="pri" id="twl" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h12.5V18a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M16.5 9H20v9a1.8 1.8 0 0 1-3.5 0M7.4 8.5h5.7M7.4 12h5.7M7.4 15.5h3"/></svg>ニュース</button><span id="pgt" role="group" aria-label="ページ"><button type="button" data-pg="3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 3.2v1.3M3.2 8.6h1.3M4.8 4.8l.9.9M12.4 4.8l-.9.9M5.4 11.2A4 4 0 1 1 12.3 7.2"/><path d="M10 20.5h7.6a3.6 3.6 0 0 0 .5-7.1 5 5 0 0 0-9.6 1A3.1 3.1 0 0 0 10 20.5z"/></svg>天気</button><button type="button" data-pg="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.1l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 17.13l-5.5 2.89 1.05-6.12L3.1 9.57l6.15-.9z"/></svg>プレミア</button><button type="button" data-pg="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M10.2 9v6l5-3z" fill="currentColor"/></svg>映像</button><button type="button" data-pg="0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.4 2.6 3.4 15.4 0 18M12 3c-3.4 2.6-3.4 15.4 0 18"/></svg>世界</button></span></nav><script>/* 最初の描画から「ニュース」が選ばれた印にする(大きな script が終わるまで「世界」が光っていた) */if(window.MG_NW0){document.getElementById("twl").setAttribute("aria-pressed","true");document.querySelector('#dock [data-pg="0"]').setAttribute("aria-pressed","false")}</script>
 <script id="ds-ph">
 /* 文は区切りのいい所(文節)だけで折り返す(持ち主の希望 2026-12-25「変なとこで改行はやめて」。6つのアプリで中身は同じ)。
    画面に出た文に、目に見えない区切り(折ってよい所=U+200B、折らない所=U+2060)を入れ、word-break:keep-all で区切りの所だけで折る。
@@ -580,7 +587,7 @@ svg.call(zoom).on("dblclick.zoom",null);
 svg.on("click",function(e){if((e.target===svg.node()||e.target===gS.node())&&SEL){SEL=null;render()}});
 MAP={svg:svg,shs:shs,shp:shp,root:root,proj:proj,path:path,gL:gL,gLo:gLo,gA:gA,gM:gM,gP:gP,gT:gT,gS:gS,zoom:zoom,W:W,H:H,k:1,land:null,lo:null};mapVB();
 /* 国境は TopoJSON(countries.topo.json。元の countries.json と同じ形のまま、となりの国と共有する線を1本にして約4割の大きさ。持ち主「地図の読み込みに時間がかかる」2026-12-21) */
-function mapGet(){fetch("countries.topo.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(t){COUNTRIES=topojson.feature(t,t.objects.c).features;
+function mapGet(){var t0=performance.now();fetch("countries.topo.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(t){COUNTRIES=topojson.feature(t,t.objects.c).features;
  proj.fitExtent([[6,6],[W-6,H-6]],{type:"FeatureCollection",features:COUNTRIES.filter(function(f){return f.properties.n!=="Fr. S. Antarctic Lands"})});
  gS.attr("d",path({type:"Sphere"}));
  MAP.land=gL.selectAll("path").data(COUNTRIES).join("path").attr("class","land").attr("d",path).attr("fill",capCol)
@@ -596,9 +603,12 @@ function mapGet(){fetch("countries.topo.json").then(function(r){if(!r.ok)throw 0
  MAP.dot.append("circle").attr("r",14).attr("class","sdh");MAP.dot.append("circle").attr("r",2.6).attr("class","sdd");
  MAP.lab=gT.append("g").selectAll("text").data(LB).join("text").attr("class","lb")
   .attr("x",function(f){return f.__c[0]}).attr("y",function(f){return f.__c[1]}).text(function(f){return JA[f.properties.n]});
- labUpd();render();if(!window.MG_MAPT)window.MG_MAPT=performance.now();mapDone()}).catch(function(){mapDone();addEventListener("online",mapGet,{once:true})})}
-mapGet();
+ labUpd();render();if(!window.MG_MAPT)window.MG_MAPT=performance.now()-t0;mapDone()}).catch(function(){mapDone();addEventListener("online",mapGet,{once:true})})}
+/* 最初の画面はニュースなので、重い地図は見出しを出したあとに作る。その前に「世界」を押したら、すぐ作る(MG_PG → mapNow) */
+if(nwOn()){MAPF=mapGet;/* 画面をさわっている間は作り始めない(作るとき一度固まるので、押しても動かなくなる)。手が1.5秒止まったら作る */var tc=0;["touchstart","touchmove","mousedown","wheel","keydown"].forEach(function(k){addEventListener(k,function(){tc=Date.now()},{capture:true,passive:true})});
+ MAPW=setTimeout(function w(){if(nwOn()&&Date.now()-tc<1500)MAPW=setTimeout(w,300);else mapNow()},900)}else mapGet();
 }
+var MAPW=0,MAPF=null;function mapNow(){if(!MAPW)return;clearTimeout(MAPW);MAPW=0;MAPF();if(MAPCB.length)setTimeout(mapDone,4000)}
 /* 国名: 近づいたときだけ、画面の上で十分に大きい国に出す(文字は画面の上で11px。r=画面の大きさ÷地図の大きさ) */
 function labUpd(){if(!MAP||!MAP.lab)return;var k=MAP.k,r=Math[FULL?"max":"min"](($("globe").clientWidth||390)/MAP.W,($("globe").clientHeight||199)/MAP.H),fs=11/(k*r);
 /* 国名はその国の画面での大きさに合わせた字の大きさ(最大12px)。小さい国はズームするほど少しずつ大きくなり、5px からうすく出て 8px で濃くなる(いきなり出ない。持ち主の希望 2026-12-20) */
@@ -686,7 +696,7 @@ function nwOn(){return document.documentElement.hasAttribute("data-nw")}
 function pgFit(){if(nwOn()||document.body.classList.contains("pgv"))pgEdge()}
 function pgInert(){var nw=nwOn(),on=nw||PG>=1&&getComputedStyle($("pgt")).display!=="none"&&!document.body.classList.contains("mfull");[$("gwrap"),$("pw")].forEach(function(x){if(x)x.inert=on});$("pvid").inert=nw}
 function pgBtn(){var nw=nwOn();[].forEach.call($("pgt").children,function(b){b.setAttribute("aria-pressed",String(!nw&&+b.getAttribute("data-pg")===PG))});$("twl").setAttribute("aria-pressed",String(nw))}
-window.MG_PG=function(){if(nwOn()&&PLAYT)stopPlay();pgEdge();pgInert();pgBtn()};
+window.MG_PG=function(){if(nwOn()&&PLAYT)stopPlay();if(!nwOn())mapNow();pgEdge();pgInert();pgBtn();if(TVW)requestAnimationFrame(tvGo)};
 if(window.MutationObserver)new MutationObserver(pgInert).observe(document.body,{attributes:true,attributeFilter:["class"]});
 /* 2026-12-25 から画面の名前は 1=「プレミア」(星。前の「映像」。NHK の番組)、2=「映像」(再生のマーク。前の「実況」。YouTube)。下の注釈やファイル名(videos.json・jikkyo.json)、ほかの説明の「映像」「実況」は前の名前のまま */
 /* PG: 3=天気(持ち主 2026-12-24「世界と映像の間に天気」。並びは 世界・天気・映像・実況。入れ物は #wxb)、0=世界の今、1=映像(NHK)、2=実況(YouTube。持ち主「映像の隣に実況のタブ」2026-12-20)。1 と 2 は同じ入れ物(#pvid・#vidb)に、データ(VDS)を入れかえて出す */
@@ -713,7 +723,7 @@ w.addEventListener("touchend",back,{passive:true});w.addEventListener("touchcanc
 w.addEventListener("wheel",function(e){var n=Date.now();if(n-wt<500||!on()||Math.abs(e.deltaY)<8||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;if(PW2?e.deltaY<0&&i.scrollTop<=0:e.deltaY>0){wt=n;pwGo(!PW2)}},{passive:true});
 /* キーボードで進んだとき: その部品のあるページを出す */
 w.addEventListener("focusin",function(e){if(on())pwGo(!!e.target.closest("#pg2"))});w.addEventListener("scroll",function(){if(w.scrollTop&&on())w.scrollTop=0})})();
-function pgGo(n){PG=n===1||n===2||n===3?n:0;pgSet()}
+function pgGo(n){PG=n===1||n===2||n===3?n:0;pgSet();if(TVW)requestAnimationFrame(tvGo)}
 function mapVB(){if(!MAP)return;var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H,vw=FULL?W:Math.max(W/1.12,Math.min(W,H*cw/ch));if(FULL){var s=Math.max(cw/W,ch/H),bw=(cw+2*OVS)/s,bh=(ch+2*OVS)/s;var vb=(W/2-bw/2)+" "+(H/2-bh/2)+" "+bw+" "+bh;MAP.svg.attr("viewBox",vb);MAP.shs.attr("viewBox",vb);if(!SHF){SHF=true;shoreFit()}return}MAP.svg.attr("viewBox",((W-vw)/2)+" 0 "+vw+" "+H);MAP.shs.attr("viewBox",((W-vw)/2)+" 0 "+vw+" "+H);if(SHF){SHF=false;shoreFit()}}
 function mfExt(){if(!MAP)return;mapVB();var el=$("globe"),cw=el.clientWidth||1,ch=el.clientHeight||1,W=MAP.W,H=MAP.H;
 if(!FULL){MAP.zoom.extent([[0,0],[W,H]]);return}
@@ -806,9 +816,11 @@ function legend(items,extra){$("legend").innerHTML=items.map(function(x){return 
 
 /* ---------- 相場の箱(国債2枚は自前、ほかは TradingView のミニ概要) ---------- */
 var TVOK=false,MAPOK=false,MAPCB=[];
-function mapReady(f){if(MAPOK)f();else{MAPCB.push(f);setTimeout(mapDone,4000)}}
+/* 4秒たっても描けなければ、待つのをやめて進む(地図を作り始めるのを待っている間は数えない) */function mapReady(f){if(MAPOK)f();else{MAPCB.push(f);if(!MAPW)setTimeout(mapDone,4000)}}
 function mapDone(){if(MAPOK)return;MAPOK=true;MAPCB.splice(0).forEach(function(f){setTimeout(f,0)})}
 function tvRefresh(){var b=$("tvr"),box=$("tvw");if(!TVOK||!b||b.disabled)return;b.disabled=true;b.classList.add("on");box.style.minHeight=box.offsetHeight+"px";box.innerHTML="";TVOK=false;tvLoad();setTimeout(function(){box.style.minHeight="";b.disabled=false;b.classList.remove("on");if(TVLT!==LT())tvRefresh()},2500)}
+/* 相場の箱は、「世界」を初めて出したときに読み込む(ニュースを読んでいる間は動かさない。2026-12-26) */
+var TVW=0;function tvGo(){TVW=nwOn()||PG?1:0;if(!TVW)tvLoad()}
 var TVLT=null;function tvLoad(){if(TVOK)return;TVOK=true;TVLT=LT();var box=$("tvw"),jrow=document.createElement("div");jrow.className="jrow";box.textContent="";/* 場所取りの空の箱(数は LIVE.tv と同じ。銘柄を増やしたら #tvw の空の箱も増やす)と入れかえる */box.appendChild(jrow);
 /* 国債2年・10年(自前のカード)を先頭に、その下に TradingView のミニ概要(1銘柄=1つの箱)。2列×5段。
    #tv を表示してから作る(隠したまま作ると幅0で黒い箱になる)(TradingView のマークは利用条件のため隠さない) */
@@ -991,7 +1003,7 @@ function mgShare(o){var mob=false;try{mob=matchMedia("(pointer:coarse)").matches
 var SHV='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6v10h12V10h-2"/></svg>';
 /* 共有の URL(#c=国名)で開いたとき: 地図を描き終えてから全画面にしてその国を選ぶ。#c= はすぐ消す(読み直しでまた開かないように)。知らない国名なら何もしない */
 function hashC(){var m=/^#c=([^&]*)/.exec(location.hash||"");if(!m)return;var k="";try{k=decodeURIComponent(m[1])}catch(x){}try{history.replaceState(history.state,"",location.pathname+location.search)}catch(x){}
- if(!k||!(WORLD_TOT.c[k]||EN[k]))return;mapReady(function(){if(!MAP||!MAP.land||nwOn())return;if(PG)pgGo(0);vpClose();mfOpen();if(SEL!==k){SEL=k;render()}
+ if(!k||!(WORLD_TOT.c[k]||EN[k]))return;if(nwOn()&&window.MG_HOME)MG_HOME();mapReady(function(){if(!MAP||!MAP.land||nwOn())return;if(PG)pgGo(0);vpClose();mfOpen();if(SEL!==k){SEL=k;render()}
  mfCenter(k)})}
 /* 全画面の地図のまん中をその国に合わせる(拡大率はそのまま。PLACES の位置、なければ国の形の中心) */
 function mfCenter(k){if(!MAP)return;var p=P(k),f=COUNTRIES&&COUNTRIES.filter(function(x){return x.properties.n===EN[k]})[0],c=p?MAP.proj([p[1],p[0]]):f&&isFinite(f.__c[0])?f.__c:null;
@@ -1387,7 +1399,7 @@ function vpOpen(id,t){vpClose();var d=document.createElement("div");d.id="vp";d.
  VWY={id:id,f:0,du:0,sv:0,ct:0,ps:vpPos(id)};vwSet(id,.03);var fr=$("vpi"),n=0,say=function(){try{fr.contentWindow.postMessage(JSON.stringify({event:"listening",id:"vpi",channel:"widget"}),"https://www.youtube-nocookie.com")}catch(x){}};fr.addEventListener("load",say);VWY.iv=setInterval(function(){if(!fr.isConnected||++n>8){clearInterval(VWY.iv);return}say()},1500)}
 function vpClose(){clearInterval(VPB);var d=$("vp");if(d)d.remove();if(VWY.id){clearInterval(VWY.iv);if(VWY.ct>0)vpPosSet(VWY.id,VWY.ct,VWY.du);if(VWY.f>0)vwSet(VWY.id,VWY.f>.93?1:VWY.f);VWY={id:"",f:0};VWC=vwAll();if(VDSH===VD&&VD.st===1){var y=$("vidb").scrollTop;vidRender();$("vidb").scrollTop=y}}}
 $("zin").addEventListener("click",function(){zoom(.6)});$("zout").addEventListener("click",function(){zoom(1.6)});
-/* 下のバー(親指の届くところ): 世界・天気・プレミア・映像・ニュース */
+/* 下のバー(親指の届くところ): ニュース・天気・プレミア・映像・世界(2026-12-26 持ち主の希望で、ニュースと世界を入れかえた) */
 function smooth(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}
 /* iPhone のホーム画面アプリは、ページが縦に動かないと画面の高さを時計の所の分だけ短く数える(下に空きができて中身がはみ出す)。
    そのときだけ本当の画面の高さ(screen.height)を --vhp に入れ、body・全画面の重ね画面の高さに使う */
@@ -1397,7 +1409,7 @@ function smooth(){return window.matchMedia&&matchMedia("(prefers-reduced-motion:
 function vhpSettle(){vhp();[80,250,600,1200,2500].forEach(function(t){setTimeout(function(){vhp();try{pgFit()}catch(x){}},t)})}
 vhp();/* 高さが変わったら、下のバーが動いたあとの位置でもう一度合わせる(先に合わせると、バーとの間にすき間が残った 2026-12-25) */window.addEventListener("resize",function(){vhp();pgFit()});window.addEventListener("orientationchange",vhpSettle);window.addEventListener("pageshow",vhpSettle);document.addEventListener("visibilitychange",function(){if(!document.hidden)vhpSettle()});if(window.visualViewport)visualViewport.addEventListener("resize",vhp);
 function hh(){document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px")}hh();window.addEventListener("resize",hh);
-mkGlobe();yrInit();fxLoad();$("tv").hidden=false;$("pgs").scrollLeft=0;mapReady(function(){requestAnimationFrame(tvLoad)});render();home();pgSet();pwFit();ysUpd();if(getComputedStyle($("pgt")).display==="none")vidInit();hashC();addEventListener("hashchange",hashC);
+mkGlobe();yrInit();fxLoad();$("tv").hidden=false;$("pgs").scrollLeft=0;mapReady(function(){requestAnimationFrame(tvGo)});render();home();pgSet();pwFit();ysUpd();if(getComputedStyle($("pgt")).display==="none")vidInit();hashC();addEventListener("hashchange",hashC);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});/* 端末の記録(mg-diag)が全画面の地図の指の動きを数えるため */
 window.MG_ZOOM=function(){return MAP&&MAP.zoom||null};window.MG_READY=mapReady;
 })();
@@ -1405,8 +1417,8 @@ window.MG_ZOOM=function(){return MAP&&MAP.zoom||null};window.MG_READY=mapReady;
 <script>document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-yb]")){var b=document.querySelector(".yb-open");if(b)b.click()}});</script>
 <script id="mg-diag">
 /* 端末の記録(要望・改善依頼の文の最後に付ける。ds-yb が window.YB_DIAG を呼ぶ。2026-12-21)
-   起動から地図を描き終えるまでの秒(MG_MAPT)・全画面の地図を指で動かしている間のコマ数(直近5回の平均)・ホーム画面かどうか・画面の大きさ。
-   localStorage "mg-diag" {m:前回の起動→地図の秒, f:[コマ/秒…5回まで]}。動かしていないときは何もしない。 */
+   地図を作り始めてから描き終えるまでの秒(MG_MAPT。最初の画面がニュースになったので、起動からではない)・全画面の地図を指で動かしている間のコマ数(直近5回の平均)・ホーム画面かどうか・画面の大きさ。
+   localStorage "mg-diag" {m:前回の地図の準備の秒, f:[コマ/秒…5回まで]}。動かしていないときは何もしない。 */
 (function(){
 "use strict";
 var K="mg-diag",G=null,n=0;
@@ -1424,7 +1436,7 @@ function ze(){if(!G)return;cancelAnimationFrame(G.r);var g=G;G=null;if(g.ms<300|
  a.push(Math.round(g.fr*1000/g.ms));while(a.length>5)a.shift();o.f=a;sv(o)}
 try{var Z=typeof window.MG_ZOOM==="function"&&window.MG_ZOOM();if(Z)Z.on("start.diag",zs).on("zoom.diag",zz).on("end.diag",ze)}catch(e){}
 window.YB_DIAG=function(){var o=ld(),p=[],m=mt(),a=Array.isArray(o.f)?o.f.filter(function(x){return typeof x==="number"&&x>0}):[];
- p.push("起動→地図 "+(m!==null?m.toFixed(1)+"秒":(typeof o.m==="number"?"未完了(前回 "+o.m.toFixed(1)+"秒)":"未完了")));
+ p.push("地図の準備 "+(m!==null?m.toFixed(1)+"秒":(typeof o.m==="number"?"未完了(前回 "+o.m.toFixed(1)+"秒)":"未完了")));
  p.push(a.length?"地図を動かす "+Math.round(a.reduce(function(s,x){return s+x},0)/a.length)+"コマ/秒("+a.length+"回の平均)":"地図を動かす 記録なし");
  var sa=false;try{sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches}catch(e){}
  p.push(sa?"ホーム画面":"ブラウザ");
@@ -1617,13 +1629,12 @@ if(v===null){var old=false;
 try{ret=sessionStorage.getItem("mg-ret")}catch(e){}
 if(ret)return; // 記事から戻って読み直したとき
 var STEPS=[
- {s:"#globe",t:"地図をタップすると全画面で動かせます。"},
- {s:"#pgt",t:"ここで 世界・天気・プレミア・映像 を切り替えます。"},
- {s:"#twl",t:"ここからニュースを開きます。"}];
+ {s:"#dock",t:"ここで ニュース・天気・プレミア・映像・世界 を切り替えます。"},
+ {s:'#dock [data-pg="0"]',t:"「世界」の地図は、タップすると全画面で動かせます。"}];
 var $=function(s){return document.querySelector(s)};
 var vis=function(el){if(!el)return false;var r=el.getBoundingClientRect();return r.width>0&&r.height>0};
 function busy(){var b=document.body.classList;
- return document.hidden||b.contains("mfull")||b.contains("pgv")||vis($("#hl"))||vis($("#nw"))||vis($("#vp"))||!!$("dialog[open]")}
+ return document.hidden||b.contains("mfull")||b.contains("pgv")||vis($("#nw"))||vis($("#vp"))||!!$("dialog[open]")}
 var W=null,n=0,L=[],tries=0;
 function tryShow(){if(W)return;
  if(busy()){if(++tries<40)setTimeout(tryShow,1500);return}
@@ -1684,5 +1695,6 @@ if(typeof window.MG_READY==="function")window.MG_READY(go);else addEventListener
 })();
 </script>
 <script src="news.js"></script>
+<script>/* news.js を読めなかったとき(ニュースが開いていないとき)は、世界の画面を出す */if(document.documentElement.hasAttribute("data-nw")&&!document.querySelector("#hl:not([hidden]),#nw:not([hidden])")){document.documentElement.removeAttribute("data-nw");if(window.MG_PG)MG_PG()}</script>
 </body>
 </html>

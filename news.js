@@ -260,6 +260,9 @@ function load(){
 /* 自分で履歴を1つ戻した知らせ(popstate)は少し遅れて届く。その間にもう一度開いたニュースを閉じないように見分ける */
 let BKT=0;const goBack=()=>{BKT=Date.now();try{history.back()}catch(e){}},ownBack=()=>Date.now()-BKT<500;
 let lastY=0,from=btn;
+/* 履歴: ほかの画面から開いたときだけ1つ増やす(戻る操作で元の画面へ)。ニュースの中の切り替えは印を書きかえるだけ。
+   アプリを開いて最初に出たニュース(履歴を増やしていない)には印を付けない(印があると、閉じるときに履歴を戻してアプリの外へ出てしまう) */
+function hst(k,sw){try{const s=history.state;if(!sw)history.pushState({[k]:1},"");else if(s&&(s.hl||s.nw))history.replaceState({[k]:1},"")}catch(e){}}
 // wk=true: 週のまとめで開く。sw: ニュースの画面から切り替えたとき {y}(履歴は増やさず、閉じたら最初の画面の元の位置へ)
 function open(wk,sw,vi){
  VIM=!!vi&&!wk;wkMode(!!wk);wkLoad();
@@ -267,7 +270,7 @@ function open(wk,sw,vi){
  $("nw").hidden=false;nwMode(true);render();body.scrollTop=0;
  load();
  if(Date.now()-VI.at>60000)viLoad();
- try{sw?history.replaceState({nw:1},""):history.pushState({nw:1},"")}catch(e){}
+ hst("nw",sw);
  $("nwt")?.focus?.({preventScroll:true});
 }
 function close(fromPop,tab){if(!N.open)return;N.open=false;$("nw").hidden=true;nwMode(false);scrollTo(0,lastY);if(!tab)from.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.nw)goBack()}
@@ -490,12 +493,13 @@ function hlOpen(sw){
  sw=sw&&typeof sw.y==="number"?sw:null;
  H.open=true;hubSet("hl");hlY=sw?sw.y:scrollY;$("hl").hidden=false;$("hl").style.display="flex";nwMode(true);hlRender();hb.scrollTop=hlAt.c===H.cat?hlAt.y:0;
  if(Date.now()-H.at>300000)hlLoad();
- try{sw?history.replaceState({hl:1},""):history.pushState({hl:1},"")}catch(e){}
+ hst("hl",sw);
  $("hlt")?.focus?.({preventScroll:true});
 }
 function hlClose(fromPop,tab){if(!H.open)return;hlKeep();H.open=false;$("hl").hidden=true;$("hl").style.display="none";nwMode(false);scrollTo(0,hlY);if(!tab)hbtn.focus({preventScroll:true});if(!fromPop&&history.state&&history.state.hl)goBack()}
 
 /* 下の切り替えバーのほかの行き先を押したら、ニュースを閉じてからそのページへ(ページの切り替えは index.html の #pgt の処理) */
+/* 国の共有リンク(#c=)が、開いているニュースの上に来たとき用 */window.MG_HOME=()=>{if(H.open)hlClose(false,true);else if(N.open)close(false,true)};
 $("pgt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!H.open&&!N.open)return;
  /* うしろの画面を一瞬見せないように、この切り替えだけは入れ物(#pvid)の出し入れの動きを止める */
  const v=$("pvid");v.style.transition="none";requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.transition=""}));
@@ -591,8 +595,10 @@ document.addEventListener("visibilitychange",()=>{const n=Date.now();if(document
 setTimeout(upChk,4000);
 {const r=SS.get("mg-ret"),t=+SS.get("mg-ret-t")||0;SS.del("mg-ret");SS.del("mg-ret-t");
  let o=null;try{o=JSON.parse(r||"null")}catch(e){}
- if(o&&Date.now()-t<1800e3){const y=+o.y||0;
-  if(o.s==="hl"){hlOpen();const go=()=>{hb.scrollTop=y};go();hlLoad().then(go)}
-  else if(o.s==="nw"){open(!!o.wk,null,!!o.vi);const go=()=>{body.scrollTop=y};go();(o.wk?wkLoad():load()).then(()=>requestAnimationFrame(go))}
+ /* 開いたときの最初の画面はニュース(持ち主 2026-12-26)。決めるのは index.html の先頭(MG_NW0) */
+ if(!(o&&o.s&&Date.now()-t<1800e3)){if(window.MG_NW0){const s=history.state;if(s&&(s.hl||s.nw))try{history.replaceState(null,"")}catch(e){}hlOpen({y:0})}}else{const y=+o.y||0;
+  /* {y:0}: 読み直しで開き直すだけなので、履歴は増やさない */
+  if(o.s==="hl"){hlOpen({y:0});const go=()=>{hb.scrollTop=y};go();hlLoad().then(go)}
+  else if(o.s==="nw"){open(!!o.wk,{y:0},!!o.vi);const go=()=>{body.scrollTop=y};go();(o.wk?wkLoad():load()).then(()=>requestAnimationFrame(go))}
   else if(o.s==="home")addEventListener("load",()=>{scrollTo(0,y);if(o.g&&window.MG_RET)MG_RET.set(o.g)},{once:true})}}
 })();
