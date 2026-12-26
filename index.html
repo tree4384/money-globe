@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>〜ただの暇つぶし〜</title>
-<script>window.MG_V=196;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */
+<script>window.MG_V=197;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */
 /* 開いたときの最初の画面はニュース(持ち主 2026-12-26)。描く前に html へ data-nw を付けて、うしろの「世界」が一瞬見えないようにする(開くのは news.js のいちばん最後)。
    ニュースから始めないのは、国の共有リンク(#c=)で開いたときと、ほかの画面を見ていて読み直されたとき(mg-ret の s が home)だけ */
 window.MG_NW0=(function(){var r=null;try{if(Date.now()-(+sessionStorage.getItem("mg-ret-t")||0)<18e5)r=JSON.parse(sessionStorage.getItem("mg-ret")||"null")}catch(e){}return r&&r.s?r.s!=="home":!/^#c=/.test(location.hash||"")})();
@@ -1607,15 +1607,17 @@ function send(){
   if(r==='bad'){m.textContent='送信できませんでした。内容を確かめて、もう一度送信してください。';ls(KL,null);return}
   qAdd(it);done((navigator.onLine===false?'通信が回復したら自動で送信します。':'送信できませんでした。あとで自動で送信します。')+(it.noimg?'(スクショは大きすぎるため外しました)':''))
  }).catch(function(){fin();ls(KL,{t:Date.now(),h:''});qAdd(it);done('通信が回復したら自動で送信します。')})}
-/* 下に張り付くバー(position:fixed)があれば、ページの最後でバーに隠れないように下を空ける */
+/* 下に張り付くバー(position:fixed)があれば、ページの最後でバーに隠れないように下を空ける。
+   画面の上での位置(getBoundingClientRect・pageYOffset)では測らない: iPhone は一番下で行き過ぎて戻る間、位置がずれて見えるので、すき間が縮んで画面が揺れ、このボタンがバーの裏にかくれた(持ち主 2026-12-26)。動きに左右されない 高さ・bottom・ページの中の位置 で測る */
 var foot=null,fitR=0;
-function fit(){fitR=0;if(!foot||!foot.isConnected)return;var ih=window.innerHeight,iw=window.innerWidth,h=0;
+function fit(){fitR=0;if(!foot||!foot.isConnected)return;var ih=window.innerHeight,iw=window.innerWidth,h=0,y=foot.offsetHeight;
  var els=document.querySelectorAll('body>*,body>*>*');
  for(var i=0;i<els.length;i++){var el=els[i];if(el===foot||el.contains(foot)||el===dlg)continue;var cs=getComputedStyle(el);
-  if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden')continue;var r=el.getBoundingClientRect();
-  if(r.height>0&&r.width>=iw*0.5&&r.bottom>=ih-2&&r.top>ih*0.5)h=Math.max(h,ih-r.top)}
+  if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden')continue;var H=el.offsetHeight,b=parseFloat(cs.bottom);
+  if(H>0&&el.offsetWidth>=iw*0.5&&b<=2&&H+b<ih*0.5)h=Math.max(h,H+b)}
  var se=document.scrollingElement||document.documentElement,cur=parseFloat(foot.style.paddingBottom)||10;
- var below=se.scrollHeight-(foot.getBoundingClientRect().bottom+window.pageYOffset);
+ for(var o=foot;o;o=o.offsetParent)y+=o.offsetTop;
+ var below=se.scrollHeight-y;
  var pad=h?Math.max(10,Math.ceil(h+6-below)):10;
  if(Math.abs(pad-cur)>1)foot.style.paddingBottom=pad+'px'}
 function fitSoon(){if(!fitR)fitR=(window.requestAnimationFrame||setTimeout)(fit)}
