@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>〜ただの暇つぶし〜</title>
-<script>window.MG_V=193;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */
+<script>window.MG_V=194;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */
 /* 開いたときの最初の画面はニュース(持ち主 2026-12-26)。描く前に html へ data-nw を付けて、うしろの「世界」が一瞬見えないようにする(開くのは news.js のいちばん最後)。
    ニュースから始めないのは、国の共有リンク(#c=)で開いたときと、ほかの画面を見ていて読み直されたとき(mg-ret の s が home)だけ */
 window.MG_NW0=(function(){var r=null;try{if(Date.now()-(+sessionStorage.getItem("mg-ret-t")||0)<18e5)r=JSON.parse(sessionStorage.getItem("mg-ret")||"null")}catch(e){}return r&&r.s?r.s!=="home":!/^#c=/.test(location.hash||"")})();

@@ -388,11 +388,12 @@ const hb=$("hlbd"), hbtn=$("twl");
 hb.addEventListener("scroll",()=>hlStk(),{passive:true});
 const ago=d=>{const t=new Date(d);if(isNaN(t))return"";const m=Math.round((Date.now()-t)/60000);return m<1?"たった今":m<60?m+"分前":m<1440?Math.floor(m/60)+"時間前":`${t.getMonth()+1}/${t.getDate()}`};
 const hm2=d=>{const t=new Date(d);return isNaN(t)?"":`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`};
-/* 出す見出し(持ち主 2026-12-24「各項目ごとに、コメントが多いニュース順にして、表示期間は12時間に」): どの分類も、出てから12時間以内のものをコメントの多い順に(同じ数なら新しい順)。
-   主要は全部の分類から。分類名は主要以外で最初に出た分類。同じ記事が2つの分類にあるときは、多いほうのコメント数にそろえる(分類を切り替えても数が変わらないように)。
-   12時間以内が HL_MIN 件より少ない分類だけ、24時間以内に広げる(2026-12-25 持ち主「国際ニュースが少ない？」。ヤフーの国際・科学などは朝にまとまって出るので、夜は2件まで減っていた)。
-   それでも3件に足りないときだけ、もっと前のものも入れて新しい順に3件(前に持ち主「科学がない?」) */
-const HL_W=12,HL_MIN=6;
+/* 出す見出し: まず、出てから12時間以内のものをコメントの多い順に(持ち主 2026-12-24「コメントが多いニュース順にして」。同じ数なら新しい順。
+   6件(HL_MIN)より少ない分類だけ24時間以内に広げる。ヤフーの国際・科学などは朝にまとまって出るため)。
+   HL_K 件に足りない分は、その下に、もっと前のものを新しい順に足す(持ち主 2026-12-26「最低20項目くらいは表示しておいて、古いものから消す」)。
+   前のものをコメントの多い順にまぜると、何日も前の記事が上に居すわるので、下に分ける。
+   主要は全部の分類から。分類名は主要以外で最初に出た分類。同じ記事が2つの分類にあるときは、多いほうのコメント数にそろえる(分類を切り替えても数が変わらないように) */
+const HL_W=12,HL_MIN=6,HL_K=20;
 function hlList(){
  const c=(H.data&&H.data.cats)||{},m=new Map(),now=Date.now(),cn=x=>Number.isInteger(x.n)?x.n:-1,nw=(p,q)=>+new Date(q.d)-+new Date(p.d);
  for(const k of HKEYS)for(const x of arr(c[k])){const t=+new Date(x&&x.d);if(!x||!x.u||!isFinite(t)||now-t>=HL_H*3600e3)continue;
@@ -401,7 +402,8 @@ function hlList(){
   else{o.ks.push(k);if(cn(x)>cn(o))o.n=x.n;if(!o.c&&k!=="top-picks")o.c=k;if(!o.img&&x.img)o.img=x.img}}
  const top=H.cat==="top-picks",all=[...m.values()].filter(x=>top||x.ks.includes(H.cat)).map(x=>top?x:{...x,c:H.cat});
  const wi=h=>all.filter(x=>now-+new Date(x.d)<h*3600e3);let L=wi(HL_W);if(L.length<HL_MIN)L=wi(24);
- return L.length<3?all.sort(nw).slice(0,3):L.sort((p,q)=>cn(q)-cn(p)||nw(p,q))}
+ const on=new Set(L.map(x=>x.u));L.sort((p,q)=>cn(q)-cn(p)||nw(p,q));
+ return L.length<HL_K?L.concat(all.filter(x=>!on.has(x.u)).sort(nw).slice(0,HL_K-L.length)):L}
 const hurl=u=>typeof u==="string"&&/^https:\/\/news\.yahoo\.co\.jp\//.test(u)?u:null;
 // HSW: スワイプ中(指で横に動かしている間と切り替えの動きの間)は描き直しを待たせ(pend)、終わったら1回だけ描く
 const HSW={on:false,pend:false};
@@ -459,15 +461,15 @@ function hlRender(force){
 function hlStkY(b=hb){const t=b.querySelector(".hlt"),u=t&&t.previousElementSibling;if(!u)return 0;return Math.max(0,u.offsetTop+u.offsetHeight+12-(parseFloat(getComputedStyle(b).paddingTop)||0))}
 function hlStk(b=hb){const t=b.querySelector(".hlt");if(t)t.classList.toggle("stk",b.scrollTop>0&&b.scrollTop>=hlStkY(b)-.5)}
 function hlTab(){hlStk();const p=hb.querySelector(".hlt [aria-pressed=true]");if(!p)return;const t=p.parentNode;t.scrollLeft=Math.max(0,p.offsetLeft-(t.clientWidth-p.offsetWidth)/2)}
-// a に b を合わせる(記事ごとに、取った時刻 s が新しい方の中身。HL_H 時間より古いものは捨て、1分類 HL_N 件まで)
-const HL_H=72,HL_N=40; // 端末に残す時間と件数(画面に出すのは12時間以内 = HL_W。残りは、新しい見出しが少ない分類のため)
+// a に b を合わせる(記事ごとに、取った時刻 s が新しい方の中身。HL_H 時間より古いものは捨て、1分類 HL_N 件まで。12時間以内のものは何件でも残す)
+const HL_H=168,HL_N=40; // 端末に残す時間(7日)と件数。届くのは1分類8件だけなので、20件(HL_K)に足りない分はここから出す
 function hlMerge(a,b){
  const bs=b.updated||"",now=Date.now(),cats={};
  for(const k of HKEYS){
   const m=new Map();
   for(const x of arr(a&&a.cats&&a.cats[k]))if(x&&x.u)m.set(x.u,{...x,s:x.s||(a.updated||"")});
   for(const x of arr(b.cats&&b.cats[k]))if(x&&x.u){const o=m.get(x.u);if(!o||bs>=o.s)m.set(x.u,{...o,...x,img:x.img||(o&&o.img)||"",s:bs})}
-  cats[k]=[...m.values()].filter(x=>{const t=new Date(x.d);return !isNaN(t)&&now-t<HL_H*3600e3}).sort((p,q)=>p.d<q.d?1:p.d>q.d?-1:0).slice(0,HL_N);
+  cats[k]=[...m.values()].filter(x=>{const t=new Date(x.d);return !isNaN(t)&&now-t<HL_H*3600e3}).sort((p,q)=>p.d<q.d?1:p.d>q.d?-1:0).filter((x,i)=>i<HL_N||now-new Date(x.d)<HL_W*3600e3);
  }
  const up=[a&&a.updated,b.updated].filter(Boolean).sort().pop()||"";
  return {updated:up,src:b.src||(a&&a.src)||"",cats};
