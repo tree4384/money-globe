@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0e8090" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c4a56">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="暇つぶし">
 <link rel="preload" href="fonts/title2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="news.js" as="script">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>〜ただの暇つぶし〜</title>
-<script>window.MG_V=194;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */
+<script>window.MG_V=195;/* この画面の版。sw.js の CACHE と同じ番号(python3 -I tools/bump.py が両方を1つ上げる) */
 /* 開いたときの最初の画面はニュース(持ち主 2026-12-26)。描く前に html へ data-nw を付けて、うしろの「世界」が一瞬見えないようにする(開くのは news.js のいちばん最後)。
    ニュースから始めないのは、国の共有リンク(#c=)で開いたときと、ほかの画面を見ていて読み直されたとき(mg-ret の s が home)だけ */
 window.MG_NW0=(function(){var r=null;try{if(Date.now()-(+sessionStorage.getItem("mg-ret-t")||0)<18e5)r=JSON.parse(sessionStorage.getItem("mg-ret")||"null")}catch(e){}return r&&r.s?r.s!=="home":!/^#c=/.test(location.hash||"")})();
@@ -54,7 +54,7 @@ a{color:var(--pt)}
 .tvl{display:none}
 
 /* ヘッダー: 題名と要望のマークだけ。iPhone のホーム画面アプリは上がぼけるので、文字はその下から(安全領域×1.8) */
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:max(calc(env(safe-area-inset-top) + 8px),calc(env(safe-area-inset-top)*1.8)) var(--px) 4px;background:var(--hd);color:#fff}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:max(calc(env(safe-area-inset-top) + 8px),calc(env(safe-area-inset-top)*1.8),var(--tpx,0px)) var(--px) 4px;background:var(--hd);color:#fff}
 header h1{margin:0 auto 0 0;font:400 21px/1.35 var(--title);white-space:nowrap}
 #ybq{all:unset;position:relative;box-sizing:border-box;cursor:pointer;width:30px;height:30px;margin-right:-4px;display:grid;place-items:center;border-radius:50%;color:#fff;opacity:.72;-webkit-tap-highlight-color:transparent}
 /* 画面の色のマーク(要望のマークの左)。押すたびにライト ⇄ ダーク。絵は「押すとなる色」(ダークのとき太陽、ライトのとき月。ライトの決まりは style.ltc) */
@@ -99,7 +99,7 @@ body.mfull{overflow:hidden}
 body.mfull #gwrap{position:fixed;inset:0;height:var(--vhf,auto);z-index:20;max-width:none;margin:0;display:flex;flex-direction:column}
 body.mfull #globe{flex:1 1 auto;min-height:0;height:auto;aspect-ratio:auto;max-width:none}body.mfull #globe>svg{will-change:transform;position:absolute;left:-150px;top:-150px;width:calc(100% + 300px);height:calc(100% + 300px)}
 body.mfull #globe .ap{display:none}/* 線の上を走る白い光は出さない(持ち主 2026-12-20。箱と札束で向きは分かる) */
-body.mfull{--mft:max(calc(env(safe-area-inset-top) + 14px),calc(env(safe-area-inset-top)*1.8))}body.mfull #yrv{font-size:38px;top:calc(var(--mft) + 3px);right:var(--px)}
+body.mfull{--mft:max(calc(env(safe-area-inset-top) + 14px),calc(env(safe-area-inset-top)*1.8),var(--tpx,0px))}body.mfull #yrv{font-size:38px;top:calc(var(--mft) + 3px);right:var(--px)}
 @media(max-width:374px){body.mfull #mbar{flex-direction:column;align-items:stretch}}
 body.mfull #home,body.mfull #mfx{display:block}body.mfull #play{display:none}
 body.mfull #mbar{bottom:calc(var(--sb) + 4px)}body.mfull #gwrap:has(#cinfo:not([hidden])) #mbar{bottom:17px}
@@ -327,6 +327,14 @@ html[data-pg="2"]{--hd:#6444b0;--bg:#f5f2fb;--card:#fff;--card2:#e5ddf5;--line:#
 html[data-nw]{--hd:#17282d;--bg:#fff;--card:#eef3f3;--card2:#dde6e6;--line:#d5dfdf;--ink:#10232a;--sub:#526469;--pt:#0b6a78;--opt:#fff}
 #thb .ts{display:none}#thb .tm{display:block}#yrv{opacity:.5}#globe .lb{fill:#0b2a31;stroke:rgba(255,255,255,.88)}#globe .land.on,#globe .lo.on{stroke:#06222a}#globe .sdd{fill:#0b2a31;stroke:#fff}#globe .sd.on .sdd{fill:var(--acc)}
 #wxb{--wxc:#8fa5b8}.wxt{--wxc:#eaf3fb;--wxr:#a9dcff}.wxmap>svg path:not(.fr){fill:#174f88}
+/* iPhone のホーム画面のアプリ: 上のふちのぼかしは、ページの地の色で塗られる(実機の写真: 帯の色に地の色が56%まざっていた)。地の色を題名の帯(--hd)と同じにすると、霞みが見えない */
+@media(max-width:700px) and (min-height:501px){html.sa.sa.sa:has(body),html.sa.sa.sa body{background:var(--hd)!important}
+/* 前の形で入れたアイコン(vshort)では、下のバーの下の空きもこの地の色になる → 下のバーを題名の帯と同じ色にして、つなげる */
+html.sa body.vshort #dock{background:var(--hd);border-top-color:transparent}html.sa body.vshort :is(#pgt button,#twl){color:#fff}html.sa body.vshort #dock button[aria-pressed="true"] svg{background:#fff;color:var(--hd)}
+/* ニュースから始まるとき、ニュースの部品ができるまでの一瞬、地図の箱の所に濃い地の色が見えて黒くなる → 箱に中身の地の色を塗っておく */
+html.sa[data-nw] body:not(.mfull) #gwrap::before{content:"";position:absolute;inset:0;background:var(--bg);visibility:visible}
+/* 全画面の地図の国のカード: 下に空き(海の色)が見えるので、下の角も丸くして、海の上の札に見せる */
+html.sa body.vshort.mfull #cinfo{border-radius:0 0 20px 20px}}
 </style>
 <script>/* 画面の色: 自動(端末の設定。はじめ)・ライト・ダーク。題名の右のマーク(#thb)で切り替える。描く前に決める。ライトの決まりは style.ltc に分けてあり、media を入れかえて効かせる */
 var mgT=(function(){var K="mg-theme",Q=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null,t="auto",M=document.querySelector('meta[name="theme-color"][media]');
@@ -393,6 +401,7 @@ body.mfull #gwrap::before{content:"";position:absolute;left:0;right:0;top:0;heig
 #ybDlg .yb-bt button[disabled]{opacity:.5;cursor:default}
 .yb-toast{position:fixed;left:50%;width:max-content;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483000;max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px 14px;border-radius:12px;background:var(--ink,#141413);color:var(--card,#fff);font-family:var(--font,inherit);font-size:.82rem;font-weight:700;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.25);pointer-events:none}
 </style>
+<style>html.sa :is(#mgst,.yb-toast){top:max(calc(12px + env(safe-area-inset-top,0px)),calc(env(safe-area-inset-top,0px)*1.8 + 4px),calc(var(--tpx,0px) + 4px))}</style>
 </head>
 <body>
 <script>
@@ -402,8 +411,13 @@ var VHP="",VSH=0;
 /* 2026-12-20 実機: 完全に終了して開き直すと、iPhone は時計の所の分(47px)短い高さで画面を作り、その下には中身を描かない(下のバーが切れた)。
    screen.height に合わせるのはやめ、いつも見えている高さ(innerHeight)に合わせる。短いとき(body.vshort)は下に空きができるので、
    下のバーの下の余白(env(safe-area-inset-bottom))を空いている分(--vgap)だけ減らし、空きはバーと同じ色に(html の背景)。iPhone が高さを直したら resize で元に戻る */
+/* iPhone のホーム画面のアプリ(html.sa)。上のふちに iPhone がかけるぼかしは「ページの地の色」で塗られるので、地の色を題名の帯と同じにして見えなくする(CSS の html.sa)。
+   時計の所の出し方は、ホーム画面に入れたときの設定で2通りある。前の black-translucent=時計の後ろもページ(安全領域の上が0より大きい)、今の default=ページは時計の下から始まる(上が0)。
+   default のときは、高さが画面より時計の分だけ低いのがふつう。空き(vshort)とは見なさず、題名をぼかしの下まで下げる分だけ --tpx に入れる */
+function satop(){var i=document.createElement("i");i.style.cssText="position:fixed;top:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top)";document.documentElement.appendChild(i);var h=parseFloat(getComputedStyle(i).paddingTop)||0;i.remove();return h}
 function vhp(){var st=false;try{st=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches}catch(x){}
-var d=document.documentElement,ih=window.innerHeight,sh=screen.height,pt=st&&ih>window.innerWidth,gap=pt&&sh>ih&&sh-ih<=70?sh-ih:0,v;
+var d=document.documentElement,ih=window.innerHeight,sh=screen.height,pt=st&&ih>window.innerWidth,gap=pt&&sh>ih&&sh-ih<=70?sh-ih:0,v,sa=navigator.standalone===true;
+d.classList.toggle("sa",sa);if(gap&&sa&&!satop()){if(window.innerWidth<=700)d.style.setProperty("--tpx",Math.round(gap*.8)+"px");gap=0}else d.style.removeProperty("--tpx");
 d.style.setProperty("--vhf",pt?ih+"px":"auto");d.style.setProperty("--vgr",gap+"px");
 /* 低い高さで一度並べたら、あとで高さが直っても並べ直さない(下のバーと地図が13px動いて揺れて見えるため)。空きはバーと同じ色 */
 if(gap)VSH=ih;else if(pt&&VSH&&ih===sh&&sh-VSH<=70){ih=VSH;gap=sh-ih}
